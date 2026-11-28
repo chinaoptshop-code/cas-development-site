@@ -963,5 +963,7 @@ await import('./tgbot.mjs');
 await import('./chat.mjs');
 // Кілька акаунтів одного працівника (29.11.2026): Google / Telegram / номер — той самий staff.id, сесії всіх акаунтів — спільний звіт
 await import('./staffacc.mjs');
+// CRM v5 «після заявки» (29.11.2026, migrations/0023): причина відмови, нагадування, ланцюжок касань, звіти, вечір і вихідні — спільний звіт
+await import('./crm5.mjs');
 
 process.exit(report() ? 1 : 0);
