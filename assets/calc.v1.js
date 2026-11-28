@@ -171,7 +171,7 @@ function casCalcInit() {
     $('cSumL').hidden = !ok; $('cSum').hidden = !res.n; $('cPick').hidden = !!res.n; $('cSum').textContent = st;
     var X = $('cSumX'); if (!X) { X = document.createElement('span'); X.id = 'cSumX'; $('cSum').parentNode.insertBefore(X, $('cSum').nextSibling); } X.textContent = ok && window.casFx ? casFx(s) : ''; /* ≈ €/₴ — fx.py */ $('cPlus').hidden = !(ok && res.est);
     var ul = $('cRows'); ul.textContent = '';
-    labs.forEach(function (l, i) { var li = document.createElement('li'), sp = document.createElement('span'), em = document.createElement('em'), x = res.rows[i], ci = x.v != null && CI[x.key]; sp.textContent = iso(l[0]);
+    labs.forEach(function (l, i) { var li = document.createElement('li'), sp = document.createElement('span'), em = document.createElement('em'), x = res.rows[i], ci = x.v != null && CI[x.key]; sp.textContent = iso(l[0]); em.textContent = iso(l[1]);
       if (ci) { var sm = document.createElement('small'); sm.className = 'ci'; sm.textContent = ci; sp.appendChild(sm); } /* що входить — лише для рядка зі ставкою */
       li.appendChild(sp); li.appendChild(em); ul.appendChild(li); });
     ul.hidden = !has; note(notes, !ok && res.est);

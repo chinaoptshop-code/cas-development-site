@@ -1404,7 +1404,7 @@ await test('калькулятор, тип будинку зі ставкою: �
   must((await cDigits(p)) === String(60 * 600 + 60 * 12), 'без типу: ' + await p.textContent('#cSum'));
   await cType(p, 'frame');
   let rows = cNb(await p.locator('#cRows li').allTextContents().then(a => a.join(' | ')));
-  must(/Будівництво будинку \(коробка\) · Каркасний деревʼяний · 60 м² × \$350\/м²\s*\$21 000/.test(rows) && /Архітектурний проєкт будинку · 60 м² × \$12\/м²\s*\$720/.test(rows), 'рядки: ' + rows);
+  must(/Будівництво будинку \(коробка\) · Каркасний деревʼяний · 60 м² × \$350\/м²[^$]*\$21 000/.test(rows) && /Архітектурний проєкт будинку · 60 м² × \$12\/м²[^$]*\$720/.test(rows), 'рядки: ' + rows);
   must((await cDigits(p)) === String(60 * 350 + 720) && await p.locator('#cPlus').isHidden(), 'сума з типом: ' + await p.textContent('#cSum'));
   must(cNb(await cTile(p, 'build').locator('small').textContent()) === 'від $350/м²', 'плитка будівництва: ' + await cTile(p, 'build').textContent());
   must(cNb(await p.locator('#cHt [data-t="frame"] small').textContent()) === 'від $350/м²' && cNb(await p.locator('#cHt [data-t="sandwich"] small').textContent()) === 'від $250/м²' && /\$600/.test(await p.locator('#cHt [data-t=""] small').textContent()), 'підписи кнопок типів');
@@ -1422,8 +1422,8 @@ await test('калькулятор, тип будинку зі ставкою: �
   must(/Каркасний деревʼяний: за кошторисом/.test(msg) && /= від \$720 \+ позиції за кошторисом/.test(msg), '#oMsg (без ставки): ' + msg);
   await p.evaluate(() => document.getElementById('calc').scrollIntoView()); await cType(p, '');
   must((await cDigits(p)) === String(60 * 600 + 60 * 12) && !/Каркасний/.test(await p.textContent('#cRows')), '«ще не визначились» не повернув базову суму');
-  await cTile(p, 'reno').click(); await p.waitForTimeout(150); // ремонт знімає будівництво — тип більше ні на що не діє
-  must(!(await cOn(p, 'build')) && (await cDigits(p)) === String(60 * 550 + 60 * 12) && /\$600/.test(await cTile(p, 'build').locator('small').textContent()), 'тип діє без будівництва');
+  await cTile(p, 'build').click(); await p.waitForTimeout(150); // будівництво зняли — тип більше ні на що не діє (ремонт з 28.11.2026 будівництва не знімає: коробка + ремонт)
+  must(!(await cOn(p, 'build')) && (await cDigits(p)) === String(60 * 12) && /\$600/.test(await cTile(p, 'build').locator('small').textContent()), 'тип діє без будівництва');
 });
 await test('калькулятор, тип будинку і посилання ?k=house&t=<тип>: рахує за ставкою типу, «від $…/м²» на кнопці, Європа, під ключ', '/kalkuliator-remontu?k=house&t=frame#calc', 1440, async p => {
   must(await cOn(p, 'build') && JSON.stringify(await cTypeOn(p)) === '["frame"]' && await p.locator('#cV [data-k="build"] [data-p="box"][aria-pressed="true"]').count() === 1, '?k=house&t=frame не вибрав коробку каркасного');
@@ -1432,7 +1432,7 @@ await test('калькулятор, тип будинку і посилання 
   must((await cDigits(p)) === String(60 * 950), 'під ключ за ставкою типу: ' + await p.textContent('#cSum'));
   must(cNb(await p.locator('#cHt [data-t="frame"] small').textContent()) === 'від $950/м²' && cNb(await cTile(p, 'build').locator('small').textContent()) === 'від $950/м²', 'підпис ставки типу: ' + await p.locator('#cHt [data-t="frame"]').textContent());
   must(cNb(await p.locator('#cHt [data-t=""] small').textContent()) === 'від $1 100/м²' && cNb(await p.locator('#cHt [data-t="lstk"] small').textContent()) === 'від $1 150/м²', 'підписи інших типів');
-  must(/Будинок під ключ з оздобленням · Каркасний деревʼяний · 60 м² × \$950\/м²\s*\$57 000/.test(cNb(await p.textContent('#cRows'))), 'рядок: ' + await p.textContent('#cRows'));
+  must(/Будинок під ключ з оздобленням · Каркасний деревʼяний · 60 м² × \$950\/м²[^$]*\$57 000/.test(cNb(await p.textContent('#cRows'))), 'рядок: ' + await p.textContent('#cRows'));
   await cVar(p, 'build', 'box');
   must((await cDigits(p)) === String(60 * 350) && cNb(await p.locator('#cV [data-k="build"] [data-p="box"] small').textContent()) === '$350/м²', 'коробка за ставкою типу: ' + await p.textContent('#cSum'));
   await p.click('#cReg [data-r="1"]'); await p.waitForTimeout(120);
