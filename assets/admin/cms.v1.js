@@ -2339,11 +2339,7 @@
     if (!A || !box) return;
     A.me().then(function (c) {
       if (!c) { box.innerHTML = '<div class="acc-box"><h2>Увійдіть як менеджер</h2><div id="login"></div></div>'; A.login(document.getElementById('login'), function () { location.reload(); }); return; }
-      if (!c.admin) {
-        box.innerHTML = '<div class="acc-box"><h2>Ця панель — для власника й менеджерів студії</h2><p class="acc-wait">' +
-          (c.staff ? 'Ваш робочий кабінет — <a href="' + esc(c.staff.home) + '">' + esc(c.staff.home) + '</a>.' : c.staff_disabled ? 'Доступ працівника вимкнено. Звʼяжіться з власником студії.' : 'Ваш кабінет клієнта — <a href="/kabinet">/kabinet</a>.') + '</p></div>';
-        return;
-      }
+      if (!c.admin) { window.CASNoStaff(box, c, 'admin'); return; } // «Ви увійшли як … — доступу працівника немає» (assets/nostaff.v1.js)
       ME = c.staff || { role: 'manager', role_label: 'Менеджер', perms: [], owner: false, name: c.name };
       ME.name = ME.name || c.name;
       start();

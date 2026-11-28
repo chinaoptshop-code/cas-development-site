@@ -961,5 +961,7 @@ await import('./crm4.mjs');
 await import('./tgbot.mjs');
 // Чат на сайті (23.11.2026, migrations/0021): публічний API, файли, черга воркера, заявка з чату, адмінка, очищення — спільний звіт
 await import('./chat.mjs');
+// Кілька акаунтів одного працівника (29.11.2026): Google / Telegram / номер — той самий staff.id, сесії всіх акаунтів — спільний звіт
+await import('./staffacc.mjs');
 
 process.exit(report() ? 1 : 0);

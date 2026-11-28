@@ -7,8 +7,11 @@
 // PATCH {id, name?, role?, active?, note?, tg?, email?, phone?, logout?: true} — змінити / деактивувати / «вийти на всіх пристроях».
 // Заборонено: призначати роль owner, змінювати власника, змінювати самого себе (ескалація) — 403. Усе — в audit_log.
 // Зміна tg/email/phone: хоча б один контакт (422), не чужий (409); привʼязаний акаунт відвʼязується, його сесії анулюються.
+// Кілька акаунтів однієї людини (29.11.2026, README розділ 12б): GET віддає власнику accounts — якими акаунтами людина входила (спосіб,
+// імʼя, коли востаннє); деактивація, зміна ролі, контактів і «Вийти скрізь» анулюють сесії ВСІХ цих акаунтів (staffAccounts).
+const bumpAll = async (env, list) => { for (const a of list) await bumpSession(env, a.id); };
 import { bad, bumpSession, clientByVerifiedPhone, json, normalizePhone, readJSON, str } from '../../_lib.js';
-import { ASSIGNABLE, PERMS, ROLES, audit, need, noTable } from '../../_roles.js';
+import { ASSIGNABLE, PERMS, ROLES, audit, need, noTable, staffAccounts } from '../../_roles.js';
 import { TOO_MANY, staffLimited } from '../../_rate.js';
 
 const tgOk = v => (v == null || v === '' ? null : /^\d{1,20}$/.test(String(v).trim()) ? String(v).trim() : undefined);
@@ -53,8 +56,11 @@ export async function onRequestGet({ request, env }) {
         (SELECT COUNT(*) FROM projects p WHERE p.status = 'active' AND (p.assignee_staff_id = s.id OR EXISTS (SELECT 1 FROM project_staff ps WHERE ps.project_id = p.id AND ps.staff_id = s.id))) AS active_projects,
         (SELECT COUNT(*) FROM project_issues i WHERE i.staff_id = s.id AND i.status = 'open') AS open_issues
       FROM staff s LEFT JOIN clients c ON c.id = s.client_id ORDER BY s.active DESC, CASE s.role WHEN 'owner' THEN 0 ELSE 1 END, s.name`).all();
+    const accs = new Map();
+    for (const s of results) accs.set(s.id, await staffAccounts(env, s)); // працівників — десятки, тож запит на рядок прийнятний
     return json({
-      staff: results.map(s => ({ ...pub(s), tg_id: s.tg_id, email: s.email, phone: s.phone, note: s.note, linked: !!s.client_id, account_name: s.account_name,
+      staff: results.map(s => ({ ...pub(s), tg_id: s.tg_id, email: s.email, phone: s.phone, note: s.note, linked: !!s.client_id || accs.get(s.id).length > 0, account_name: s.account_name,
+        accounts: accs.get(s.id).map(({ how, name, last_login, primary }) => ({ how, name, last_login, primary })),
         provider: s.provider, last_login: s.last_login, created_at: s.created_at, deactivated_at: s.deactivated_at,
         open_leads: s.open_leads, active_projects: s.active_projects, open_issues: s.open_issues, me: s.id === x.staffId })),
       roles: Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, { label: r.label, perms: r.perms, home: r.home }])),
@@ -85,7 +91,8 @@ export async function onRequestPost({ request, env }) {
   const r = await env.DB.prepare('INSERT INTO staff (client_id, name, role, tg_id, email, phone, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(acc ? acc.id : null, name, d.role, tg, email, phone, str(d.note, 300), x.staffId).run();
   const id = r.meta.last_row_id;
-  if (acc) await bumpSession(env, acc.id); // клієнтська сесія (30 днів) → увійти заново, вже як працівник (7 днів)
+  // клієнтські сесії (30 днів) усіх акаунтів людини → увійти заново, вже як працівник (7 днів)
+  await bumpAll(env, await staffAccounts(env, { id, client_id: acc ? acc.id : null, tg_id: tg, email, phone }));
   await audit(env, request, x, 'staff.create', 'staff', id, null, { name, role: d.role, tg, email, phone, linked: !!acc });
   return json({ ok: true, id, linked: !!acc });
 }
@@ -122,13 +129,14 @@ export async function onRequestPatch({ request, env }) {
     if (dup) return bad(`Такий контакт уже має працівник: ${dup.name}`, 409);
   }
   const unlink = !!(s.client_id && contactChanged);
+  const accsBefore = await staffAccounts(env, s); // усі акаунти людини ДО зміни (привʼязаний + ті, що збігаються за контактами)
   await env.DB.prepare(`UPDATE staff SET name = ?, role = ?, active = ?, note = ?, tg_id = ?, email = ?, phone = ?, updated_at = datetime('now'),
       client_id = CASE WHEN ? THEN NULL ELSE client_id END,
       deactivated_at = CASE WHEN ? = 0 THEN COALESCE(deactivated_at, datetime('now')) ELSE NULL END WHERE id = ?`)
     .bind(n.name, n.role, n.active, n.note, n.tg_id, n.email, n.phone, unlink ? 1 : 0, n.active, s.id).run();
   // деактивація, зміна ролі, контактів для входу або «вийти на всіх пристроях» — усі сесії працівника недійсні негайно
-  const kill = s.client_id && ((s.active && !n.active) || n.role !== s.role || unlink || d.logout === true);
-  if (kill) await bumpSession(env, s.client_id);
+  const kill = accsBefore.length > 0 && ((s.active && !n.active) || n.role !== s.role || contactChanged || d.logout === true);
+  if (kill) await bumpAll(env, accsBefore);
   const before = {}, after = {};
   for (const k of Object.keys(n)) if (String(n[k] ?? '') !== String(s[k] ?? '')) { before[k] = s[k]; after[k] = n[k]; }
   if (d.logout === true) after.logout = true;

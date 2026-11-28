@@ -53,12 +53,7 @@
         A.login($('#tmLogin'), function () { boot(); });
         return;
       }
-      if (!c.staff) {
-        root.innerHTML = '<section class="tm-card"><h2>Цей кабінет — для працівників студії</h2><p class="muted">' +
-          (c.staff_disabled ? 'Ваш доступ працівника вимкнено. Якщо це помилка — звʼяжіться з власником студії.' : 'Ви увійшли як клієнт.') +
-          '</p><p><a class="tm-btn" href="/kabinet">Перейти в мій кабінет</a></p></section>';
-        return;
-      }
+      if (!c.staff) { window.CASNoStaff(root, c, 'team'); return; } // «Ви увійшли як … — доступу працівника немає» (assets/nostaff.v1.js)
       ME = c.staff;
       load();
     });
