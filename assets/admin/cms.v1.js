@@ -487,7 +487,7 @@
     var saved = {}; try { saved = JSON.parse(localStorage.getItem('crmFilters') || '{}') || {}; } catch (e) { /* noop */ }
     var preset = null; try { preset = JSON.parse(sessionStorage.getItem('crmPreset') || 'null'); sessionStorage.removeItem('crmPreset'); } catch (e) { /* noop */ }
     var narrow = window.matchMedia && matchMedia('(max-width: 700px)').matches;
-    var S = Object.assign({ view: localStorage.getItem('crmView') || (narrow ? 'table' : 'kanban'), board: can('leads.view_all') ? 'lead' : 'order', kind: '', status: '', assignee: '', staff: '', city: '', min: '', max: '', overdue: false, due: false, q: '', place: '', ref: '', rh: '', period: '', from: '', to: '' }, saved, preset || {}), ST = {}, LST = {}, OST = {}, rows = [], AS = [], STAFF = [], OFFERS = [];
+    var S = Object.assign({ view: localStorage.getItem('crmView') || (narrow ? 'table' : 'kanban'), board: can('leads.view_all') ? 'lead' : 'order', kind: '', status: '', assignee: '', staff: '', city: '', min: '', max: '', overdue: false, due: false, q: '', place: '', ref: '', rh: '', period: '', from: '', to: '' }, saved, preset || {}), ST = {}, LST = {}, OST = {}, rows = [], AS = [], STAFF = [], OFFERS = [], LOSTR = {};
     if (!can('leads.view_all')) S.board = 'order'; if (!can('orders.view')) S.board = 'lead';
     // довгі списки: сервер віддає сторінками (нові зверху), решта — «Показати ще» / саме під час прокрутки списку; пошук і фільтри —
     // на сервері, тож шукають по всій базі. TOTAL — усього за фільтром, BYST — лічильники стадій (канбан: «12 з 340»).
@@ -573,6 +573,38 @@
     $('[data-new]', L).hidden = !can('leads.edit');
     var CLOSED = ['delivered', 'cancelled', 'warranty'];
     var isDue = function (r) { return r.next_contact && r.next_contact <= today() && CLOSED.indexOf(r.status) < 0; };
+    // Причина відмови (29.11.2026, README розділ 23): заявку «Скасовано» закривають лише з причиною — канбан, список, масові дії.
+    // Окреме вікно поверх панелі: причина зі списку (LOSTR з /api/admin/crm) і коментар (для «Інше» — обовʼязковий). Promise → {lost_reason, lost_note} | null.
+    var needLost = function (r, status) { return status === 'cancelled' && (!r || r.kind === 'lead') && (!r || r.status !== 'cancelled'); };
+    function askLost(what) {
+      return new Promise(function (done) {
+        var d = document.createElement('dialog'); d.className = 'cf-dlg lost-dlg'; d.setAttribute('aria-label', 'Причина відмови');
+        d.innerHTML = '<form method="dialog" class="form" novalidate><h2>Причина відмови</h2><p class="muted" data-w></p>' +
+          '<fieldset class="f lost-r"><legend>Чому без угоди?</legend>' + Object.keys(LOSTR).map(function (k) { return '<label class="pill"><input type="radio" name="r" value="' + esc(k) + '"> ' + esc(LOSTR[k]) + '</label>'; }).join('') + '</fieldset>' +
+          '<label class="f"><span>Коментар <small data-req>(необовʼязково)</small></span><input name="n" maxlength="300" autocomplete="off"></label>' +
+          '<div class="row"><button class="btn" type="submit" value="ok">Закрити заявку</button><button class="btn ghost" type="submit" value="cancel" formnovalidate>Скасувати</button><span class="err" data-e role="alert"></span></div></form>';
+        $('[data-w]', d).textContent = what || '';
+        (box || document.body).appendChild(d);
+        var fm = $('form', d), fin = function (v) { d.remove(); done(v); };
+        fm.onchange = function () { var o = fm.elements.r.value === 'other'; $('[data-req]', d).textContent = o ? '(обовʼязково для «Інше»)' : '(необовʼязково)'; };
+        fm.onsubmit = function (e) {
+          e.preventDefault();
+          if (!e.submitter || e.submitter.value !== 'ok') { fin(null); return; }
+          var r = fm.elements.r.value, n = fm.elements.n.value.trim();
+          if (!r) { $('[data-e]', d).textContent = 'Оберіть причину'; return; }
+          if (r === 'other' && !n) { $('[data-e]', d).textContent = '«Інше» — напишіть коротко, що сталося'; fm.elements.n.focus(); return; }
+          fin({ lost_reason: r, lost_note: n });
+        };
+        d.oncancel = function (e) { e.preventDefault(); fin(null); };
+        d.showModal();
+        var first = $('input[type=radio]', d); if (first) first.focus();
+      });
+    }
+    // зміна стадії з канбану / списку: для «Скасовано» — спершу причина (відмова у вікні → нічого не змінюємо)
+    function withLost(r, status, go) {
+      if (!needLost(r, status)) return go({});
+      return askLost(r ? r.number + ' → «Скасовано»' : '').then(function (l) { return l ? go(l) : null; });
+    }
     var amountOf = function (r) { return r.amount != null ? r.amount : r.total; };
     var label = function (r) { return r.name || r.phone || r.email || '—'; };
     var what = function (r) { return r.service || (r.items || []).map(function (i) { return i.name + ' × ' + i.qty; }).join(', '); };
@@ -633,7 +665,7 @@
       lastQ = q;
       return api(qs(false, n)).then(function (d) {
         TOTAL = d.total == null ? d.rows.length : d.total; MORE = !!d.more; NEXT = d.next || null; WAIT = d.waiting || 0; BYST = d.by_status || { lead: {}, order: {} };
-        ST = d.statuses; LST = d.lead_statuses || ST; OST = d.order_statuses || ST; rows = d.rows; AS = d.assignees; STAFF = d.staff || []; OFFERS = d.offers || [];
+        ST = d.statuses; LST = d.lead_statuses || ST; OST = d.order_statuses || ST; rows = d.rows; AS = d.assignees; STAFF = d.staff || []; OFFERS = d.offers || []; LOSTR = d.lost_reasons || {};
         var fs = $('[data-f=status]', L);
         if (fs.options.length < 3) {
           var g1 = document.createElement('optgroup'); g1.label = 'Заявки студії'; Object.keys(LST).forEach(function (k) { g1.appendChild(new Option(LST[k], k)); });
@@ -698,15 +730,16 @@
         if (dx || dy) c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
       });
     }
-    function move(id, status, keyFocus) {
+    function move(id, status, keyFocus, lost) {
       var r = rows.find(function (x) { return x.id === id; });
       if (!r || r.status === status) return;
       if (!can(r.kind === 'lead' ? 'leads.edit' : 'orders.edit')) { toast('Немає права змінювати цей запис', true); return; }
+      if (!lost && needLost(r, status)) return withLost(r, status, function (l) { return move(id, status, keyFocus, l); });
       var prev = r.status;
       flip(function () { r.status = status; draw(); });
       var live = $('[data-live]', L); if (live) live.textContent = r.number + ': ' + stOf(r)[status];
       if (keyFocus) { var c = $('.kn-card[data-id="' + id + '"]', list); if (c) c.focus(); }
-      return api('/api/admin/crm', { method: 'PATCH', body: { id: id, status: status } }).then(function () {
+      return api('/api/admin/crm', { method: 'PATCH', body: Object.assign({ id: id, status: status }, lost || {}) }).then(function () {
         toast(r.number + ' → ' + stOf(r)[status]);
         var c2 = $('.kn-card[data-id="' + id + '"]', list); if (c2 && !reduced()) c2.animate([{ boxShadow: '0 0 0 3px var(--brass)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 700 });
       }, function (e) {
@@ -721,7 +754,7 @@
         // нова — лише «Взяти в роботу», стадія — після; ліворуч — вибір для масових дій
         list.innerHTML = '<div class="crm-list">' + rows.map(function (r) { return (takeB(r) ? card(r) : card(r).replace(/<\/div>$/, '<div class="crm-st">' + stSelect(r) + '</div></div>')).replace('<span class="row sp">', '<span class="row sp"><label class="sel-l">' + selBox(r) + '</label>'); }).join('') + '</div>' + moreRow();
         bindCards(list); bindSel(list); bindMore();
-        $$('[data-st]', list).forEach(function (s) { s.onchange = function () { patch({ id: +s.closest('.kn-card').dataset.id, status: s.value }); }; });
+        $$('[data-st]', list).forEach(function (s) { s.onchange = function () { stPatch(+s.closest('.kn-card').dataset.id, s.value); }; });
         tickSla(list);
         return;
       }
@@ -735,7 +768,7 @@
         }).join('') + '</tbody></table></div>' + moreRow();
         $$('tr.clk', list).forEach(function (tr) {
           tr.onclick = function (e) { if (e.target.closest('select,input,[data-qa],[data-take]')) return; edit(+tr.dataset.id); };
-          $('[data-st]', tr).onchange = function () { patch({ id: +tr.dataset.id, status: this.value }); };
+          $('[data-st]', tr).onchange = function () { stPatch(+tr.dataset.id, this.value); };
         });
         bindSel(list); bindMore();
         tickSla(list);
@@ -810,14 +843,24 @@
       var bar = $('[data-bulk]', L);
       if (bar && !bar.dataset.on) {
         bar.dataset.on = 1;
-        $('[data-bs]', bar).onchange = function () { var v = this.value; if (v) bulkRun({ status: v }, 'Стадія «' + ($('[data-bs] option:checked', bar).textContent) + '»'); };
+        $('[data-bs]', bar).onchange = function () {
+          var v = this.value, t = 'Стадія «' + ($('[data-bs] option:checked', bar).textContent) + '»', sel = this;
+          if (!v) return;
+          if (v !== 'cancelled' || S.board === 'order') { bulkRun({ status: v }, t); return; }
+          askLost(Object.keys(SEL).length + ' запис(ів) → «Скасовано»: одна причина на всі').then(function (l) { if (l) bulkRun(Object.assign({ status: v }, l), t + ' · ' + LOSTR[l.lost_reason]); else { sel.value = ''; bulkBar(); } });
+        };
         $('[data-ba]', bar).onchange = function () { var v = this.value; if (v) bulkRun({ assignee_staff_id: v === 'none' ? null : +v }, v === 'none' ? 'Зняти відповідального' : 'Відповідальний — ' + $('[data-ba] option:checked', bar).textContent); };
-        $('[data-bni]', bar).onclick = function () { var why = prompt('«Не цікаво» → стадія «Скасовано». Причина (для історії; заявки бота — бот більше не покаже схожі):', 'не наш профіль'); if (why !== null) { var ids = Object.keys(SEL); if (ids.length) api('/api/admin/crm', { method: 'PATCH', body: { bulk: { ids: ids.map(Number), not_interested: why || 'без причини' } } }).then(function (d) { toast('«Не цікаво»: ' + d.done + (d.done < ids.length ? ' з ' + ids.length : '')); SEL = {}; PICK = false; load(); }, function (e) { toast(e.message, true); }); } };
+        // «Не цікаво» → «Скасовано» з причиною зі списку (заявки бота — бот більше не покаже схожі)
+        $('[data-bni]', bar).onclick = function () { askLost('«Не цікаво» → стадія «Скасовано»' + (Object.keys(SEL).length ? ' · ' + Object.keys(SEL).length + ' запис(ів)' : '')).then(function (l) { if (!l) return; var ids = Object.keys(SEL); if (ids.length) api('/api/admin/crm', { method: 'PATCH', body: { bulk: { ids: ids.map(Number), not_interested: l.lost_note || LOSTR[l.lost_reason], lost_reason: l.lost_reason, lost_note: l.lost_note } } }).then(function (d) { toast('«Не цікаво»: ' + d.done + (d.done < ids.length ? ' з ' + ids.length : '')); SEL = {}; PICK = false; load(); }, function (e) { toast(e.message, true); }); }); };
         $('[data-bx]', bar).onclick = function () { var had = Object.keys(SEL).length; SEL = {}; if (PICK && (!had || S.view !== 'kanban')) PICK = false; if (S.view === 'kanban') draw(); else { $$('[data-sel],[data-all]', L).forEach(function (c) { c.checked = false; }); bulkBar(); } };
       }
       bulkBar();
     }
     function patch(body) { return api('/api/admin/crm', { method: 'PATCH', body: body }).then(function () { toast('Збережено'); return load(); }, function (e) { toast(e.message, true); load(); }); }
+    function stPatch(id, status) {
+      var r = rows.find(function (x) { return x.id === id; });
+      return withLost(r, status, function (l) { return patch(Object.assign({ id: id, status: status }, l)); }).then(function (v) { if (v === null) draw(); }); // відмовились — повертаємо вибір
+    }
     window.addEventListener('keydown', function onK(e) { if (!document.contains(L)) { window.removeEventListener('keydown', onK); return; } if (e.ctrlKey || e.metaKey || e.altKey || dlg.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
       if (e.key === '/') { e.preventDefault(); $('[data-f=q]', L).focus(); }
       else if ((e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') && can('leads.edit')) { e.preventDefault(); edit(null); } });
@@ -925,6 +968,11 @@
           '<label class="f"><span>Email</span><input name="email" type="email" inputmode="email"></label><label class="f"><span>Джерело</span><input name="source" placeholder="дзвінок, Instagram, рекомендація"></label>' +
           '<label class="f full"><span>Послуга / що потрібно</span><input name="service"></label><label class="f full"><span>Коментар</span><textarea name="comment"></textarea></label>') +
         '<label class="f"><span>Стадія</span><select name="status">' + Object.keys(stOf(r)).map(function (k) { return '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + stOf(r)[k] + '</option>'; }).join('') + '</select></label>' +
+        // «Скасовано» — лише з причиною (поля зʼявляються, коли вибрано «Скасовано»; закриту — показуємо, чому)
+        (r.kind === 'lead' && r.status === 'cancelled' && r.lost_reason ? '<p class="f muted">Причина відмови: <b>' + esc(LOSTR[r.lost_reason] || r.lost_reason) + '</b>' + (r.lost_note ? ' — ' + esc(r.lost_note) : '') + '</p>' : '') +
+        (r.kind === 'lead' && r.status !== 'cancelled' ? '<label class="f" data-lost hidden><span>Причина відмови</span><select name="lost_reason"><option value="">— оберіть —</option>' +
+          Object.keys(LOSTR).map(function (k) { return '<option value="' + esc(k) + '">' + esc(LOSTR[k]) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="f" data-lost hidden><span>Коментар до причини</span><input name="lost_note" maxlength="300" autocomplete="off" placeholder="для «Інше» — обовʼязково"></label>' : '') +
         (can('leads.assign') ? (STAFF.length ? '<label class="f"><span>Відповідальний</span><select name="assignee_staff_id"><option value="">— не призначено —</option>' +
           STAFF.map(function (x) { return '<option value="' + x.id + '"' + (x.id === r.assignee_staff_id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>'
           : '<label class="f"><span>Відповідальний</span><input name="assignee" list="crmAs" value="' + f('assignee') + '"></label>') : '') +
@@ -950,6 +998,8 @@
       form.addEventListener('input', mark); form.addEventListener('change', mark);
       if (id && window.CASCrm4) window.CASCrm4.taskBlock($('[data-tasks]', form), { order_id: id });
       if (r.kind === 'lead' && id) offerBind(r, form);
+      var syncLost = function () { var on = form.elements.status.value === 'cancelled'; $$('[data-lost]', form).forEach(function (el) { el.hidden = !on; }); };
+      if (form.elements.lost_reason) { form.elements.status.addEventListener('change', syncLost); syncLost(); }
       $$('[data-nc]', form).forEach(function (b) { b.onclick = function () { form.elements.next_contact.value = kyivDate(Date.now() + (+b.dataset.nc) * 86400000); dirty = true; }; });
       var leave = function () { return !dirty || confirm('Закрити без збереження змін?'); };
       dlg.oncancel = function (e) { if (!leave()) e.preventDefault(); }; // Esc
@@ -966,11 +1016,14 @@
         else if (b.phone && digits(b.phone).length < 9) err = 'Телефон: щонайменше 9 цифр, напр. +380 97 123 45 67';
         else if (b.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) err = 'Перевірте email';
         else if (b.amount !== '' && b.amount != null && !(+b.amount >= 0)) err = 'Сума — додатне число';
+        else if (r.kind === 'lead' && b.status === 'cancelled' && !b.lost_reason) err = 'Оберіть причину відмови';
+        else if (b.lost_reason === 'other' && !String(b.lost_note || '').trim()) err = 'Причина «Інше» — напишіть коментар';
+        if (b.status !== 'cancelled') { delete b.lost_reason; delete b.lost_note; }
         if (err) { $('[data-e]', dlg).textContent = err; return; }
         var sv = $('button[value=save]', form); sv.disabled = true; sv.textContent = 'Зберігаємо…';
         // картка зберігає з версією заявки (r.ver): якщо її за цей час змінив інший менеджер — 409 зі свіжим рядком, далі — діалог
         var p = id ? api('/api/admin/crm', { method: 'PATCH', body: Object.assign({ id: id, ver: r.ver }, b) })
-          : api('/api/admin/crm', { method: 'POST', body: b }).then(function (d) { if (b.status !== 'new') return api('/api/admin/crm', { method: 'PATCH', body: { id: d.id, status: b.status } }); });
+          : api('/api/admin/crm', { method: 'POST', body: b }).then(function (d) { if (b.status !== 'new') return api('/api/admin/crm', { method: 'PATCH', body: { id: d.id, status: b.status, lost_reason: b.lost_reason, lost_note: b.lost_note } }); });
         p.then(function () { dlg.close(); toast('Збережено'); load(); }, function (er) {
           sv.disabled = false; sv.textContent = 'Зберегти';
           if (!(id && isConflict(er) && er.data.row)) { $('[data-e]', dlg).textContent = er.message; return; }
