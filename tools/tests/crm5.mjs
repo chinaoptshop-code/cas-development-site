@@ -171,6 +171,8 @@ await it('«Чому втрачаємо»: перший робочий день 
   await mk('expensive', 'chat', null); await mk('expensive', 'https://cas-develop.com/remont', 'www.google.com'); await mk('spam', 'finder', null);
   const dec = await lead(); await DB.prepare("UPDATE orders SET status = 'cancelled', lost_reason = 'other', lost_at = ? WHERE id = ?").bind(sqlTime(at('2026-12-01', 9)), dec).run();
   eq((await runMonthly(env, at('2026-12-01', 9))).due, false, 'до 10:00 — ні');
+  eq((await DB.prepare("SELECT value FROM settings WHERE key = 'lead_lost_month'").first()), null);
+  await DB.prepare("INSERT INTO settings (key, value) VALUES ('lead_lost_month', '2026-11')").run(); // уже працювало в листопаді
   bot.reset();
   const r = await runMonthly(env, at('2026-12-01', 11));
   eq([r.due, r.stats.total], [true, 3], JSON.stringify(r.stats));
@@ -179,6 +181,10 @@ await it('«Чому втрачаємо»: перший робочий день 
   eq(sends('222').length + sends('333').length, 0, 'лише власнику');
   ok(!/\+380/.test(m.text), 'без телефонів');
   eq((await runMonthly(env, at('2026-12-01', 15))).already, true, 'раз на місяць');
+  await DB.prepare("DELETE FROM settings WHERE key = 'lead_lost_month'").run();
+  bot.reset();
+  eq((await runMonthly(env, at('2027-01-04', 11))).first, true, 'перший запуск після оновлення — лише запамʼятовує місяць');
+  eq(sends().length, 0);
 });
 await it('тижневий звіт: понеділок після 10:00, раз на тиждень, лише власнику; заявки за каналами й джерелами, SLA, відмови, задачі, чат', async () => {
   // тиждень 04.01–10.01.2027 (звіт — у понеділок 11.01): заявки стенду створено раніше — не входять

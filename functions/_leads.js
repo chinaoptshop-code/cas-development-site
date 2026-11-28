@@ -184,8 +184,11 @@ export async function runMonthly(env, now = new Date(), force = false) {
   const k = kyiv(now), ym = k.date.slice(0, 7);
   if (!force) {
     if (!inWorkTime(now)) return { due: false };
+    // перший запуск після оновлення лише запамʼятовує місяць: звіт за місяць до появи причин відмови нічого б не показав
+    const was = await env.DB.prepare("SELECT value FROM settings WHERE key = 'lead_lost_month'").first();
     const u = await env.DB.prepare(`INSERT INTO settings (key, value) VALUES ('lead_lost_month', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1 WHERE settings.value != ?1`).bind(ym).run();
     if (!u.meta.changes) return { due: true, already: true };
+    if (!was) return { due: true, first: true };
   }
   const pm = prevMonth(ym);
   let s;
