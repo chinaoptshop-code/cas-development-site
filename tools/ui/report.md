@@ -220,7 +220,7 @@
 | ozdoba/puf-kruhlyi-miakyi-22.html | other | 57.7 | 15.6 | 32.1 | 0.8 | 14 | 343 |
 | ozdoba/ruchka-dverna-na-kvadratnii-rozettsi-ryflena-437.html | other | 57.7 | 15.4 | 32.1 | 0.8 | 14 | 337 |
 | ozdoba/shezlonh-aliuminiievyi-z-tekstylenom-175.html | other | 57.7 | 15.5 | 32.1 | 0.8 | 14 | 336 |
-| ozdoba/shezlonh-hoidalka-z-tekstylenom-548.html | other | 57.7 | 15.4 | 32.1 | 0.8 | 14 | 333 |
+| ozdoba/shezlonh-hoidalka-z-tekstylenom-548.html | other | 57.7 | 15.5 | 32.1 | 0.8 | 14 | 333 |
 | ozdoba/shtory-lniani-blekaut-na-skladkakh-para-526.html | other | 57.7 | 15.5 | 32.1 | 0.8 | 14 | 341 |
 | ozdoba/spot-vbudovanyi-povorotnyi-z-hlybokym-vidbyvachem-123.html | other | 57.7 | 15.5 | 32.1 | 0.8 | 14 | 339 |
 | ozdoba/stelazh-loft-z-chornym-metalevym-karkasom-91.html | other | 57.7 | 15.5 | 32.1 | 0.8 | 14 | 338 |
@@ -352,7 +352,7 @@
 | ozdoba/panel-dekoratyvna-pid-skeliu-41.html | other | 57.3 | 15.5 | 32.1 | 0.8 | 14 | 336 |
 | ozdoba/skulptury-oblychchia-i-ruky-nabir-3-558.html | other | 57.3 | 15.5 | 32.1 | 0.8 | 14 | 337 |
 | ozdoba/stil-perehovornyi-z-kabel-kanalom-bilyi-96.html | other | 57.3 | 15.4 | 32.1 | 0.8 | 14 | 333 |
-| ozdoba/stovpchyk-sadovyi-led-h-podibnyi-128.html | other | 57.3 | 15.4 | 32.1 | 0.8 | 14 | 338 |
+| ozdoba/stovpchyk-sadovyi-led-h-podibnyi-128.html | other | 57.3 | 15.5 | 32.1 | 0.8 | 14 | 338 |
 | ozdoba/tumba-prylizhkova-bila-2-shukhliady-67.html | other | 57.3 | 15.4 | 32.1 | 0.8 | 14 | 335 |
 | ozdoba/urna-dekoratyvna-metal-keramika-34.html | other | 57.3 | 15.5 | 32.1 | 0.8 | 14 | 339 |
 | ozdoba/vaza-imbyrna-banka-bila-z-zolotym-557.html | other | 57.3 | 15.5 | 32.1 | 0.8 | 14 | 337 |
@@ -575,7 +575,7 @@
 | remont-kvartyr-zhk-kyiv.html | land | 40.3 | 9.9 | 0.0 | 0.6 | 0 | 504 |
 | remont-kvartyry-zhk-unit-home.html | land | 40.3 | 10.4 | 0.0 | 0.6 | 0 | 459 |
 | en/about.html | land | 40.2 | 10.6 | 0.0 | 0.6 | 0 | 536 |
-| pereplanuvannia-kvartyry-kyiv.html | land | 40.2 | 10.1 | 0.0 | 0.6 | 0 | 481 |
+| pereplanuvannia-kvartyry-kyiv.html | land | 40.2 | 10.0 | 0.0 | 0.6 | 0 | 481 |
 | ar/resort-turnkey.html | land | 40.1 | 10.1 | 0.0 | 3.6 | 0 | 474 |
 | blog/shcho-vkhodyt-u-remont-pid-kliuch.html | article | 40.0 | 10.3 | 0.0 | 0.6 | 0 | 438 |
 | dyzain-interieru-kvartyry-kyiv.html | land | 40.0 | 9.9 | 0.0 | 0.6 | 0 | 490 |
@@ -1395,7 +1395,7 @@
 | fr/design-renovation-loutsk.html | land | 28.7 | 7.8 | 0.0 | 0.6 | 0 | 394 |
 | fr/renovation-cuisine.html | land | 28.7 | 7.5 | 0.0 | 0.6 | 0 | 415 |
 | fr/renovation-maison-de-ville.html | land | 28.7 | 7.7 | 0.0 | 0.6 | 0 | 398 |
-| pl/dom-z-bali.html | land | 28.7 | 8.2 | 0.0 | 0.6 | 0 | 424 |
+| pl/dom-z-bali.html | land | 28.7 | 8.1 | 0.0 | 0.6 | 0 | 424 |
 | pl/projektowanie-remont-iwano-frankiwsk.html | land | 28.7 | 7.9 | 0.0 | 0.6 | 0 | 399 |
 | pl/remont-domu.html | land | 28.7 | 7.8 | 0.0 | 0.6 | 0 | 427 |
 | pl/uslugi.html | land | 28.7 | 7.6 | 0.0 | 0.6 | 0 | 397 |
@@ -1567,7 +1567,7 @@
 | zh/modular-house.html | land | 27.2 | 8.2 | 0.0 | 0.6 | 0 | 420 |
 | de/schoenheitsreparaturen.html | land | 27.1 | 7.4 | 0.0 | 0.6 | 0 | 396 |
 | es/obra-gruesa-piso.html | land | 27.1 | 7.3 | 0.0 | 0.6 | 0 | 396 |
-| zh/bathroom-renovation.html | land | 27.1 | 7.9 | 0.0 | 0.6 | 0 | 416 |
+| zh/bathroom-renovation.html | land | 27.1 | 7.8 | 0.0 | 0.6 | 0 | 416 |
 | zh/contact.html | land | 27.1 | 7.9 | 0.0 | 0.6 | 0 | 355 |
 | zh/design-renovation-brovary.html | land | 27.1 | 8.1 | 0.0 | 0.6 | 0 | 398 |
 | zh/design-renovation-hostomel.html | land | 27.1 | 8.1 | 0.0 | 0.6 | 0 | 397 |

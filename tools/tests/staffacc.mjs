@@ -128,4 +128,43 @@ await it('власник — лише за змінною середовища: 
   eq(await role(ck.OWNER), 'owner');
 });
 
+describe('«Персонал»: акаунти, що входили, і «Дати доступ цьому акаунту» (29.11.2026)');
+await it('людина увійшла через Telegram, а в рядку — номер з профілю: сама доступу не має; підказка власнику; «Дати доступ» → роль рядка', async () => {
+  const mgr = (await addStaff({ name: 'Менеджер Профіль', role: 'manager', phone: '+380671119999' })).data.id;
+  const acc = await addClient(env, { provider: 'telegram', id: 7001, name: 'Менеджер TG', phone: '067 111 99 99', username: 'mgr_test_tg' }); // номер вписано в профіль руками
+  ck.M7 = await login(env, acc);
+  eq(await role(ck.M7), null, 'непідтверджений номер доступу не дає');
+  const L = (await call(env, 'GET', '/api/admin/staff', { cookie: ck.OWNER })).data.staff.find(x => x.id === mgr);
+  ok(L.hint && L.hint.id === acc && L.hint.how === 'telegram' && L.hint.name === 'Менеджер TG', JSON.stringify(L.hint));
+  eq((await q1('SELECT client_id, tg_id FROM staff WHERE id = ?', mgr)), { client_id: null, tg_id: null }, 'нічого не привʼязано автоматично');
+  // пошук акаунтів — лише власник
+  const r = await call(env, 'GET', '/api/admin/staff?accounts=' + encodeURIComponent('mgr_test'), { cookie: ck.OWNER });
+  ok(r.data.accounts.some(a => a.id === acc && a.how === 'telegram' && a.login === '@mgr_test_tg'), JSON.stringify(r.data));
+  ok(r.data.accounts.every(a => !('phone' in a)), 'номер із профілю не показуємо');
+  const other = await addClient(env, { provider: 'telegram', id: 7002, name: 'Менеджер 2' }); const ckm = await login(env, other);
+  eq((await call(env, 'GET', '/api/admin/staff?accounts=a', { cookie: ckm })).status, 403);
+  // дати доступ
+  const p = await patchStaff({ id: mgr, link_account: acc });
+  eq([p.status, p.data.linked.how], [200, 'telegram']);
+  eq((await q1('SELECT tg_id FROM staff WHERE id = ?', mgr)).tg_id, '7001');
+  eq(await me(ck.M7), null, 'клієнтська сесія анульована');
+  ck.M7 = await login(env, acc);
+  eq([await role(ck.M7), await sid(ck.M7)], ['manager', mgr]);
+  ok(await q1("SELECT 1 FROM audit_log WHERE action = 'staff.link' AND entity_id = ?", String(mgr)));
+});
+await it('чужий акаунт — 409; акаунт власника — 403; рядок власника — 403; неіснуючий — 404; при додаванні — link_account', async () => {
+  const a = (await addStaff({ name: 'Ще працівник', role: 'foreman', phone: '+380671118888' })).data.id;
+  const accM = (await q1("SELECT id FROM clients WHERE provider = 'telegram' AND provider_id = '7001'")).id;
+  eq((await patchStaff({ id: a, link_account: accM })).status, 409, 'акаунт уже має менеджер');
+  eq((await patchStaff({ id: a, link_account: OWNER })).status, 409);
+  eq((await patchStaff({ id: a, link_account: 999999 })).status, 404);
+  const own = (await q1("SELECT id FROM staff WHERE role = 'owner'")).id;
+  eq((await patchStaff({ id: own, link_account: accM })).status, 403);
+  const g = await addClient(env, { provider: 'google', id: 'g-new', name: 'Новий Google', email: 'new@example.com' });
+  const r = await addStaff({ name: 'З акаунта', role: 'designer', link_account: g });
+  eq(r.status, 200);
+  eq((await q1('SELECT email, client_id FROM staff WHERE id = ?', r.data.id)), { email: 'new@example.com', client_id: g });
+  eq(await role(await login(env, g)), 'designer');
+});
+
 if (process.argv[1] && process.argv[1].endsWith('staffacc.mjs')) process.exit(report() ? 1 : 0);

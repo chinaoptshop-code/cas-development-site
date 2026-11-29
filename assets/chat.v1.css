@@ -110,3 +110,7 @@ a[data-chat].cht-new{box-shadow:0 0 0 2px #e07a6a;border-radius:999px}
 .cht-off p{margin:0}
 .cht-off .cht-alt{justify-content:flex-start;margin-top:6px}
 .cht-off:not(.cht-lim) .cht-alt{display:none}
+/* файли в розмові (і від менеджера, 29.11.2026): кнопка-файл ≥ 44 px, відео й фото в межах бульбашки */
+button.cht-file{font:inherit;color:inherit;background:none;text-align:start;cursor:pointer;min-height:44px}
+.cht-vid{display:block;max-width:100%;width:260px;border-radius:10px;margin-top:4px}
+.cht-imga{display:inline-block;line-height:0}
