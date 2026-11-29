@@ -1,6 +1,6 @@
 # Аудит сторінок cas-develop.com
 
-Сторінок: 1637 (MAIN 15, LAND 1166, інші 365). HTML разом 65236 КБ, з них інлайн CSS 11123 КБ і JS 1165 КБ.
+Сторінок: 1643 (MAIN 15, LAND 1172, інші 365). HTML разом 65404 КБ, з них інлайн CSS 11123 КБ і JS 1169 КБ.
 
 ## Проблеми
 
@@ -417,7 +417,7 @@
 | blog/bryf-dlia-dyzainera-interieru.html | article | 49.9 | 14.0 | 0.0 | 0.6 | 0 | 459 |
 | blog/oplata-remontu-chastynamy-skhemy-platezhiv.html | article | 49.9 | 13.6 | 0.0 | 0.6 | 0 | 456 |
 | blog/komplektatsiia-restoranu-hotelyu-z-kytaiu.html | article | 49.6 | 16.6 | 0.0 | 0.6 | 0 | 437 |
-| ru/baza-otdyha-pod-klyuch.html | land | 49.5 | 13.2 | 0.0 | 3.5 | 0 | 527 |
+| ru/baza-otdyha-pod-klyuch.html | land | 49.6 | 13.2 | 0.0 | 3.5 | 0 | 528 |
 | blog/premialnyi-interier-yak-ne-pereplatyty.html | article | 49.3 | 15.2 | 0.0 | 0.6 | 0 | 449 |
 | remont-restoranu-kafe-kyiv.html | land | 49.3 | 13.9 | 0.0 | 3.5 | 0 | 561 |
 | ru/remont-restorana-kafe-kiev.html | land | 49.2 | 13.9 | 0.0 | 3.4 | 0 | 561 |
@@ -467,17 +467,19 @@
 | ru/onlain-kontrol.html | land | 44.8 | 10.8 | 0.0 | 0.6 | 0 | 647 |
 | blog/karkasnyi-budynok-pid-kliuch-etapy-i-tsina.html | article | 44.6 | 11.6 | 0.0 | 0.6 | 0 | 462 |
 | onlain-kontrol.html | land | 44.6 | 10.8 | 0.0 | 0.6 | 0 | 647 |
+| karkasnyi-budynok-pid-kliuch-kyiv.html | land | 44.5 | 11.9 | 0.0 | 0.6 | 0 | 522 |
 | proekty/hoda-estate.html | land | 44.5 | 9.5 | 1.9 | 0.6 | 0 | 394 |
-| karkasnyi-budynok-pid-kliuch-kyiv.html | land | 44.4 | 11.9 | 0.0 | 0.6 | 0 | 521 |
 | ru/dizayner-interera-kiev.html | land | 44.4 | 11.1 | 0.0 | 0.6 | 0 | 493 |
 | blog/skilky-koshtuie-kvartyra-pid-kliuch-dyzain-remont-mebli.html | article | 44.3 | 11.0 | 0.0 | 0.6 | 0 | 417 |
 | dyzainer-interieru-kyiv.html | land | 44.2 | 11.0 | 0.0 | 0.6 | 0 | 493 |
+| modulnyi-budynok-kyiv.html | land | 44.2 | 11.9 | 0.0 | 0.6 | 0 | 541 |
 | ru/dizayn-ofisa-open-space-kiev.html | land | 44.2 | 13.3 | 0.0 | 0.6 | 0 | 485 |
 | blog/komplektatsiia-kvartyry-pid-kliuch-poriadok-i-biudzhet.html | article | 44.1 | 14.0 | 0.0 | 0.6 | 0 | 408 |
 | proekty/pidgirland.html | land | 44.1 | 9.3 | 1.9 | 0.6 | 0 | 384 |
+| ru/karkasnyy-dom-pod-klyuch-kiev.html | land | 44.1 | 11.9 | 0.0 | 0.6 | 0 | 522 |
 | dyzain-ofisu-open-space-kyiv.html | land | 44.0 | 13.4 | 0.0 | 0.6 | 0 | 486 |
-| ru/karkasnyy-dom-pod-klyuch-kiev.html | land | 44.0 | 11.9 | 0.0 | 0.6 | 0 | 521 |
 | blog/skilky-koshtuie-dyzain-proekt-kvartyry-kyiv.html | article | 43.8 | 11.2 | 0.0 | 0.6 | 0 | 443 |
+| ru/modulnyy-dom-kiev.html | land | 43.8 | 11.9 | 0.0 | 0.6 | 0 | 541 |
 | blog/hazoblok-chy-keramika-dlia-budynku.html | article | 43.7 | 11.4 | 0.0 | 0.6 | 0 | 437 |
 | blog/osvitlennia-v-interieri-scenarii.html | article | 43.7 | 11.3 | 0.0 | 0.6 | 0 | 420 |
 | ru/generalnyy-podryadchik-kiev.html | land | 43.7 | 11.0 | 0.0 | 0.6 | 0 | 504 |
@@ -513,7 +515,6 @@
 | blog/dyzain-open-space-ofisu-planuvannia-zonuvannia-akustyka.html | article | 42.6 | 11.0 | 0.0 | 0.6 | 0 | 430 |
 | blog/chornovyi-i-chystovyi-remont-riznytsia.html | article | 42.5 | 11.1 | 0.0 | 0.6 | 0 | 425 |
 | blog/dyzain-kaviarni-planuvannia-bar-biudzhet.html | article | 42.5 | 11.4 | 0.0 | 0.6 | 0 | 407 |
-| modulnyi-budynok-kyiv.html | land | 42.5 | 11.6 | 0.0 | 0.6 | 0 | 519 |
 | blog/dyzain-hotelu-nomernyi-fond-lobi.html | article | 42.4 | 11.3 | 0.0 | 0.6 | 0 | 412 |
 | blog/etapy-remontu-kvartyry-pid-kliuch.html | article | 42.4 | 11.2 | 0.0 | 0.6 | 0 | 428 |
 | blog/skilky-koshtuie-remont-budynku-pid-kliuch.html | article | 42.4 | 11.0 | 0.0 | 0.6 | 0 | 442 |
@@ -522,7 +523,6 @@
 | proekty/dubai-villa.html | land | 42.3 | 9.2 | 1.9 | 0.6 | 0 | 373 |
 | ar/about.html | land | 42.2 | 11.0 | 0.0 | 0.6 | 0 | 509 |
 | ar/online-site-control.html | land | 42.2 | 10.0 | 0.0 | 0.6 | 0 | 638 |
-| ru/modulnyy-dom-kiev.html | land | 42.2 | 11.6 | 0.0 | 0.6 | 0 | 519 |
 | vartist-dyzainu-interieru-kyiv.html | land | 42.2 | 10.8 | 0.3 | 0.6 | 1 | 524 |
 | ar/restaurant-fit-out.html | land | 42.1 | 11.0 | 0.0 | 3.4 | 0 | 520 |
 | blog/open-space-chy-kabinety-planuvannia-ofisu.html | article | 42.1 | 11.5 | 0.0 | 0.6 | 0 | 410 |
@@ -535,9 +535,9 @@
 | blog/remont-kukhni-pid-kliuch-z-choho-pochaty.html | article | 41.8 | 12.5 | 0.0 | 0.6 | 0 | 405 |
 | blog/dyzain-malenkoi-kvartyry-zberihannia.html | article | 41.7 | 11.1 | 0.0 | 0.6 | 0 | 425 |
 | blog/pryimannia-remontu-kvartyry-cheklist.html | article | 41.7 | 10.9 | 0.0 | 0.6 | 0 | 425 |
+| budynok-z-brusa-kyiv.html | land | 41.7 | 11.4 | 0.0 | 0.6 | 0 | 513 |
 | blog/budynok-z-brusa-pid-kliuch-etapy-i-tsina.html | article | 41.6 | 10.9 | 0.0 | 0.6 | 0 | 434 |
 | blog/yak-vybraty-dyzainera-interieru.html | article | 41.6 | 10.8 | 0.0 | 0.6 | 0 | 431 |
-| budynok-z-brusa-kyiv.html | land | 41.6 | 11.4 | 0.0 | 0.6 | 0 | 512 |
 | dyzain-interieru-po-vsomu-svitu.html | land | 41.6 | 10.3 | 0.0 | 0.6 | 0 | 471 |
 | fr/prix-renovation-appartement.html | land | 41.6 | 10.9 | 0.0 | 2.3 | 0 | 538 |
 | ru/dizayn-interera-po-vsemu-miru.html | land | 41.6 | 10.2 | 0.0 | 0.6 | 0 | 471 |
@@ -548,8 +548,8 @@
 | blog/henpidriadnyk-chy-okremi-bryhady.html | article | 41.4 | 10.8 | 0.0 | 0.6 | 0 | 403 |
 | blog/landshaftnyi-dyzain-dilianky-z-choho-pochaty.html | article | 41.4 | 11.0 | 0.0 | 0.6 | 0 | 417 |
 | ar/restaurant-design.html | land | 41.3 | 10.5 | 0.0 | 3.4 | 0 | 484 |
+| ru/dom-iz-brusa-kiev.html | land | 41.3 | 11.4 | 0.0 | 0.6 | 0 | 513 |
 | en/house-construction.html | land | 41.2 | 11.3 | 0.0 | 0.6 | 0 | 563 |
-| ru/dom-iz-brusa-kiev.html | land | 41.2 | 11.3 | 0.0 | 0.6 | 0 | 512 |
 | blog/budivnytstvo-budynku-pid-kliuch-etapy-biudzhet.html | article | 41.1 | 10.6 | 0.0 | 0.6 | 0 | 472 |
 | blog/ofis-u-biznes-tsentri-shcho-uzghodyty-pered-remontom.html | article | 41.0 | 10.5 | 0.0 | 0.6 | 0 | 412 |
 | de/wohnungsrenovierung-kosten.html | land | 41.0 | 10.8 | 0.0 | 2.2 | 0 | 543 |
@@ -620,10 +620,10 @@
 | proekty/petrivtsi-house.html | land | 38.5 | 8.6 | 1.9 | 0.6 | 0 | 376 |
 | ru/remont-kvartiry-zhk-triiinity.html | land | 38.5 | 10.0 | 0.0 | 0.6 | 0 | 444 |
 | zh/apartment-renovation-cost.html | land | 38.5 | 10.9 | 0.0 | 2.1 | 0 | 541 |
+| budynok-z-hazobloku-pid-kliuch-kyiv.html | land | 38.4 | 10.0 | 0.0 | 0.6 | 0 | 438 |
 | remont-kvartyry-zhk-edeldorf-hills.html | land | 38.4 | 10.0 | 0.0 | 0.6 | 0 | 442 |
 | remont-kvartyry-zhk-triiinity.html | land | 38.4 | 10.0 | 0.0 | 0.6 | 0 | 444 |
 | ru/remont-kvartiry-zhk-edeldorf-hills.html | land | 38.4 | 9.9 | 0.0 | 0.6 | 0 | 442 |
-| budynok-z-hazobloku-pid-kliuch-kyiv.html | land | 38.3 | 10.0 | 0.0 | 0.6 | 0 | 437 |
 | de/renovierungskosten-rechner.html | land | 38.3 | 10.6 | 0.0 | 2.2 | 0 | 549 |
 | ru/remont-kvartiry-zhk-maxima-residence.html | land | 38.3 | 9.7 | 0.0 | 0.6 | 0 | 442 |
 | ru/remont-kvartiry-zhk-taryan-towers.html | land | 38.3 | 9.9 | 0.0 | 0.6 | 0 | 443 |
@@ -635,9 +635,9 @@
 | ru/remont-kvartiry-zhk-podol-grad.html | land | 38.2 | 9.9 | 0.0 | 0.6 | 0 | 443 |
 | remont-kvartyry-zhk-bulvar-fontaniv.html | land | 38.1 | 9.8 | 0.0 | 0.6 | 0 | 443 |
 | remont-kvartyry-zhk-podil-hrad.html | land | 38.1 | 9.9 | 0.0 | 0.6 | 0 | 443 |
+| ru/dom-iz-gazobloka-pod-klyuch-kiev.html | land | 38.1 | 9.9 | 0.0 | 0.6 | 0 | 438 |
 | ru/remont-kvartiry-zhk-rusaniv-residence.html | land | 38.1 | 9.9 | 0.0 | 0.6 | 0 | 441 |
 | remont-kvartyry-zhk-nordica-residence.html | land | 38.0 | 9.8 | 0.0 | 0.6 | 0 | 442 |
-| ru/dom-iz-gazobloka-pod-klyuch-kiev.html | land | 38.0 | 9.9 | 0.0 | 0.6 | 0 | 437 |
 | remont-kvartyry-zhk-rusaniv-residence.html | land | 37.9 | 9.9 | 0.0 | 0.6 | 0 | 441 |
 | es/control-de-obra-online.html | land | 37.8 | 9.4 | 0.0 | 0.6 | 0 | 639 |
 | remont-kvartyry-zhk-a136-highlight-tower.html | land | 37.8 | 9.8 | 0.0 | 0.6 | 0 | 442 |
@@ -1345,6 +1345,7 @@
 | pt/design-remodelacao-poltava.html | land | 29.0 | 7.8 | 0.0 | 0.6 | 0 | 395 |
 | pt/design-remodelacao-vasylkiv.html | land | 29.0 | 7.9 | 0.0 | 0.6 | 0 | 400 |
 | pt/design-remodelacao-vyshhorod.html | land | 29.0 | 7.9 | 0.0 | 0.6 | 0 | 398 |
+| budynok-metalokarkas-kyiv.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 382 |
 | de/innenarchitektur-renovierung-hostomel.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 399 |
 | de/innenarchitektur-renovierung-iwano-frankiwsk.html | land | 28.9 | 7.8 | 0.0 | 0.6 | 0 | 398 |
 | en/new-build-renovation.html | land | 28.9 | 7.6 | 0.0 | 0.6 | 0 | 428 |
@@ -1400,6 +1401,7 @@
 | pl/remont-domu.html | land | 28.7 | 7.8 | 0.0 | 0.6 | 0 | 427 |
 | pl/uslugi.html | land | 28.7 | 7.6 | 0.0 | 0.6 | 0 | 397 |
 | pt/remodelacao-moradia-em-banda.html | land | 28.7 | 7.7 | 0.0 | 0.6 | 0 | 399 |
+| ru/dom-na-metallokarkase-kiev.html | land | 28.7 | 7.8 | 0.0 | 0.6 | 0 | 382 |
 | zh/office-renovation-cost.html | land | 28.7 | 8.4 | 0.0 | 0.6 | 0 | 434 |
 | de/innenarchitektur-renovierung-boryspil.html | land | 28.6 | 7.9 | 0.0 | 0.6 | 0 | 399 |
 | de/innenarchitektur-renovierung-browary.html | land | 28.6 | 7.9 | 0.0 | 0.6 | 0 | 400 |
@@ -1601,9 +1603,13 @@
 | zh/design-renovation-odesa.html | land | 26.7 | 8.1 | 0.0 | 0.6 | 0 | 391 |
 | zh/design-renovation-ternopil.html | land | 26.7 | 7.9 | 0.0 | 0.6 | 0 | 395 |
 | zh/design-renovation-vyshneve.html | land | 26.7 | 8.0 | 0.0 | 0.6 | 0 | 398 |
+| hlempinh-pid-kliuch.html | land | 26.6 | 7.4 | 0.0 | 0.6 | 0 | 365 |
+| ru/glemping-pod-klyuch.html | land | 26.6 | 7.3 | 0.0 | 0.6 | 0 | 365 |
 | zh/design-renovation-dnipro.html | land | 26.6 | 7.9 | 0.0 | 0.6 | 0 | 393 |
 | zh/design-renovation-rivne.html | land | 26.6 | 7.9 | 0.0 | 0.6 | 0 | 395 |
 | zh/design-renovation-lutsk.html | land | 26.5 | 7.9 | 0.0 | 0.6 | 0 | 394 |
+| budivnytstvo-lazni-kyiv.html | land | 26.4 | 7.4 | 0.0 | 0.6 | 0 | 361 |
+| ru/stroitelstvo-bani-kiev.html | land | 26.4 | 7.4 | 0.0 | 0.6 | 0 | 361 |
 | zh/townhouse-renovation.html | land | 26.4 | 7.8 | 0.0 | 0.6 | 0 | 398 |
 | ru/konfidentsialnost.html | land | 26.3 | 8.2 | 0.2 | 0.6 | 3 | 260 |
 | zh/apartment-design.html | land | 26.3 | 7.4 | 0.0 | 0.6 | 0 | 401 |
