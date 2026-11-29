@@ -354,6 +354,8 @@
 "#calc .cl",
 "#calc .ct",
 "#calc .ct button",
+"#calc .ct button:last-child:nth-child(odd)",
+"#calc .ct button:last-child:nth-child(3n+1)",
 "#calc .ct button small",
 "#calc .ct button::before",
 "#calc .ct button[aria-pressed=true]",

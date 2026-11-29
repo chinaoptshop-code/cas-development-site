@@ -891,7 +891,7 @@ for (const u of ['/ar/interior-design', '/ar/interior-design-worldwide', '/ar/ap
 const cSendEsc = async (p, ms = 300) => { await p.click('#cSend'); await p.waitForTimeout(ms); must(await fdOpen(p), 'калькулятор не відкрив вікно заявки'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); };
 const cTile = (p, k) => p.locator(`#cIt [data-k="${k}"]`), cNum = s => +String(s).replace(/\D/g, '');
 const cOn = async (p, k) => (await cTile(p, k).getAttribute('aria-pressed')) === 'true';
-const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
+const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land', 'china']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
 const cVar = async (p, k, v) => { await p.click(`#cV [data-k="${k}"] [data-p="${v}"]`); await p.waitForTimeout(100); };
 await test('калькулятор: 0 → «—», дизайн для 10 м² — мінімум $2 500, величезна площа обмежена', '/kalkuliator-remontu', 402, async p => {
   const set = async v => { await p.fill('#cArea', v); await p.dispatchEvent('#cArea', 'input'); await p.waitForTimeout(150); return p.textContent('#cSum'); };
@@ -944,7 +944,7 @@ await test('калькулятор: кома, помилка й стеля по�
   const set = async v => { await p.fill('#cArea', v); await p.waitForTimeout(120); };
   must(await p.getAttribute('#cArea', 'inputmode') === 'decimal' && await p.locator('label[for="cArea"]').count() === 1, 'поле площі без inputmode/підпису');
   must(await p.locator('#calc [role="group"][aria-labelledby="cItL"] #cIt').count() === 1 && (await p.textContent('#cItL')).trim().length > 3, 'плитки «Що порахувати» без підпису групи');
-  must(await p.locator('#cIt button[aria-pressed]').count() === 6 && await p.locator('#calc select, #calc input[type=checkbox]').count() === 0, 'плитки без aria-pressed або лишився список/прапорець');
+  must(await p.locator('#cIt button[aria-pressed]').count() === 7 && await p.locator('#calc select, #calc input[type=checkbox]').count() === 0, 'плитки без aria-pressed або лишився список/прапорець');
   await set('75,6'); must((await p.textContent('#cSum')).replace(/\D/g, '') === String(76 * 550), 'кома в площі: ' + await p.textContent('#cSum'));
   must(await p.locator('#cRows li').count() === 1 && /76 м² × \$550\/м²/.test(await p.textContent('#cRows')), 'розбивка без «площа × ставка»: ' + await p.textContent('#cRows'));
   await set('abc');
@@ -998,7 +998,7 @@ for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu',
 // комерція (Михайло 23.11.2026): ресторан / кафе, готель, магазин / салон — ставок немає → рядок «за кошторисом», без суми й без речення про нижню межу
 for (const [path, w, rx] of [['/kalkuliator-remontu', 402, /Ремонт ресторану \/ кафе/], ['/kalkuliator-remontu', 1440, /Ремонт ресторану \/ кафе/], ['/en/renovation-cost-calculator', 402, /Restaurant \/ café renovation/], ['/ar/renovation-calculator', 402, /تجديد مطعم/]])
   await test('калькулятор: комерція — ресторан «за кошторисом», дизайн за ставкою; тип обʼєкта — у заявці', path, w, async p => {
-  must(await p.locator('#cV [data-k="reno"] [data-p]').count() === 5, 'варіантів ремонту не 5');
+  must(await p.locator('#cV [data-k="reno"] [data-p]').count() === 6, 'варіантів ремонту не 6');
   const g = await p.evaluate(() => [...document.querySelectorAll('#cV [data-k="reno"] [data-p]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), r.right <= innerWidth + 1 && r.left >= -1]; }));
   must(g.every(([h, ok]) => h >= 44 && ok), 'варіанти ремонту < 44 px або за краєм: ' + JSON.stringify(g));
   await cVar(p, 'reno', 'rest');
@@ -1020,6 +1020,37 @@ for (const [path, w, rx] of [['/kalkuliator-remontu', 402, /Ремонт рес�
   await p.click('#cSend'); await p.waitForTimeout(600);
   const sv = await p.getAttribute('#of', 'data-service'); must(rx.test(sv) && sv.length <= 200, 'тип обʼєкта не в data-service: ' + sv);
   must(rx.test(await p.inputValue('#oMsg')), 'тип обʼєкта не в коментарі');
+});
+// «Комплектація з Китаю» (плитка) й «Інша комерція» (варіант ремонту) — Михайло 29.11.2026: без ставки → «за кошторисом»; Китай — для обʼєктів від 300–500 м²:
+// площа < 300 — примітка під рядком (меблювання від $250/м²), ≥ 300 — невидима, висота блоку та сама; сітки плиток і варіантів — без «сироти» в останньому ряду
+for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu', 1440], ['/en/renovation-cost-calculator', 344], ['/ar/renovation-calculator', 402], ['/de/renovierungskosten-rechner', 760]])
+  await test('калькулятор: «Комплектація з Китаю» й «Інша комерція» — за кошторисом, примітка до 300 м² без стрибка висоти, сітки без сироти, заявка', path, w, async p => {
+  const C = await p.evaluate(() => { const c = JSON.parse(document.getElementById('cCfg').textContent), ci = CAS_CI[c.lg]; return { est: c.est, cm: c.cm, cn: ci.cn, china: ci.rl.china, comm: ci.rl.comm }; });
+  const grid = sel => p.evaluate(sel => { const bs = [...document.querySelectorAll(sel)].filter(b => b.offsetParent), rows = {}, W = bs[0].parentElement.getBoundingClientRect().width;
+    bs.forEach(b => { const r = b.getBoundingClientRect(), t = Math.round(r.top); (rows[t] = rows[t] || []).push([Math.round(r.width), Math.round(r.height)]); });
+    const rs = Object.values(rows); return { rs, W: Math.round(W), ok: rs.every(r => r.length === rs[0].length || (r.length === 1 && Math.abs(r[0][0] - W) <= 1)), h44: bs.every(b => b.getBoundingClientRect().height >= 44) }; }, sel);
+  const tg = await grid('#cIt button'); must(tg.ok && tg.h44, 'плитки: сирота в останньому ряду або < 44 px: ' + JSON.stringify(tg));
+  const tile = await cTile(p, 'china').textContent(); must(/300/.test(tile) && tile.includes(C.est) && !/\$|10[\s\u00a0\u202f,]?000|Оздоб|Ozdob/i.test(tile), 'підпис плитки Китаю: ' + tile);
+  await cOnly(p, 'china'); await p.fill('#cArea', '120'); await p.waitForTimeout(150);
+  const st = () => p.evaluate(() => { const li = [...document.querySelectorAll('#cRows li')], n = document.querySelector('#cRows li .ci'); return { rows: li.map(l => l.textContent), sum: document.getElementById('cSum').textContent,
+    nv: n ? getComputedStyle(n).visibility : '', nt: n ? n.textContent : '', na: n ? n.getAttribute('aria-hidden') : null, top: Math.round(document.getElementById('cSend').getBoundingClientRect().top + scrollY), sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+  const a = await st();
+  must(a.rows.length === 1 && a.rows[0].includes(C.china) && a.rows[0].includes(C.est) && a.sum.trim() === C.est, 'лише Китай — не «за кошторисом»: ' + JSON.stringify(a));
+  must(a.nv === 'visible' && a.na === null && /300[–-]500/.test(a.nt) && /\$250\/(м²|m²|م²)/.test(a.nt.replace(/[\u2066-\u2069]/g, '')) && a.sw, '120 м²: немає примітки «від 300–500 м²»: ' + JSON.stringify(a));
+  await p.fill('#cArea', '500'); await p.waitForTimeout(150); const b = await st();
+  must(b.nv === 'hidden' && b.na === 'true' && b.top === a.top, `500 м²: примітка видна або висота стрибнула ${a.top} → ${b.top}: ` + JSON.stringify(b));
+  await cTile(p, 'furn').click(); await p.waitForTimeout(150); // сумісна з меблюванням: 500 м² × $250 = $125 000 + Китай за кошторисом
+  must(cNum(await p.textContent('#cSum')) === 125000 && await p.locator('#cRows li').count() === 2 && await p.locator('#cPlus').isVisible(), 'Китай + меблювання: ' + await p.textContent('#cSumP'));
+  await cTile(p, 'reno').click(); await p.waitForTimeout(150); await cVar(p, 'reno', 'comm');
+  const vg = await grid('#cV [data-k="reno"] [data-p]'); must(vg.ok && vg.h44 && vg.rs.length >= 2, 'варіанти ремонту: сирота або < 44 px: ' + JSON.stringify(vg));
+  const r = await st(); must(r.rows.length === 3 && r.rows.some(x => x.includes(C.comm) && x.includes(C.est)) && cNum(r.sum) === 125000, 'інша комерція: ' + JSON.stringify(r));
+  await p.click('#cSend'); await p.waitForTimeout(600);
+  const sv = await p.getAttribute('#of', 'data-service'), ms = await p.inputValue('#oMsg');
+  must(sv.includes(C.china) && sv.includes(C.comm) && sv.length <= 200, 'data-service: ' + sv);
+  must(ms.includes(C.china) && ms.includes(C.comm), 'коментар: ' + ms);
+});
+await test('калькулятор, посилання ?k=china,comm: вибирає плитку Китаю й «Іншу комерцію»', '/kalkuliator-remontu?k=china,comm#calc', 402, async p => {
+  must(await cOn(p, 'china') && await cOn(p, 'reno') && (await p.getAttribute('#cV [data-k="reno"] [data-p="comm"]', 'aria-pressed')) === 'true', '?k=china,comm не вибрав позиції');
 });
 // ar (RTL): ціна в рядку результату й примітці — «$» ліворуч від числа (як на плитках і в сумі), не «2 500$»
 await test('калькулятор (ar, RTL): мінімум дизайну — «$2 500», знак $ ліворуч від числа', '/ar/renovation-calculator?k=design', 402, async p => {

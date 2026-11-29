@@ -5,9 +5,11 @@
 для ландшафту; результат — сума + рядок на кожну позицію. Позиції (ITEMS) — той самий набір ставок, що й був у списку:
   дизайн інтерʼєру (пакети: планувальний $6 / —, дизайн-проєкт $30 / $45, повний з наглядом $45 / —; мінімум $2 500 / $4 000 — лише на рядок дизайну),
   ремонт (квартира / будинок $550 / $850, офіс $350 / —, комерція — ресторан / кафе, готель, магазин / салон — без ставки, «за кошторисом»
-  (Михайло 23.11.2026); це варіанти ОДНІЄЇ позиції: одна площа не рахується двома ремонтами),
+  (Михайло 23.11.2026), «Інша комерція» — теж без ставки (Михайло 29.11.2026); це варіанти ОДНІЄЇ позиції: одна площа не рахується двома ремонтами),
   меблювання й комплектація $250 / $400, будівництво будинку (коробка $600 / $900 або під ключ $1 100 / $1 700),
   архпроєкт $12 / $18 (за м²), ландшафтний дизайн $50 / — (за сотку = 100 м², своє поле).
+  «Комплектація з Китаю» (Михайло 29.11.2026: «комплектація з Китаю від 300–500 м²» — площа обʼєкта) — без ставки, «за кошторисом»; сумісна з усіма
+  позиціями; площа < 300 м² — примітка під рядком (меблювання від $250/м²); підпис плитки сталий (data-fix); ?k=china.
 Ставки — з tools/site/rates.py (лише CLAUDE.md), [Україна, Європа]; None — для Європи ставки немає → «за кошторисом».
 «Коробка + ремонт» разом (Михайло 23.11.2026): «Будівництво будинку: коробка» і «Ремонт» рахуються на ту саму площу, сума — обидва рядки.
 «Під ключ» і «Ремонт» — несумісні (XK; оздоблення вже в «під ключ»): увімкнули ремонт — будівництво перемикається на «коробку»,
@@ -15,7 +17,7 @@
 ±5% — лише в примітці до ремонту, бо діє, лише якщо ремонт робить CAS.
 Кнопка «Отримати кошторис» переносить у форму #of: площу (#oArea, м²), регіон, усі вибрані позиції з варіантами й суму (#oMsg) і data-service
 (основна позиція — перша вибрана). Посилання з параметром: ?k=remont|office|house|housekey|design|arch|land (старі значення списку) або кілька
-через кому (?k=design,remont,furn; ще plan|dz|full|box|key|rest|hotel|shop; ?k=remont,house — коробка + ремонт) — вибирає ці позиції замість типової. UI-kit — /styleguide/#calc-sg (пише цей файл).
+через кому (?k=design,remont,furn,china; ще plan|dz|full|box|key|rest|hotel|shop|comm; ?k=remont,house — коробка + ремонт) — вибирає ці позиції замість типової. UI-kit — /styleguide/#calc-sg (пише цей файл).
 Тип будинку (Михайло 21.11.2026): коли вибрано «Будівництво будинку», під «Коробка / Під ключ» — ряд «Тип будинку» (#cHt button[data-t], один вибір;
 кнопки будує calc.v1.js з конфігу; типово «Ще не визначились» = базові ставки $600 / $1 100, суми як раніше). Типи й їхні ставки — rates.HOUSE (єдине місце; ставки — Михайло
 21.11.2026, Європа ×1,5): тип зі ставкою рахує за нею й показує «від $…/м²» на кнопці, без ставки — рядок «за кошторисом», решта позицій
@@ -27,17 +29,22 @@ import i18n  # формат чисел мови: i18n.usd (у JS — casUsd із
 import rates  # єдине джерело ставок (CLAUDE.md); у JS — блок /*rates*/ у calc.v1.js (CAS_RATES, casCost)
 
 # позиція → ключі ставок rates.RATES (варіанти), індекс типового варіанта
-# ремонт: квартира / будинок, офіс і комерція (Михайло 23.11.2026) — ресторан / кафе, готель, магазин / салон: ставок немає → «за кошторисом»
-COMM = ['rest', 'hotel', 'shop']
+# ремонт: квартира / будинок, офіс і комерція (Михайло 23.11.2026) — ресторан / кафе, готель, магазин / салон: ставок немає → «за кошторисом»;
+# «Інша комерція» (comm) — Михайло 29.11.2026 («Додати „Інша комерція“»), теж без ставки
+COMM = ['rest', 'hotel', 'shop', 'comm']
+# «Комплектація з Китаю» (china) — Михайло 29.11.2026: «комплектація з Китаю від 300–500 м²» (площа обʼєкта, не ціна); ставки немає → «за кошторисом»,
+# у rates.py не додавати; без бренду й мінімуму $10 000 — «напряму з фабрик Китаю»; сумісна з усіма позиціями; площа < CN_MIN — примітка під рядком (CAS_CI cn)
+CN = 'china'
+CN_MIN = 300
 ITEMS = [('design', ['plan', 'dz', 'full'], 1), ('reno', ['reno', 'office'] + COMM, 0), ('furn', ['furn'], 0),
-         ('build', ['box', 'key'], 0), ('arch', ['arch'], 0), ('land', ['land'], 0)]
+         ('build', ['box', 'key'], 0), ('arch', ['arch'], 0), ('land', ['land'], 0), (CN, [CN], 0)]
 DEFAULT = ['reno']             # вибрано на старті (як і раніше — ремонт квартири)
 # несумісні варіанти (Михайло 23.11.2026: «коробка + ремонт» разом): [позиція, інша позиція, її варіант, запасний варіант] —
 # ремонт не поєднується лише з «Будинок під ключ» (оздоблення вже в ньому); коробка + ремонт — обидва рядки на ту саму площу.
 # Увімкнули ремонт (чи будівництво з памʼяттю «під ключ») — будівництво стає «коробкою»; явно обрали «Під ключ» — ремонт знімається.
 XK = [['reno', 'build', 'key', 'box']]
 XMSG = ['build', 'reno']       # пояснення p.cx: [0] — будівництво перемкнули на «коробку», [1] — ремонт зняли (excl у T)
-RATE = {k: rates.RATES.get(k) for _, ks, _ in ITEMS for k in ks}  # None — ставки немає (комерція) → «за кошторисом»
+RATE = {k: rates.RATES.get(k) for _, ks, _ in ITEMS for k in ks}  # None — ставки немає (комерція, Китай) → «за кошторисом»
 PKG = {p: rates.RATES[p] + rates.DMIN for p in rates.DESIGN}  # ставка UA/EU, мінімум UA/EU
 FURN = rates.RATES['furn']
 MAX = {'m': 100000, 's': 10000}  # межі поля: м² / сотки
@@ -50,8 +57,8 @@ HT = list(rates.HOUSE)           # ключі типів будинку в по�
 # ландшафт — k[6]); vr / vb — варіанти ремонту (квартира, офіс) і будівництва (коробка, під ключ);
 # ht — підпис ряду «Тип будинку», hn — «ще не визначились» (типово: базові ставки), hk — назви типів (ключі rates.HOUSE; терміни — lang/glossary.json)
 T = {
-    'uk': dict(excl=['«Під ключ» уже з оздобленням — щоб порахувати ремонт окремо, перемкнули будівництво на «Коробка».', '«Під ключ» уже з оздобленням — ремонт окремо не рахуємо.'], h='Калькулятор вартості', reg='Де обʼєкт', ua='Україна', eu='Європа', what='Що порахувати', pick='Оберіть, що порахувати',
-               it=['Дизайн інтерʼєру', 'Ремонт', 'Будівництво будинку'], vr=['Квартира / будинок', 'Офіс', 'Ресторан / кафе', 'Готель', 'Магазин / салон'], kc=['Ремонт ресторану / кафе', 'Ремонт готелю', 'Ремонт магазину / салону'], vb=['Коробка', 'Під ключ'],
+    'uk': dict(cn=['Комплектація з Китаю', 'для обʼєктів від 300 {m2} · {est}'], excl=['«Під ключ» уже з оздобленням — щоб порахувати ремонт окремо, перемкнули будівництво на «Коробка».', '«Під ключ» уже з оздобленням — ремонт окремо не рахуємо.'], h='Калькулятор вартості', reg='Де обʼєкт', ua='Україна', eu='Європа', what='Що порахувати', pick='Оберіть, що порахувати',
+               it=['Дизайн інтерʼєру', 'Ремонт', 'Будівництво будинку'], vr=['Квартира / будинок', 'Офіс', 'Ресторан / кафе', 'Готель', 'Магазин / салон', 'Інша комерція'], kc=['Ремонт ресторану / кафе', 'Ремонт готелю', 'Ремонт магазину / салону'], vb=['Коробка', 'Під ключ'],
                ht='Тип будинку', hn='Ще не визначились',
                hk=dict(brick='Цегла / газоблок', frame='Каркасний деревʼяний', lstk='Каркасний металевий (ЛСТК)', sip='СІП-панелі', sandwich='Сендвіч-панелі', modular='Модульний', timber='З бруса'),
                k=['Ремонт квартири / будинку', 'Ремонт офісу', 'Будівництво будинку (коробка)', 'Будинок під ключ з оздобленням',
@@ -65,8 +72,8 @@ T = {
                n_eu='Європа: ставки приблизно на 50% вищі за київські.',
                send='Отримати точний кошторис', msg='Розрахунок з калькулятора', svc='Калькулятор', frm='від', m2='м²',
                bad='Вкажіть площу числом, наприклад 75 або 12,5.', mx='Порахували для максимуму: {m}.', mn='мінімум'),
-    'ru': dict(excl=['«Под ключ» уже с отделкой — чтобы посчитать ремонт отдельно, переключили строительство на «Коробка».', '«Под ключ» уже с отделкой — ремонт отдельно не считаем.'], h='Калькулятор стоимости', reg='Где объект', ua='Украина', eu='Европа', what='Что посчитать', pick='Выберите, что посчитать',
-               it=['Дизайн интерьера', 'Ремонт', 'Строительство дома'], vr=['Квартира / дом', 'Офис', 'Ресторан / кафе', 'Гостиница', 'Магазин / салон'], kc=['Ремонт ресторана / кафе', 'Ремонт гостиницы', 'Ремонт магазина / салона'], vb=['Коробка', 'Под ключ'],
+    'ru': dict(cn=['Комплектация из Китая', 'для объектов от 300 {m2} · {est}'], excl=['«Под ключ» уже с отделкой — чтобы посчитать ремонт отдельно, переключили строительство на «Коробка».', '«Под ключ» уже с отделкой — ремонт отдельно не считаем.'], h='Калькулятор стоимости', reg='Где объект', ua='Украина', eu='Европа', what='Что посчитать', pick='Выберите, что посчитать',
+               it=['Дизайн интерьера', 'Ремонт', 'Строительство дома'], vr=['Квартира / дом', 'Офис', 'Ресторан / кафе', 'Гостиница', 'Магазин / салон', 'Другая коммерция'], kc=['Ремонт ресторана / кафе', 'Ремонт гостиницы', 'Ремонт магазина / салона'], vb=['Коробка', 'Под ключ'],
                ht='Тип дома', hn='Ещё не определились',
                hk=dict(brick='Кирпич / газоблок', frame='Каркасный деревянный', lstk='Каркасный металлический (ЛСТК)', sip='СИП-панели', sandwich='Сэндвич-панели', modular='Модульный', timber='Из бруса'),
                k=['Ремонт квартиры / дома', 'Ремонт офиса', 'Строительство дома (коробка)', 'Дом под ключ с отделкой',
@@ -80,8 +87,8 @@ T = {
                n_eu='Европа: ставки примерно на 50% выше киевских.',
                send='Получить точную смету', msg='Расчёт из калькулятора', svc='Калькулятор', frm='от', m2='м²',
                bad='Укажите площадь числом, например 75 или 12,5.', mx='Посчитали для максимума: {m}.', mn='минимум'),
-    'en': dict(excl=['Turnkey already includes finishing — construction switched to “Shell” to price the renovation separately.', 'Turnkey already includes finishing — renovation is not added separately.'], h='Cost calculator', reg='Project location', ua='Ukraine', eu='Europe', what='What to include', pick='Choose what to include',
-               it=['Interior design', 'Renovation', 'House construction'], vr=['Apartment / house', 'Office', 'Restaurant / café', 'Hotel', 'Shop / salon'], kc=['Restaurant / café renovation', 'Hotel renovation', 'Shop / salon renovation'], vb=['Shell', 'Turnkey'],
+    'en': dict(cn=['Procurement from China', 'for projects from 300 {m2} · {est}'], excl=['Turnkey already includes finishing — construction switched to “Shell” to price the renovation separately.', 'Turnkey already includes finishing — renovation is not added separately.'], h='Cost calculator', reg='Project location', ua='Ukraine', eu='Europe', what='What to include', pick='Choose what to include',
+               it=['Interior design', 'Renovation', 'House construction'], vr=['Apartment / house', 'Office', 'Restaurant / café', 'Hotel', 'Shop / salon', 'Other commercial'], kc=['Restaurant / café renovation', 'Hotel renovation', 'Shop / salon renovation'], vb=['Shell', 'Turnkey'],
                ht='House type', hn='Not decided yet',
                hk=dict(brick='Brick / aerated concrete', frame='Timber frame', lstk='Light steel frame', sip='SIP panels', sandwich='Sandwich panels', modular='Modular', timber='Solid timber'),
                k=['Apartment / house renovation', 'Office renovation', 'House construction (shell)', 'Turnkey house with finishing',
@@ -95,8 +102,8 @@ T = {
                n_eu='Europe: rates are about 50% higher than in Kyiv.',
                send='Get an exact estimate', msg='Calculator result', svc='Calculator', frm='from', m2='m²',
                bad='Enter the area as a number, e.g. 75 or 12.5.', mx='Calculated for the maximum: {m}.', mn='minimum'),
-    'es': dict(excl=['«Llave en mano» ya incluye acabados: pasamos la construcción a «Obra gris» para calcular la reforma aparte.', '«Llave en mano» ya incluye acabados: la reforma no se suma aparte.'], h='Calculadora de costes', reg='Ubicación', ua='Ucrania', eu='Europa', what='Qué calcular', pick='Elija qué calcular',
-               it=['Diseño de interiores', 'Reforma', 'Construcción de casa'], vr=['Piso / casa', 'Oficina', 'Restaurante / cafetería', 'Hotel', 'Tienda / salón'], kc=['Reforma de restaurante / cafetería', 'Reforma de hotel', 'Reforma de tienda / salón'], vb=['Obra gris', 'Llave en mano'],
+    'es': dict(cn=['Equipamiento desde China', 'para proyectos desde 300 {m2} · {est}'], excl=['«Llave en mano» ya incluye acabados: pasamos la construcción a «Obra gris» para calcular la reforma aparte.', '«Llave en mano» ya incluye acabados: la reforma no se suma aparte.'], h='Calculadora de costes', reg='Ubicación', ua='Ucrania', eu='Europa', what='Qué calcular', pick='Elija qué calcular',
+               it=['Diseño de interiores', 'Reforma', 'Construcción de casa'], vr=['Piso / casa', 'Oficina', 'Restaurante / cafetería', 'Hotel', 'Tienda / salón', 'Otro local comercial'], kc=['Reforma de restaurante / cafetería', 'Reforma de hotel', 'Reforma de tienda / salón'], vb=['Obra gris', 'Llave en mano'],
                ht='Tipo de casa', hn='Aún sin decidir',
                hk=dict(brick='Ladrillo / hormigón celular', frame='Entramado de madera', lstk='Entramado de acero ligero', sip='Paneles SIP', sandwich='Paneles sándwich', modular='Modular', timber='Madera maciza'),
                k=['Reforma de piso / casa', 'Reforma de oficina', 'Construcción de casa (estructura)', 'Casa llave en mano con acabados',
@@ -110,8 +117,8 @@ T = {
                n_eu='Europa: tarifas aproximadamente un 50% más altas que en Kiev.',
                send='Pedir presupuesto exacto', msg='Cálculo de la calculadora', svc='Calculadora', frm='desde', m2='m²',
                bad='Indique la superficie con un número, p. ej. 75 o 12,5.', mx='Calculado para el máximo: {m}.', mn='mínimo'),
-    'zh': dict(excl=['“交钥匙”已含精装，为单独计算装修，已将建造切换为“主体结构”。', '“交钥匙”已含精装，装修不再单独计算。'], h='费用计算器', reg='项目所在地', ua='乌克兰', eu='欧洲', what='计算内容', pick='请选择要计算的项目',
-               it=['室内设计', '装修', '住宅建造'], vr=['公寓 / 住宅', '办公室', '餐厅 / 咖啡馆', '酒店', '商店 / 沙龙'], kc=['餐厅 / 咖啡馆装修', '酒店装修', '商店 / 沙龙装修'], vb=['主体结构', '交钥匙'],
+    'zh': dict(cn=['中国直采配套', '适用于 300 {m2} 以上项目 · {est}'], excl=['“交钥匙”已含精装，为单独计算装修，已将建造切换为“主体结构”。', '“交钥匙”已含精装，装修不再单独计算。'], h='费用计算器', reg='项目所在地', ua='乌克兰', eu='欧洲', what='计算内容', pick='请选择要计算的项目',
+               it=['室内设计', '装修', '住宅建造'], vr=['公寓 / 住宅', '办公室', '餐厅 / 咖啡馆', '酒店', '商店 / 沙龙', '其他商业空间'], kc=['餐厅 / 咖啡馆装修', '酒店装修', '商店 / 沙龙装修'], vb=['主体结构', '交钥匙'],
                ht='房屋类型', hn='尚未确定',
                hk=dict(brick='砖 / 加气块', frame='木框架', lstk='轻钢框架', sip='SIP 板', sandwich='夹芯板', modular='模块化', timber='原木'),
                k=['公寓 / 住宅装修', '办公室装修', '住宅建造（主体结构）', '含精装的交钥匙住宅', '室内设计方案', '住宅建筑设计', '景观设计'],
@@ -124,8 +131,8 @@ T = {
                n_eu='欧洲：单价约比基辅高 50%。',
                send='获取准确预算', msg='计算器估算结果', svc='计算器', frm='起价', m2='m²',
                bad='请输入数字面积，例如 75 或 12.5。', mx='已按上限计算：{m}。', mn='最低'),
-    'pl': dict(excl=['„Pod klucz” obejmuje już wykończenie — aby policzyć remont osobno, przełączyliśmy budowę na „Stan surowy”.', '„Pod klucz” obejmuje już wykończenie — remontu nie liczymy osobno.'], h='Kalkulator kosztów', reg='Lokalizacja', ua='Ukraina', eu='Europa', what='Co policzyć', pick='Wybierz, co policzyć',
-               it=['Projektowanie wnętrz', 'Remont', 'Budowa domu'], vr=['Mieszkanie / dom', 'Biuro', 'Restauracja / kawiarnia', 'Hotel', 'Sklep / salon'], kc=['Remont restauracji / kawiarni', 'Remont hotelu', 'Remont sklepu / salonu'], vb=['Stan surowy', 'Pod klucz'],
+    'pl': dict(cn=['Kompletacja z Chin', 'dla obiektów od 300 {m2} · {est}'], excl=['„Pod klucz” obejmuje już wykończenie — aby policzyć remont osobno, przełączyliśmy budowę na „Stan surowy”.', '„Pod klucz” obejmuje już wykończenie — remontu nie liczymy osobno.'], h='Kalkulator kosztów', reg='Lokalizacja', ua='Ukraina', eu='Europa', what='Co policzyć', pick='Wybierz, co policzyć',
+               it=['Projektowanie wnętrz', 'Remont', 'Budowa domu'], vr=['Mieszkanie / dom', 'Biuro', 'Restauracja / kawiarnia', 'Hotel', 'Sklep / salon', 'Inny lokal komercyjny'], kc=['Remont restauracji / kawiarni', 'Remont hotelu', 'Remont sklepu / salonu'], vb=['Stan surowy', 'Pod klucz'],
                ht='Typ domu', hn='Jeszcze nie wybrano',
                hk=dict(brick='Cegła / beton komórkowy', frame='Szkielet drewniany', lstk='Szkielet stalowy', sip='Płyty SIP', sandwich='Płyty warstwowe', modular='Modułowy', timber='Z bali'),
                k=['Remont mieszkania / domu', 'Remont biura', 'Budowa domu (stan surowy)', 'Dom pod klucz z wykończeniem',
@@ -139,8 +146,8 @@ T = {
                n_eu='Europa: stawki ok. 50% wyższe niż w Kijowie.',
                send='Poproś o dokładny kosztorys', msg='Wynik z kalkulatora', svc='Kalkulator', frm='od', m2='m²',
                bad='Podaj powierzchnię liczbą, np. 75 lub 12,5.', mx='Policzono dla maksimum: {m}.', mn='minimum'),
-    'de': dict(excl=['„Schlüsselfertig“ enthält bereits den Ausbau – für eine separate Renovierung auf „Rohbau“ umgestellt.', '„Schlüsselfertig“ enthält bereits den Ausbau – die Renovierung wird nicht separat berechnet.'], h='Kostenrechner', reg='Standort', ua='Ukraine', eu='Europa', what='Leistungen wählen', pick='Wählen Sie, was berechnet werden soll',
-               it=['Innenarchitektur', 'Renovierung', 'Hausbau'], vr=['Wohnung / Haus', 'Büro', 'Restaurant / Café', 'Hotel', 'Laden / Salon'], kc=['Renovierung Restaurant / Café', 'Hotelrenovierung', 'Renovierung Laden / Salon'], vb=['Rohbau', 'Schlüsselfertig'],
+    'de': dict(cn=['Ausstattung aus China', 'für Objekte ab 300 {m2} · {est}'], excl=['„Schlüsselfertig“ enthält bereits den Ausbau – für eine separate Renovierung auf „Rohbau“ umgestellt.', '„Schlüsselfertig“ enthält bereits den Ausbau – die Renovierung wird nicht separat berechnet.'], h='Kostenrechner', reg='Standort', ua='Ukraine', eu='Europa', what='Leistungen wählen', pick='Wählen Sie, was berechnet werden soll',
+               it=['Innenarchitektur', 'Renovierung', 'Hausbau'], vr=['Wohnung / Haus', 'Büro', 'Restaurant / Café', 'Hotel', 'Laden / Salon', 'Sonstige Gewerbefläche'], kc=['Renovierung Restaurant / Café', 'Hotelrenovierung', 'Renovierung Laden / Salon'], vb=['Rohbau', 'Schlüsselfertig'],
                ht='Haustyp', hn='Noch offen',
                hk=dict(brick='Ziegel / Porenbeton', frame='Holzrahmenhaus', lstk='Stahlleichtbau', sip='SIP-Paneele', sandwich='Sandwichpaneele', modular='Modulhaus', timber='Holzbalkenhaus'),
                k=['Renovierung Wohnung / Haus', 'Büroumbau', 'Hausbau (Rohbau)', 'Haus schlüsselfertig mit Ausbau',
@@ -154,8 +161,8 @@ T = {
                n_eu='Europa: Sätze rund 50 % über Kyjiw.',
                send='Genauen Kostenvoranschlag anfordern', msg='Ergebnis aus dem Rechner', svc='Rechner', frm='ab', m2='m²',
                bad='Geben Sie die Fläche als Zahl an, z. B. 75 oder 12,5.', mx='Berechnet für das Maximum: {m}.', mn='Minimum'),
-    'fr': dict(excl=['« Clé en main » inclut déjà les finitions : la construction passe en « Gros œuvre » pour chiffrer la rénovation à part.', '« Clé en main » inclut déjà les finitions : la rénovation n’est pas comptée à part.'], h='Calculateur de coût', reg='Localisation', ua='Ukraine', eu='Europe', what='Prestations à chiffrer', pick='Choisissez les prestations à chiffrer',
-               it=['Design intérieur', 'Rénovation', 'Construction de maison'], vr=['Appartement / maison', 'Bureau', 'Restaurant / café', 'Hôtel', 'Boutique / salon'], kc=['Rénovation de restaurant / café', 'Rénovation d’hôtel', 'Rénovation de boutique / salon'], vb=['Gros œuvre', 'Clé en main'],
+    'fr': dict(cn=['Équipement depuis la Chine', 'pour les projets dès 300 {m2} · {est}'], excl=['« Clé en main » inclut déjà les finitions : la construction passe en « Gros œuvre » pour chiffrer la rénovation à part.', '« Clé en main » inclut déjà les finitions : la rénovation n’est pas comptée à part.'], h='Calculateur de coût', reg='Localisation', ua='Ukraine', eu='Europe', what='Prestations à chiffrer', pick='Choisissez les prestations à chiffrer',
+               it=['Design intérieur', 'Rénovation', 'Construction de maison'], vr=['Appartement / maison', 'Bureau', 'Restaurant / café', 'Hôtel', 'Boutique / salon', 'Autre local commercial'], kc=['Rénovation de restaurant / café', 'Rénovation d’hôtel', 'Rénovation de boutique / salon'], vb=['Gros œuvre', 'Clé en main'],
                ht='Type de maison', hn='Pas encore décidé',
                hk=dict(brick='Brique / béton cellulaire', frame='Ossature bois', lstk='Ossature métallique légère', sip='Panneaux SIP', sandwich='Panneaux sandwich', modular='Modulaire', timber='Bois massif'),
                k=['Rénovation d’appartement / de maison', 'Rénovation de bureau', 'Construction de maison (gros œuvre)', 'Maison clé en main avec finitions',
@@ -169,8 +176,8 @@ T = {
                n_eu='Europe : tarifs environ 50 % plus élevés qu’à Kyiv.',
                send='Obtenir un devis précis', msg='Calcul du calculateur', svc='Calculateur', frm='dès', m2='m²',
                bad='Indiquez la surface en chiffres, par ex. 75 ou 12,5.', mx='Calculé pour le maximum : {m}.', mn='minimum'),
-    'pt': dict(excl=['«Chave na mão» já inclui acabamentos — passámos a construção para «Estrutura» para calcular a remodelação à parte.', '«Chave na mão» já inclui acabamentos — a remodelação não se soma à parte.'], h='Calculadora de custos', reg='Localização', ua='Ucrânia', eu='Europa', what='O que calcular', pick='Escolha o que calcular',
-               it=['Design de interiores', 'Remodelação', 'Construção de moradia'], vr=['Apartamento / moradia', 'Escritório', 'Restaurante / café', 'Hotel', 'Loja / salão'], kc=['Remodelação de restaurante / café', 'Remodelação de hotel', 'Remodelação de loja / salão'], vb=['Estrutura', 'Chave na mão'],
+    'pt': dict(cn=['Equipamento da China', 'para projetos a partir de 300 {m2} · {est}'], excl=['«Chave na mão» já inclui acabamentos — passámos a construção para «Estrutura» para calcular a remodelação à parte.', '«Chave na mão» já inclui acabamentos — a remodelação não se soma à parte.'], h='Calculadora de custos', reg='Localização', ua='Ucrânia', eu='Europa', what='O que calcular', pick='Escolha o que calcular',
+               it=['Design de interiores', 'Remodelação', 'Construção de moradia'], vr=['Apartamento / moradia', 'Escritório', 'Restaurante / café', 'Hotel', 'Loja / salão', 'Outro espaço comercial'], kc=['Remodelação de restaurante / café', 'Remodelação de hotel', 'Remodelação de loja / salão'], vb=['Estrutura', 'Chave na mão'],
                ht='Tipo de moradia', hn='Ainda por decidir',
                hk=dict(brick='Tijolo / betão celular', frame='Estrutura de madeira', lstk='Estrutura metálica leve', sip='Painéis SIP', sandwich='Painéis sandwich', modular='Modular', timber='Troncos de madeira'),
                k=['Remodelação de apartamento / moradia', 'Remodelação de escritório', 'Construção de moradia (estrutura)', 'Moradia chave na mão com acabamentos',
@@ -184,8 +191,8 @@ T = {
                n_eu='Europa: tarifas cerca de 50% mais altas do que em Kyiv.',
                send='Pedir um orçamento exato', msg='Resultado da calculadora', svc='Calculadora', frm='a partir de', m2='m²',
                bad='Indique a área em números, p. ex. 75 ou 12,5.', mx='Calculado para o máximo: {m}.', mn='mínimo'),
-    'ar': dict(excl=['«تسليم المفتاح» يشمل التشطيب — حوّلنا البناء إلى «الهيكل» لاحتساب التجديد على حدة.', '«تسليم المفتاح» يشمل التشطيب — لا نحتسب التجديد على حدة.'], h='حاسبة التكلفة', reg='موقع المشروع', ua='أوكرانيا', eu='أوروبا', what='ما المطلوب حسابه', pick='اختر ما تريد حسابه',
-               it=['التصميم الداخلي', 'التجديد', 'بناء منزل'], vr=['شقة / منزل', 'مكتب', 'مطعم / مقهى', 'فندق', 'متجر / صالون'], kc=['تجديد مطعم / مقهى', 'تجديد فندق', 'تجديد متجر / صالون'], vb=['الهيكل', 'تسليم المفتاح'],
+    'ar': dict(cn=['التجهيز من الصين', 'للمشاريع من 300 {m2} · {est}'], excl=['«تسليم المفتاح» يشمل التشطيب — حوّلنا البناء إلى «الهيكل» لاحتساب التجديد على حدة.', '«تسليم المفتاح» يشمل التشطيب — لا نحتسب التجديد على حدة.'], h='حاسبة التكلفة', reg='موقع المشروع', ua='أوكرانيا', eu='أوروبا', what='ما المطلوب حسابه', pick='اختر ما تريد حسابه',
+               it=['التصميم الداخلي', 'التجديد', 'بناء منزل'], vr=['شقة / منزل', 'مكتب', 'مطعم / مقهى', 'فندق', 'متجر / صالون', 'منشأة تجارية أخرى'], kc=['تجديد مطعم / مقهى', 'تجديد فندق', 'تجديد متجر / صالون'], vb=['الهيكل', 'تسليم المفتاح'],
                ht='نوع المنزل', hn='لم يُحدَّد بعد',
                hk=dict(brick='طوب / خرسانة خلوية', frame='هيكل خشبي', lstk='هيكل فولاذي خفيف', sip='ألواح SIP', sandwich='ألواح ساندويتش', modular='معياري', timber='خشب مصمت'),
                k=['تجديد شقة / منزل', 'تجديد مكتب', 'بناء منزل (هيكل)', 'منزل متكامل مع التشطيب',
@@ -208,58 +215,68 @@ T = {
 # pay — схеми оплати (26.10.2026), рядок під сумою лише з ремонтом або будівництвом.
 # Тексти — не в конфігу сторінки (бюджет HTML 64 КБ сторінок вартості), а в блоці /*calc-i18n*/ у calc.v1.js (пише цей файл).
 INC = {
-    'uk': dict(r='роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом', f='меблі й комплектація; побутова техніка входить',
+    'uk': dict(cr='Комплектація напряму з фабрик Китаю', co='Ремонт іншого комерційного обʼєкта', cn='Комплектацію напряму з фабрик Китаю робимо для обʼєктів від 300–500 м². Для меншої площі — меблювання й комплектація від {m}.',
+               r='роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом', f='меблі й комплектація; побутова техніка входить',
                b='фундамент, несучі стіни й перегородки, перекриття, покрівля, закладні під мережі',
                k='коробка й тепловий контур, внутрішні інженерні мережі, чорнове й чистове оздоблення; меблі й техніка — окремо',
                a='ескізний + робочий АР і КР; ОВ, ВК, ЕО, генплан — за завданням',
                pay='Оплата частинами: 50/50, 50/30/20, 50/40/10 або свій графік; старт — від 10% авансу.'),
-    'ru': dict(r='работы + черновые материалы; чистовые материалы, мебель и техника — отдельно, по смете', f='мебель и комплектация; бытовая техника входит',
+    'ru': dict(cr='Комплектация напрямую с фабрик Китая', co='Ремонт другого коммерческого объекта', cn='Комплектацию напрямую с фабрик Китая делаем для объектов от 300–500 м². Для меньшей площади — меблировка и комплектация от {m}.',
+               r='работы + черновые материалы; чистовые материалы, мебель и техника — отдельно, по смете', f='мебель и комплектация; бытовая техника входит',
                b='фундамент, несущие стены и перегородки, перекрытия, кровля, закладные под сети',
                k='коробка и тепловой контур, внутренние инженерные сети, черновая и чистовая отделка; мебель и техника — отдельно',
                a='эскизный + рабочий АР и КР; ОВ, ВК, ЭО, генплан — по заданию',
                pay='Оплата частями: 50/50, 50/30/20, 50/40/10 или свой график; старт — от 10% аванса.'),
-    'en': dict(r='works + rough materials; finishing materials, furniture and appliances priced separately', f='furniture and procurement; household appliances included',
+    'en': dict(cr='Procurement direct from factories in China', co='Other commercial renovation', cn='We procure direct from factories in China for projects from 300–500 m². For a smaller area — furnishing and procurement from {m}.',
+               r='works + rough materials; finishing materials, furniture and appliances priced separately', f='furniture and procurement; household appliances included',
                b='foundation, load-bearing walls and partitions, floor slabs, roof, sleeves for utilities',
                k='shell and thermal envelope, internal utilities, rough and fine finishing; furniture and appliances separately',
                a='concept + working drawings (architecture, structure); engineering sections and site plan as specified',
                pay='Pay in stages: 50/50, 50/30/20, 50/40/10 or your own schedule; start from a 10% advance.'),
-    'es': dict(r='mano de obra + materiales básicos; acabados, muebles y electrodomésticos aparte, según presupuesto', f='muebles y equipamiento; electrodomésticos incluidos',
+    'es': dict(cr='Equipamiento directo de fábricas de China', co='Reforma de otro local comercial', cn='El equipamiento directo de fábricas de China lo hacemos para proyectos desde 300–500 m². Para una superficie menor: amueblamiento y equipamiento desde {m}.',
+               r='mano de obra + materiales básicos; acabados, muebles y electrodomésticos aparte, según presupuesto', f='muebles y equipamiento; electrodomésticos incluidos',
                b='cimentación, muros de carga y tabiques, forjados, cubierta, pasos para instalaciones',
                k='estructura y envolvente térmica, instalaciones interiores, acabados básicos y finales; muebles y electrodomésticos aparte',
                a='básico + de ejecución (arquitectura, estructura); instalaciones y plano de parcela según encargo',
                pay='Pago por fases: 50/50, 50/30/20, 50/40/10 o su propio calendario; inicio desde un 10% de anticipo.'),
-    'zh': dict(r='施工 + 基础辅材；饰面主材、家具和家电另计，以预算为准', f='家具与配套；含家用电器',
+    'zh': dict(cr='中国工厂直采配套', co='其他商业空间装修', cn='中国工厂直采配套适用于 300–500 m² 以上的项目。面积较小时，可选家具与配套，{m} 起。',
+               r='施工 + 基础辅材；饰面主材、家具和家电另计，以预算为准', f='家具与配套；含家用电器',
                b='基础、承重墙和隔墙、楼板、屋面、管线预埋',
                k='主体结构与保温外壳、室内机电管线、基础装修和精装修；家具和家电另计',
                a='方案 + 施工图（建筑、结构）；机电专业和总平面按任务书',
                pay='分期付款：50/50、50/30/20、50/40/10 或自定计划；预付 10% 即可开工。'),
-    'pl': dict(r='prace + materiały podstawowe; materiały wykończeniowe, meble i AGD — osobno, według kosztorysu', f='meble i kompletacja; AGD w cenie',
+    'pl': dict(cr='Kompletacja bezpośrednio z fabryk w Chinach', co='Remont innego lokalu komercyjnego', cn='Kompletację bezpośrednio z fabryk w Chinach realizujemy dla obiektów od 300–500 m². Dla mniejszej powierzchni — umeblowanie i kompletacja od {m}.',
+               r='prace + materiały podstawowe; materiały wykończeniowe, meble i AGD — osobno, według kosztorysu', f='meble i kompletacja; AGD w cenie',
                b='fundament, ściany nośne i działowe, stropy, dach, przepusty pod instalacje',
                k='stan surowy i izolacja termiczna, instalacje wewnętrzne, wykończenie podstawowe i końcowe; meble i AGD — osobno',
                a='koncepcja + projekt wykonawczy (architektura, konstrukcja); branże instalacyjne i plan działki — według zadania',
                pay='Płatność w ratach: 50/50, 50/30/20, 50/40/10 lub własny harmonogram; start od 10% zaliczki.'),
-    'de': dict(r='Arbeiten + Grundmaterialien; Endoberflächen, Möbel und Geräte separat, nach Kostenvoranschlag', f='Möbel und Ausstattung; Haushaltsgeräte inklusive',
+    'de': dict(cr='Ausstattung direkt ab Fabriken in China', co='Renovierung sonstiger Gewerbefläche', cn='Ausstattung direkt ab Fabriken in China übernehmen wir für Objekte ab 300–500 m². Für kleinere Flächen: Einrichtung und Ausstattung ab {m}.',
+               r='Arbeiten + Grundmaterialien; Endoberflächen, Möbel und Geräte separat, nach Kostenvoranschlag', f='Möbel und Ausstattung; Haushaltsgeräte inklusive',
                b='Fundament, tragende Wände und Trennwände, Decken, Dach, Leerrohre für die Haustechnik',
                k='Rohbau und Wärmedämmhülle, Haustechnik innen, Grund- und Endausbau; Möbel und Geräte separat',
                a='Entwurfs- + Ausführungsplanung (Architektur, Tragwerk); Haustechnik und Lageplan nach Aufgabenstellung',
                pay='Zahlung in Raten: 50/50, 50/30/20, 50/40/10 oder eigener Plan; Start ab 10 % Anzahlung.'),
-    'fr': dict(r='travaux + matériaux de base ; finitions, mobilier et électroménager à part, sur devis', f='mobilier et équipement ; électroménager inclus',
+    'fr': dict(cr='Équipement en direct des usines en Chine', co='Rénovation d’un autre local commercial', cn='L’équipement en direct des usines en Chine est proposé pour les projets dès 300–500 m². Pour une surface plus petite : ameublement et équipement dès {m}.',
+               r='travaux + matériaux de base ; finitions, mobilier et électroménager à part, sur devis', f='mobilier et équipement ; électroménager inclus',
                b='fondations, murs porteurs et cloisons, planchers, toiture, réservations pour les réseaux',
                k='gros œuvre et enveloppe thermique, réseaux intérieurs, finitions de base et finales ; mobilier et électroménager à part',
                a='esquisse + plans d’exécution (architecture, structure) ; lots techniques et plan de masse selon la mission',
                pay='Paiement échelonné : 50/50, 50/30/20, 50/40/10 ou votre calendrier ; démarrage dès 10 % d’acompte.'),
-    'pt': dict(r='trabalhos + materiais de obra bruta; acabamentos, móveis e eletrodomésticos à parte, segundo orçamento', f='mobiliário e equipamento; eletrodomésticos incluídos',
+    'pt': dict(cr='Equipamento direto de fábricas na China', co='Remodelação de outro espaço comercial', cn='O equipamento direto de fábricas na China é feito para projetos a partir de 300–500 m². Para uma área menor — mobiliário e equipamento a partir de {m}.',
+               r='trabalhos + materiais de obra bruta; acabamentos, móveis e eletrodomésticos à parte, segundo orçamento', f='mobiliário e equipamento; eletrodomésticos incluídos',
                b='fundações, paredes resistentes e divisórias, lajes, cobertura, negativos para as redes',
                k='estrutura e envolvente térmica, redes interiores, acabamentos base e finais; móveis e eletrodomésticos à parte',
                a='estudo prévio + projeto de execução (arquitetura, estruturas); especialidades e planta de implantação segundo o caderno de encargos',
                pay='Pagamento faseado: 50/50, 50/30/20, 50/40/10 ou o seu calendário; início a partir de 10% de adiantamento.'),
-    'ar': dict(r='الأعمال + المواد الأساسية؛ مواد التشطيب والأثاث والأجهزة بشكل منفصل وفق التقدير', f='الأثاث والتجهيز؛ الأجهزة المنزلية مشمولة',
+    'ar': dict(cr='التجهيز مباشرة من مصانع الصين', co='تجديد منشأة تجارية أخرى', cn='نوفّر التجهيز مباشرة من مصانع الصين للمشاريع من 300–500 م². للمساحات الأصغر — التأثيث والتجهيز من {m}.',
+               r='الأعمال + المواد الأساسية؛ مواد التشطيب والأثاث والأجهزة بشكل منفصل وفق التقدير', f='الأثاث والتجهيز؛ الأجهزة المنزلية مشمولة',
                b='الأساسات والجدران الحاملة والفواصل والأسقف والسطح وتمديدات الشبكات',
                k='الهيكل والعزل الحراري والشبكات الداخلية والتشطيب الأساسي والنهائي؛ الأثاث والأجهزة بشكل منفصل',
                a='مخطط أولي + مخططات تنفيذية (معماري وإنشائي)؛ الأقسام الهندسية والمخطط العام حسب المهمة',
                pay='الدفع على مراحل: 50/50 أو 50/30/20 أو 50/40/10 أو جدولك الخاص؛ البدء من دفعة مقدمة 10%.'),
 }
-NO_INC = ['land'] + COMM  # без підпису: ландшафт і комерція без ставки
+NO_INC = ['land', CN] + COMM  # без підпису: ландшафт, комерція й Китай без ставки
 
 
 def inc(lang):
@@ -268,7 +285,10 @@ def inc(lang):
     t, pk = INC[lang], landing.PACKAGES[lang]['items']
     sep = {'ar': '، ', 'zh': '、'}.get(lang, ', ')
     lv = lambda n: sep.join(x for x, l in pk if l == n)
-    return dict(reno=t['r'], office=t['r'], furn=t['f'], box=t['b'], key=t['k'], arch=t['a'], plan=lv(0), dz='+ ' + lv(1), full='+ ' + lv(2), pay=t['pay'])
+    # rl — назви рядків результату «Комплектація з Китаю» та «Інша комерція» (calc.v1.js дописує їх у C.rl: не в конфігу — бюджет HTML);
+    # cn — примітка під рядком Китаю при площі < CN_MIN ({m} — ставка меблювання регіону, ставить calc.v1.js)
+    return dict(reno=t['r'], office=t['r'], furn=t['f'], box=t['b'], key=t['k'], arch=t['a'], plan=lv(0), dz='+ ' + lv(1), full='+ ' + lv(2), pay=t['pay'],
+                rl={CN: t['cr'], 'comm': t['co']}, cn=t['cn'].replace('500 ', '500\u00a0'))
 
 
 CI_RX = re.compile(r'/\*calc-i18n\*/.*?/\*/calc-i18n\*/', re.S)
@@ -301,11 +321,12 @@ JS_SRC = '/assets/calc.v1.js'  # логіка — окремий файл (бю�
 
 def names(t):
     """Назви плиток, варіантів і рядків результату мови."""
-    tile = dict(design=t['it'][0], reno=t['it'][1], furn=t['furn'], build=t['it'][2], arch=t['k'][5], land=t['k'][6])
+    tile = dict(design=t['it'][0], reno=t['it'][1], furn=t['furn'], build=t['it'][2], arch=t['k'][5], land=t['k'][6], **{CN: t['cn'][0]})
     var = dict(plan=t['p'][0], dz=t['p'][1], full=t['p'][2], reno=t['vr'][0], office=t['vr'][1], box=t['vb'][0], key=t['vb'][1],
                **{k: t['vr'][2 + n] for n, k in enumerate(COMM)})
     row = dict(plan=f'{t["dz"]}: {t["p"][0]}', dz=t['k'][4], full=f'{t["dz"]}: {t["p"][2]}', reno=t['k'][0], office=t['k'][1],
-               box=t['k'][2], key=t['k'][3], furn=t['furn'], arch=t['k'][5], land=t['k'][6], **{k: t['kc'][n] for n, k in enumerate(COMM)})
+               box=t['k'][2], key=t['k'][3], furn=t['furn'], arch=t['k'][5], land=t['k'][6], **{k: t['kc'][n] for n, k in enumerate(COMM) if n < len(t['kc'])})
+    # назви рядків «Комплектація з Китаю» й «Інша комерція» — у CAS_CI (rl), не в конфігу сторінки (бюджет HTML 64 КБ сторінок вартості)
     return tile, var, row
 
 
@@ -327,7 +348,7 @@ def block(lang):
     miss = [k for k in HT if not t.get('hk', {}).get(k)]
     if miss:
         sys.exit(f'calc.py: мова {lang} — немає назви типу будинку {miss} (hk у T; ключі — rates.HOUSE)')
-    cfg = dict(it=[[i, ks, d] for i, ks, d in ITEMS], df=DEFAULT, xk=XK, rl=row, rn=RENO, mx=MAX,
+    cfg = dict(it=[[i, ks, d] for i, ks, d in ITEMS], df=DEFAULT, xk=XK, rl=row, rn=RENO, mx=MAX, cm=CN_MIN,  # cm — площа, від якої комплектація з Китаю (менша — примітка)
                hi=HT_ITEM, hn=t['hn'], ht=[[k, t['hk'][k]] for k in HT],  # типи будинку: [ключ, назва], hn — «ще не визначились»; ставки — CAS_HT у rates-блоці
                est=t['est'], frm=t['frm'], m2=t['m2'], sot=t['sot'], ss=t['sots'],
                nb=t['n_base'], n5=t['n_5'], nm=t['n_min'], lg=lang, ne=t['n_eu'], ua=t['ua'], eu=t['eu'],
@@ -337,8 +358,11 @@ def block(lang):
     vlab = lambda k: f'{usd(RATE[k][0])}/{t["m2"]}' if RATE[k] else t['est']  # підпис варіанта: ставка або «за кошторисом» (комерція)
     # без JS — підписи з українськими ставками й типовий вибір (JS одразу перемальовує під регіон і параметр ?k=);
     # data-nofx — fx.py не дописує сюди «(≈ ₴/€)»: JS показує на плитках лише $, друга валюта — біля суми (casFx)
+    # плитка без ставки (Китай) — свій сталий підпис «для обʼєктів від 300 м² · за кошторисом» (data-fix: calc.v1.js його не перемальовує)
+    tsub = lambda i, ks, d: (t['cn'][1].replace(' {m2}', '\u00a0' + t['m2']).replace('{est}', t['est']) if i == CN
+                             else f'{t["frm"]} {usd(RATE[ks[d]][0])}/{t["sot"] if i == "land" else t["m2"]}')
     tiles = ''.join(f'<button type="button" data-k="{i}" aria-pressed="{on(i in DEFAULT)}"><span>{tile[i]}</span>'
-                    f'<small data-nofx>{t["frm"]} {usd(RATE[ks[d]][0])}/{t["sot"] if i == "land" else t["m2"]}</small></button>' for i, ks, d in ITEMS)
+                    f'<small data-nofx{" data-fix" if i == CN else ""}>{tsub(i, ks, d)}</small></button>' for i, ks, d in ITEMS)
     opts = ''.join(f'<div role="group" aria-labelledby="cVL-{i}" data-k="{i}"{"" if i in DEFAULT else " hidden"}><span class="cl" id="cVL-{i}">{tile[i]}</span>'
                    f'<div class="seg g2{" g3" if len(ks) >= 3 else ""}">' + ''.join(f'<button type="button" data-p="{k}" aria-pressed="{on(n == d)}">{var[k]}<small>{vlab(k)}</small></button>'
                                                     for n, k in enumerate(ks)) + '</div></div>' + (house(t) if i == HT_ITEM else '')
