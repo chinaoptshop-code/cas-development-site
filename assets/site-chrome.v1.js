@@ -535,7 +535,7 @@
     an.onfinish = an.oncancel = function () { el.style.overflow = ''; };
   }
   function tile(c) {
-    var h2 = c.querySelector('h2');
+    var h2 = c.querySelector('.xh, h2'); // назва плитки — h3.xh (аудит 29.11.2026; старі сторінки — h2)
     if (!h2) { c.removeAttribute('data-c'); return; }
     var id = c.id || ('ux-c' + (++n)); c.id = id;
     var sec = c.tagName === 'SECTION' ? c : c.parentNode, b = d.createElement('button');

@@ -882,6 +882,34 @@ def _h2_tiles_only(m):
     return ''.join(out) + m[pos:]
 
 
+H2T_RX = re.compile(r'<h2\b([^>]*)>(.*?)</h2>', re.S)
+XH_RX = re.compile(r'<h3 class="xh(?: ([^"]*))?"([^>]*)>(.*?)</h3>', re.S)
+
+
+def _tile_h3(m):
+    """Назва плитки (контейнер data-c="x") — H3 з класом xh, а не H2 (аудит 29.11.2026: на сторінках послуг 10–17 H2, з них більшість —
+    підписи плиток; H2 лишаються заголовками секцій). Стилі й JS плиток ловлять :is(h2,.xh); strip() повертає H2 (ідемпотентно)."""
+    out, pos = [], 0
+    for x in H2T_RX.finditer(m):
+        prev = list(OPEN_RX.finditer(m, 0, x.start()))
+        if not (prev and 'data-c="x"' in prev[-1].group(0)):
+            continue
+        a = x.group(1)
+        c = re.search(r'\sclass="([^"]*)"', a)
+        if c:
+            a = a[:c.start()] + a[c.end():]
+            cls = 'xh ' + c.group(1)
+        else:
+            cls = 'xh'
+        out.append(m[pos:x.start()] + f'<h3 class="{cls}"{a}>{x.group(2)}</h3>')
+        pos = x.end()
+    return ''.join(out) + m[pos:]
+
+
+def _tile_unh3(m):
+    """Зворотне до _tile_h3 (для strip())."""
+    return XH_RX.sub(lambda x: f'<h2{(" class=" + chr(34) + x.group(1) + chr(34)) if x.group(1) else ""}{x.group(2)}>{x.group(3)}</h2>', m)
+
 def _collapse_type(sid, cls, body):
     if 'zayavka' in sid or re.search(r'data-est|<table|<form|gd-slot|class="price"|class="bz', body):
         return None
@@ -1062,6 +1090,7 @@ def _badges(s):
 def strip(s):
     """Сторінка без атрибутів ux (для генераторів, що беруть живу сторінку за шаблон і шукають у ній точні рядки)."""
     s = _unhero(s)
+    s = _tile_unh3(s)
     s = REST_RX.sub(r'\1', s)
     s = UNWRAP.sub(r'\1', s)  # спершу обгортки списків (STRIP зняв би з них data-c і лишив порожній <div>)
     for rx in STRIP:
@@ -1127,6 +1156,7 @@ def apply(s, rel):
     if re.match(r'(?:[a-z]{2}/)?blog/', rel):
         m = _article_lists(m)
     m = _h2_tiles_only(m)
+    m = _tile_h3(m)
     if re.match(r'(?:[a-z]{2}/)?index\.html$', rel):  # головні: без бейджів «Анімація реалізації» — сцена вже на сторінці (Михайло 04.11.2026, «ясність»)
         return s[:i] + m + rest + s[j:]
     return s[:i] + _badges(m + rest) + s[j:]
@@ -1186,11 +1216,11 @@ def tiles(check=False):
         keys.append(key)
     for x in warn:
         print('⚠ плитка', x)
-    rules = ''.join(f'.js .w[data-c=x]:not(.c-o):has(>h2[data-i={k}])::before,.js [data-c=x]:not(.w,.c-o):has(>h2[data-i={k}])::before{{background-image:url(/{TILES_OUT}/{k}.webp)}}' for k in keys)
+    rules = ''.join(f'.js .w[data-c=x]:not(.c-o):has(>:is(h2,.xh)[data-i={k}])::before,.js [data-c=x]:not(.w,.c-o):has(>:is(h2,.xh)[data-i={k}])::before{{background-image:url(/{TILES_OUT}/{k}.webp)}}' for k in keys)
     # усі плитки — з ілюстрацією (блочність 04.11.2026: плитка без картинки поруч із плитками з картинками ламала ряд);
     # тема без власної ілюстрації — запасна «dm»
     fb = 'dm' if 'dm' in keys else (keys[0] if keys else '')
-    base = (('.js .w[data-c=x]:not(.c-o):has(>h2[data-i])::before,.js [data-c=x]:not(.w,.c-o):has(>h2[data-i])::before'
+    base = (('.js .w[data-c=x]:not(.c-o):has(>:is(h2,.xh)[data-i])::before,.js [data-c=x]:not(.w,.c-o):has(>:is(h2,.xh)[data-i])::before'
              f'{{content:"";display:block;aspect-ratio:3/2;margin:-16px -16px 12px;background:var(--bg2,#100e0c) url(/{TILES_OUT}/{fb}.webp) center/cover no-repeat}}') if keys else '')
     return '/*ux:tiles*/' + (base + rules if keys else '') + '/*/ux:tiles*/'
 

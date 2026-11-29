@@ -329,6 +329,8 @@ def packages_html(lang):
 
 def _prices_cfg(block):
     """Конфіг таблиці цін з уже вставленого блоку ручної сторінки: h2, вступ (з посиланнями) і рядки."""
+    import ux
+    block = ux._tile_unh3(block)  # плитка: назва — h3.xh (ux._tile_h3, 30.11.2026) → знову <h2>
     h2 = html.unescape(re.search(r'<h2[^>]*>(.*?)</h2>', block).group(1))
     p = re.search(r'</h2><p>(.*?)</p><div class="ptab">', block)
     p = MDLINK_BACK(html.unescape(p.group(1))) if p else ''
