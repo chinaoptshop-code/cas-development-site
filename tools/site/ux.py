@@ -717,7 +717,21 @@ def _teasers(m, lang):
 CROPS = json.load(open(os.path.join(ROOT, 'tools/img/crops.json'), encoding='utf-8'))
 HERO = {'int': 'pidgirland', 'house': 'petrivtsi-house', 'reno': 'tetris-hall', 'rest': 'monpark', 'office': 'office-chicago',
         'resort': 'yablu-rest', 'land': 'monpark', 'bath': 'hoda-estate', 'kitchen': 'pidgirland',
-        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall'}
+        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None}
+# лазня й глемпінг (29.11.2026, зауваги координатора сайту: на першому екрані була вітальня, не за темою) — кадри банку зображень
+# (AI-візуалізації, не проєкти CAS: src "bank/…" у crops.json), тож alt — «Візуалізація: …» мовою сторінки, без назви проєкту
+HERO_VIS = {
+    'banya': dict(uk='Візуалізація: сауна й купіль у домашньому спа', ru='Визуализация: сауна и купель в домашнем спа',
+                  en='Visualization: sauna and plunge pool in a home spa', es='Visualización: sauna y piscina en un spa doméstico',
+                  zh='效果图：家庭水疗中的桑拿房与泳池', pl='Wizualizacja: sauna i basen w domowym spa', de='Visualisierung: Sauna und Tauchbecken im privaten Spa',
+                  fr='Visualisation : sauna et bassin dans un spa privé', pt='Visualização: sauna e piscina num spa doméstico', ar='تصور: ساونا ومسبح في سبا منزلي'),
+    'glamp': dict(uk='Візуалізація: купол глемпінгу з терасою й чаном увечері', ru='Визуализация: купол глэмпинга с террасой и чаном вечером',
+                  en='Visualization: glamping dome with a terrace and hot tub at dusk', es='Visualización: domo de glamping con terraza y jacuzzi al atardecer',
+                  zh='效果图：黄昏时带露台和热水浴缸的豪华露营球形帐篷', pl='Wizualizacja: kopuła glampingowa z tarasem i balią o zmierzchu',
+                  de='Visualisierung: Glamping-Kuppel mit Terrasse und Badezuber in der Abenddämmerung',
+                  fr='Visualisation : dôme de glamping avec terrasse et bain nordique au crépuscule',
+                  pt='Visualização: cúpula de glamping com terraço e banheira ao entardecer', ar='تصور: قبة تخييم فاخر مع شرفة وحوض ساخن عند الغسق'),
+}
 # ванні й кухні (18.11.2026: на лендингах ремонту ванної був кадр спальні Tetris Hall) — власні кадри hx-/hxm-bath, hx-/hxm-kitchen
 # (tools/img/crops.json); alt — назва проєкту + кімната, а не тип обʼєкта
 HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby'}
@@ -725,13 +739,15 @@ HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby'}
 # сторінки, а запасна тема була чужою): офіс — робочі місця Office Chicago (hx-office2), ресторан — зала Monpark (hx-rest2),
 # готель — лобі Kitana Beach (hx-hotel). Запасний кадр — лише з цього ланцюжка (жодної вітальні на офісі чи ресторані).
 # Ремонт (reno) — вітальня-їдальня Tetris Hall замість спальні; якщо вона вже на сторінці — стіна з ТВ-нішею Tetris Hall (hx-reno2).
-HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2']}
+HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house'], 'glamp': ['resort']}
 HXL_RX = re.compile(r'<div class="hxl"><picture class="hx-bg">.*?</picture>\n?', re.S)
 
 
 # Довгий хвіст (Михайло 09.11.2026): міста, ЖК, FAQ, решта лендингів і службових сторінок з <div class="w hero"> без фото
 # (крім статей блогу й /proekty) — те саме фото hero; тема — за адресою сторінки (_cat_guess), фото на сторінці не повторюється.
-CAT_RX = (('hotel', r'hotel|gostinits'),
+CAT_RX = (('banya', r'lazn|(?:^|-)ban(?:i|ya)(?:-|$)|sauna'),  # лазня/баня/сауна — до 'house' (budivn/stroit)
+          ('glamp', r'hlempin|glemping|glamping'),
+          ('hotel', r'hotel|gostinits'),
           ('rest', r'restor|restaur|kafe|yacht'),
           ('bath', r'(?:^|-)(?:vann|bano|sanvuz|sanuz)|bathroom|banho|lazienk|badsan|badezimmer|salle-de-bain'),  # не «-uvannia»
           ('kitchen', r'kukhn|kuhn|kitchen|cocina|cozinha|cuisine|kuech|kuchni'),
@@ -765,9 +781,12 @@ def _hero_photo(m, rel, lang):
         if sharp_ok(c) and (rel in LIGHT or CROPS[f'img/p/hx-{c}']['src'].rsplit('/', 1)[1] not in m):
             cat = c  # без повторів (крім LIGHT): якщо джерело кадру вже є на сторінці — другий кадр теми (HERO_ALT), інакше — інша тема
             break
-    name, kind, _ = TP_PROJ[HERO[cat]]
-    kind = HERO_ROOM.get(cat, kind)
-    alt = html.escape(f'{name} — {TP_WORD[kind].get(lang, TP_WORD[kind]["en"])}')
+    if cat in HERO_VIS:
+        alt = html.escape(HERO_VIS[cat].get(lang, HERO_VIS[cat]['en']))
+    else:
+        name, kind, _ = TP_PROJ[HERO[cat]]
+        kind = HERO_ROOM.get(cat, kind)
+        alt = html.escape(f'{name} — {TP_WORD[kind].get(lang, TP_WORD[kind]["en"])}')
     ss = lambda b, ws: ','.join(f'/img/p/{b}-{w}.webp {w}w' for w in ws if os.path.exists(os.path.join(ROOT, f'img/p/{b}-{w}.webp')))
     d = ss(f'hx-{cat}', (1200, 1600, 1920, 2400, 2560, 3000, 3200, 3840))  # ≥ 2000w — лише великі екрани (бюджет 450 КБ, tools/img/build.py)
     top = d.rsplit(' ', 1)[0].rsplit('-', 1)[1][:-5]
