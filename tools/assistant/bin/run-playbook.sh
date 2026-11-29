@@ -40,7 +40,10 @@ t = re.sub(r"(?m)^#{1,3}\s+(.+)$", r"<b>\1</b>", t)
 t = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", t)
 sys.stdout.write(t)')"
 if [ -n "${DRY:-}" ]; then printf '%s\n' "$html"; exit 0; fi
-"$DIR/bin/tg-out.sh" text "$html" --html
+# 29.11: під ранковим і вечірнім брифінгом — «📋 Задачі · 📥 Вхідні · 🎯 Ліди · 💬 Чат сайту · 🔕 Тихо до ранку» (обробляє бот)
+markup=""
+case "$name" in morning|evening) markup="$(python3 "$DIR/bot/actions.py" brief-markup 2>/dev/null || true)" ;; esac
+TG_OUT_MARKUP="$markup" "$DIR/bin/tg-out.sh" text "$html" --html || { [ -n "$markup" ] && "$DIR/bin/tg-out.sh" text "$html" --html; }
 # Файлів у відповіді зазвичай немає, і тоді grep повертає 1. Через set -e
 # це робило останній рядок скрипта «падінням»: launchd щоразу бачив код 1,
 # хоч повідомлення пішло. Справжня поломка на такому тлі була б непомітна.

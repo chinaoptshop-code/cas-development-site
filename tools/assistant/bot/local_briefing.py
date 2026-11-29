@@ -7,7 +7,7 @@
 Джерела: bin/brief-data.sh (Telegram, вхідні), bin/gcal.py, bin/gmail.py, памʼять (02 Задачі.md,
 03 Звички і спорт.md), tools/monobank/mono.sh (лише для тижня). Недоступне джерело — чесний рядок, не вигадка.
 """
-import datetime, os, re, sys
+import json, datetime, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -118,6 +118,9 @@ def main():
     text = build(kind)
     if "--send" in sys.argv:
         tg = os.environ.get("ASSISTANT_TG_OUT") or str(L.bin_dir() / "tg-out.sh")
+        if kind in ("morning", "evening"):                 # 29.11: кнопки брифінгу (задачі, вхідні, ліди, чат сайту, тихо)
+            import actions
+            os.environ["TG_OUT_MARKUP"] = json.dumps(actions.brief_markup(), ensure_ascii=False)
         code, out = L.run_tool([tg, "text", text], timeout=120)
         if code != 0:
             print("не надіслано:", out, file=sys.stderr)

@@ -29,6 +29,9 @@ COMMANDS = [   # (команда, опис у меню Telegram)
     ("tasks", "Відкриті задачі з кнопками «Виконано»"),
     ("remind", "Нагадування: /remind завтра о 10 дзвінок"),
     ("money", "Баланс; /money витрати місяць"),
+    ("leads", "Відкриті ліди з кнопками Взяти / Відхилити"),
+    ("chat", "Чат сайту: розмови й передачі людині сьогодні"),
+    ("quiet", "Тихо до ранку: без зведень і лідів до 08:00"),
     ("mail", "Непрочитана пошта"),
     ("caps", "Що вмію й які програми встановлені"),
     ("menu", "Показати кнопки під полем вводу"),
@@ -36,13 +39,16 @@ COMMANDS = [   # (команда, опис у меню Telegram)
     ("new", "Почати нову розмову"),
     ("status", "Режим і стан бота"),
 ]
-BUTTONS = {"📅 Сьогодні": "today", "📥 Вхідні": "inbox", "✅ Задачі": "tasks", "💰 Гроші": "money"}
+BUTTONS = {"📅 Сьогодні": "today", "📥 Вхідні": "inbox", "✅ Задачі": "tasks", "💰 Гроші": "money",
+           "🎯 Ліди": "leads", "💬 Чат сайту": "chat"}                       # 29.11: ліди й чат сайту
 KEYBOARD = {"keyboard": [[{"text": "📅 Сьогодні"}, {"text": "📥 Вхідні"}],
-                         [{"text": "✅ Задачі"}, {"text": "💰 Гроші"}]],
+                         [{"text": "✅ Задачі"}, {"text": "💰 Гроші"}],
+                         [{"text": "🎯 Ліди"}, {"text": "💬 Чат сайту"}]],
             "resize_keyboard": True, "is_persistent": True,
             "input_field_placeholder": "Напиши або обери дію"}
 HIDE = {"remove_keyboard": True}
-LOCAL = {"today", "tomorrow", "inbox", "tasks", "remind", "money", "mail", "menu", "hide", "help", "caps"}   # без моделі
+LOCAL = {"today", "tomorrow", "inbox", "tasks", "remind", "money", "mail", "menu", "hide", "help", "caps",
+         "leads", "chat", "quiet"}   # без моделі
 # «що ти вмієш», «які програми встановлені» … (uk/ru/en) — як /caps, без моделі: відповідь із реєстру можливостей,
 # а не «з голови» (23.11: бот казав «ace-step не встановлено», хоча генератор стояв на Mac mini)
 CAPS_TEXT = re.compile(
@@ -67,6 +73,9 @@ HELP = ("Кнопки внизу й меню «/» працюють без ШІ 
         "/remind завтра о 10 дзвінок з підрядником — нагадування\n"
         "/money — баланс, /money витрати місяць — витрати\n"
         "/mail — непрочитана пошта\n"
+        "/leads — відкриті ліди (✅ взяти, ✖ відхилити, 🔽 менше таких), /chat — чат сайту, /quiet — тихо до 08:00\n"
+        "Reply на моє повідомлення з лідом, задачею чи нагадуванням: «бери», «відхили», «менше таких», «ще», «готово»,\n"
+        "«нагадай завтра» — роблю одразу, без перепитування. Під питаннями — «Так / Ні / Пізніше / Детальніше».\n"
         "/caps — що вмію й які програми встановлені на Mac (/caps refresh — перевірити заново)\n"
         "/menu — показати кнопки, /hide — сховати\n"
         "Усе інше пиши словами або голосом — відповідає Claude (або локальна модель, коли Claude недоступний).")
@@ -170,6 +179,18 @@ def command(cmd, args="", t=None, mode_line=""):
         return _money(args, t), None
     if cmd == "mail":
         return L.intent_mail("пошта", t), None
+    if cmd in ("leads", "chat", "quiet"):
+        import actions as A
+        if cmd == "leads":
+            return A.leads_view(), None
+        if cmd == "chat":
+            return A.chat_view(t), None
+        if (args or "").strip().lower() in ("off", "ні", "вимк", "стоп"):
+            A.quiet_off()
+            return L.Reply("🔔 Сповіщення знову як завжди."), None
+        u = A.quiet_on(t)
+        return L.Reply(f"🔕 Тихо до {L.DAY_ABBR[u.weekday()]} {u:%d.%m} {u:%H:%M}: зведення Telegram і ліди прийдуть після. "
+                       "Нагадування, які ти поставив, — як завжди. /quiet off — скасувати."), None
     if cmd == "remind":
         if args:
             return awaited("remind", args, t), None

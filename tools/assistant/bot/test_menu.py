@@ -70,7 +70,7 @@ class ParseTests(MenuBase):
     def test_keyboard_format(self):
         kb = self.M.KEYBOARD
         self.assertTrue(kb["is_persistent"] and kb["resize_keyboard"])
-        self.assertEqual(len(kb["keyboard"]), 2)
+        self.assertEqual(len(kb["keyboard"]), 3)           # 29.11: + «🎯 Ліди · 💬 Чат сайту»
         self.assertEqual({b["text"] for row in kb["keyboard"] for b in row}, set(self.M.BUTTONS))
         self.assertTrue(self.M.valid_markup(kb))
         self.assertTrue(self.M.valid_markup(self.M.HIDE))

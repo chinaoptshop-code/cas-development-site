@@ -43,6 +43,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import capabilities  # noqa: E402  що встановлено на машині й що платне — факти для моделі й /caps (23.11)
 import local_mode  # noqa: E402  локальний режим, коли Claude недоступний
 import menu  # noqa: E402  команди, постійна клавіатура й inline-кнопки — без моделі (23.11)
+import actions  # noqa: E402  брифінг, ліди, «Так/Ні/Пізніше», reply = дія з обʼєктом — без моделі (29.11)
 ROUTER = local_mode.Router()
 capabilities.LOG = lambda *a: LOG("[caps]", *a)
 if os.environ.get("ASSISTANT_CAPS_AUTOALLOW") == "1":   # одне місце: локальні інструменти реєстру — у дозволені, платні MCP — геть
@@ -68,6 +69,11 @@ def send_text(text, chat=None, reply_to=None, markup=None):
                    reply_to_message_id=reply_to if n == 0 else None,
                    allow_sending_without_reply="true" if reply_to else None,
                    reply_markup=json.dumps(markup) if markup and last else None)
+    if markup and (chat or OWNER) == OWNER and isinstance(sent, dict):   # 29.11: message_id → обʼєкт (лід, задача, питання)
+        try:
+            actions.record(sent.get("message_id"), actions.derive(markup))
+        except Exception as e:
+            LOG("реєстр повідомлень:", repr(e)[:120])
     return sent
 
 
@@ -189,13 +195,24 @@ def _pending(hours=48, n=5):
     return [r for r in rows if r.get("status") == "open" and r["id"] not in closed and r["t"] >= since][-n:]
 
 
-def close_pending(answer):
-    """Відповідь Михайла закриває останнє відкрите питання."""
+def close_pending(answer, qid=None):
+    """Відповідь Михайла закриває останнє відкрите питання (або саме те, на яке він відповів reply / кнопкою — qid)."""
     p = _pending()
-    if p:
+    target = next((r["id"] for r in p if qid and r["id"] == qid), None) or (p[-1]["id"] if p else None)
+    if target:
         with PENDING_Q.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"id": p[-1]["id"], "t": datetime.datetime.now().isoformat(timespec="minutes"),
+            f.write(json.dumps({"id": target, "t": datetime.datetime.now().isoformat(timespec="minutes"),
                                 "status": "answered", "answer": answer[:300]}, ensure_ascii=False) + "\n")
+
+
+def add_pending(q, qid):
+    """Питання помічника (відповідь закінчилась «?») — у відкриті, як питання з tg-out.sh (29.11)."""
+    try:
+        with PENDING_Q.open("a", encoding="utf-8") as f:
+            now = datetime.datetime.now().isoformat(timespec="minutes")
+            f.write(json.dumps({"id": qid, "t": now, "q": q[:1200], "status": "open"}, ensure_ascii=False) + "\n")
+    except OSError as e:
+        LOG("питання не записано:", e)
 
 
 def recent_block():
@@ -224,7 +241,7 @@ def context_block():
             + (f"— Відкриті задачі й нагадування (02 Задачі.md):\n{t}\n" if t else ""))
 
 
-def build_prompt(kind, content, caption, fresh=False):
+def build_prompt(kind, content, caption, fresh=False, reply_ctx=""):
     return f"""Ти персональний помічник Михайла. Ти працюєш на його Mac mini, це режим «локальний бот».
 Правила: прочитай tools/assistant/playbooks/00-core.md і tools/assistant/playbooks/inbox.md (та інші сценарії за потреби).
 Пам'ять — локальна папка {MEMORY} (Markdown-файли: 00 Профіль.md, 01 Цілі.md, 02 Задачі.md, 03 Звички і спорт.md,
@@ -242,6 +259,7 @@ tools/assistant/bin/md2pdf.sh <файл.md> (напряму, без «bash» п�
 Зараз {datetime.datetime.now():%Y-%m-%d %H:%M} ({['пн','вт','ср','чт','пт','сб','нд'][datetime.datetime.now().weekday()]}). Між 00:00 і 05:00 «завтра» від Михайла = сьогоднішня дата (див. 00-core.md «Дати в задачах»).
 Нове повідомлення від Михайла ({kind}): {content}
 {('Підпис: ' + caption) if caption else ''}
+{reply_ctx}
 
 ВАЖЛИВО про відповідь: НЕ викликай tg-out.sh і tg.sh send — відповідь відправлю я. Останнім у своєму виводі напиши
 текст відповіді для Telegram (коротко, до 15 рядків, українською). Обгорни її рядками ===ВІДПОВІДЬ=== і ===КІНЕЦЬ===,
@@ -347,6 +365,23 @@ def handle(msg, state):
         send_text(f"Режим: {ROUTER.describe()}.\n/local on — завжди локально, /local off — завжди Claude, /local auto — автоматично."); return
     if text.startswith("/new"):
         state["day"] = ""; state.pop("sid", None); send_text("Нова розмова. Пам'ять збережена, контекст чату очищено."); return
+    reply_ctx, qid = "", None
+    rt = msg.get("reply_to_message") or {}
+    if rt and (rt.get("from") or {}).get("id") != OWNER:     # reply на повідомлення помічника (29.11): дія з тим обʼєктом
+        ref = None
+        try:
+            ref = actions.resolve(rt, _pending(hours=72, n=20))
+            r = actions.apply_reply(ref, text) if text and not text.startswith("/") else None
+        except Exception as e:
+            LOG("reply-дія:", repr(e)[:200]); r = None
+        if r:
+            LOG("reply-дія:", (ref or {}).get("type"), text[:40])
+            remember("Михайло", f"[reply] {text}")
+            if (ref or {}).get("type") == "question":
+                close_pending(text, (ref or {}).get("id"))
+            deliver_local(r); return
+        reply_ctx = actions.describe_ref(ref, rt)
+        qid = (ref or {}).get("id") if (ref or {}).get("type") == "question" else None
     if SONGS_DIRECT and SONGS_ASK.search(text or "") and not re.search(r"https?://", text or ""):   # пісні — напряму в локальний генератор (23.11)
         LOG("пісні →", text[:80]); remember("Михайло", text)
         try:
@@ -388,9 +423,9 @@ def handle(msg, state):
     if fresh:
         state["sid"] = str(uuid.uuid4())
     LOG("→", kind, content[:80])
-    prompt = build_prompt(kind, content, msg.get("caption", ""), fresh)   # до remember: питання бачать стан ДО відповіді
+    prompt = build_prompt(kind, content, msg.get("caption", ""), fresh, reply_ctx)   # до remember: питання бачать стан ДО відповіді
     remember("Михайло", content if kind == "текст" else f"[{kind}] {content}")
-    close_pending(content)
+    close_pending(content, qid)
     api("sendChatAction", chat_id=OWNER, action="typing")
     timed_out = False
     out = None
@@ -438,7 +473,7 @@ def menu_message(text, state):
         state.pop("menu_await", None)
         LOG("меню:", cmd[0], cmd[1][:40])
         remember("Михайло", text)
-        if cmd[0] in ("today", "tomorrow", "inbox", "money", "mail"):   # скрипти календаря/банку/пошти — до хвилини
+        if cmd[0] in ("today", "tomorrow", "inbox", "money", "mail", "leads", "chat"):   # скрипти календаря/банку/пошти — до хвилини
             try:
                 api("sendChatAction", chat_id=OWNER, action="typing")
             except Exception:
@@ -695,6 +730,10 @@ def chat_buttons(out):
 def deliver(out, chat=None, reply_to=None):
     reply, files = split_out(out)
     buttons = chat_buttons(out) if chat in (None, OWNER) else None
+    if not buttons and chat in (None, OWNER) and actions.is_question(reply):   # 29.11: «Так / Ні / Пізніше / Детальніше»
+        key = actions.new_question(reply)
+        add_pending(reply, actions.question(key)["id"])
+        buttons = actions.quick_markup(key)
     try:
         send_text(reply or "✅ Зроблено.", chat, reply_to, buttons)
     except Exception as e:                                   # tg://user?id= не спрацює, якщо людина приховала профіль
@@ -932,20 +971,12 @@ def on_button(cq, state):
         blog_button(n, cq, state); return
     if act in ("allow", "deny"):
         client_button(act, n, cq, state); return
-    if act == "lead":                                      # пошук клієнтів (~/jarvis/scripts/tg-watch.py): «В CRM» / «Не цікаво», 18.11
-        verdict, _, lid = n.partition(":")
-        r = subprocess.run(["/opt/homebrew/bin/python3", str(pathlib.Path.home() / "jarvis/scripts/leadfilter.py"), "feedback", lid, verdict],
-                           capture_output=True, text=True, timeout=60)
-        answer_cq(cq, (r.stdout.strip() or r.stderr.strip() or "Готово")[:190])
-        m = cq.get("message", {})
-        try:
-            kb = [[b for b in row if b.get("callback_data") not in (f"lead:crm:{lid}", f"lead:no:{lid}")]   # прибрати кнопки лише цього ліда
-                  for row in (m.get("reply_markup") or {}).get("inline_keyboard", [])]
-            api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"),
-                reply_markup=json.dumps({"inline_keyboard": [r for r in kb if r]}))
-        except Exception as e:
-            LOG("editMessageReplyMarkup:", e)
-        return
+    if act == "lead":                                      # пошук клієнтів (~/jarvis/scripts/tg-watch.py), 18.11 / 29.11
+        lead_button(n, cq, state); return
+    if act == "b":                                         # кнопки брифінгу (29.11)
+        brief_button(n, cq, state); return
+    if act == "q":                                         # «Так / Ні / Пізніше / Детальніше» під питанням (29.11)
+        quick_button(n, cq, state); return
     if act == "cal":                                       # календар з локального режиму: подія додається ЛИШЕ тут, після кнопки
         r = local_mode.cal_button(n)
         answer_cq(cq, r.text[:190])
@@ -980,6 +1011,108 @@ def on_button(cq, state):
         api("editMessageText", chat_id=OWNER, message_id=m.get("message_id"), text=(m.get("text") or "") + "\n\n❌ Відхилено")
         send_text(f"Запит №{t['n']}: Михайло відповість особисто.", t["chat"], t["mid"])
         mark(t, "відхилено")
+
+
+def _drop_buttons(m, pred):
+    """Прибрати з повідомлення кнопки, для яких pred(callback_data) — True (решта й посилання лишаються)."""
+    try:
+        kb = [[b for b in row if not pred(b.get("callback_data") or "")]
+              for row in (m.get("reply_markup") or {}).get("inline_keyboard", [])]
+        api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"),
+            reply_markup=json.dumps({"inline_keyboard": [r for r in kb if r]}))
+    except Exception as e:
+        LOG("editMessageReplyMarkup:", e)
+
+
+def lead_button(rest, cq, state):
+    """«✅ Взяти» (у CRM + задача), «❌ Відхилити» (лише цей), «🔽 Менше таких» (фільтр понижує схожі), «➕ Показати ще»
+    (схожі відкриті), «➕ Показати ще (N)» під списком (lead:page:<зсув>); старі «В CRM» / «Не цікаво» — як раніше."""
+    verdict, _, lid = rest.partition(":")
+    m = cq.get("message", {})
+    if verdict == "page":
+        answer_cq(cq, "Показую ще")
+        _drop_buttons(m, lambda d: d == f"lead:page:{lid}")
+        deliver_local(actions.leads_view(offset=int(lid) if lid.isdigit() else 0)); return
+    if verdict == "more":
+        j = actions.lead_feedback("more", lid)
+        answer_cq(cq, (j.get("msg") or "Показую схожі")[:190])
+        _drop_buttons(m, lambda d: d == f"lead:more:{lid}")
+        deliver_local(actions.leads_view(like=lid, n=5)); return
+    if verdict in ("crm", "no"):                           # старі повідомлення (до 29.11)
+        r = subprocess.run([actions._lead_py(), actions._leadfilter(), "feedback", lid, verdict], capture_output=True, text=True, timeout=60)
+        answer_cq(cq, (r.stdout.strip() or r.stderr.strip() or "Готово")[:190])
+        _drop_buttons(m, lambda d: d.startswith("lead:") and d.endswith(":" + lid)); return
+    j = actions.lead_feedback(verdict, lid)
+    answer_cq(cq, (j.get("msg") or "Готово")[:190])
+    _drop_buttons(m, lambda d: d.startswith("lead:") and d.endswith(":" + lid))
+    lead = j.get("lead") or {}
+    if verdict == "take" and j.get("ok") and lead:
+        ok = actions.take_lead(lead)
+        links = actions.lead_links(lead)
+        send_text(f"✅ Взяв: {actions.lead_label(lead)}\n" + ("📋 Задача на сьогодні — звʼязатися; лід у черзі CRM." if ok else
+                  "⚠️ Задачу в 02 Задачі.md не записав — лід у черзі CRM."), markup={"inline_keyboard": [links]} if links else None)
+        remember("Помічник", f"Взяв лід: {actions.lead_label(lead)}")
+    elif j.get("ok"):
+        remember("Помічник", f"{j.get('msg')}: {actions.lead_label(lead)}")
+
+
+def brief_button(arg, cq, state):
+    """Кнопки під ранковим і вечірнім брифінгом: задачі, вхідні, ліди, чат сайту, тихо до ранку."""
+    m = cq.get("message", {})
+    if (m.get("chat") or {}).get("id", OWNER) != OWNER:
+        answer_cq(cq, "Не той чат"); return
+    t = local_mode.now()
+    if arg in ("quiet", "loud"):
+        if arg == "quiet":
+            u = actions.quiet_on(t)
+            note = f"🔕 Тихо до {local_mode.DAY_ABBR[u.weekday()]} {u:%H:%M}"
+        else:
+            actions.quiet_off(); note = "🔔 Сповіщення знову як завжди"
+        answer_cq(cq, note)
+        try:
+            api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"),
+                reply_markup=json.dumps(actions.brief_markup(quiet=arg == "quiet")))
+        except Exception as e:
+            LOG("editMessageReplyMarkup:", e)
+        remember("Михайло", note)
+        return
+    views = {"tasks": lambda: menu.tasks_view(t), "inbox": menu.inbox_view, "leads": actions.leads_view,
+             "chat": lambda: actions.chat_view(t)}
+    if arg not in views:
+        answer_cq(cq, "Невідома кнопка"); return
+    answer_cq(cq, {"tasks": "Задачі", "inbox": "Збираю вхідні…", "leads": "Ліди", "chat": "Чат сайту"}[arg])
+    if arg in ("inbox", "leads"):
+        try:
+            api("sendChatAction", chat_id=OWNER, action="typing")
+        except Exception:
+            pass
+    deliver_local(views[arg]())
+
+
+def quick_button(rest, cq, state):
+    """«✅ Так» / «❌ Ні» / «🔎 Детальніше» → як reply Михайла на це питання (модель бачить, на що він відповідає);
+    «⏰ Пізніше» → нагадування завтра о 10:00, без моделі. Повторне натискання — «Вже відповів»."""
+    op, _, key = rest.partition(":")
+    m = cq.get("message", {})
+    if (m.get("chat") or {}).get("id", OWNER) != OWNER:
+        answer_cq(cq, "Не той чат"); return
+    word = {"y": "Так", "n": "Ні", "l": "Пізніше", "d": "Детальніше"}.get(op)
+    q = actions.question(key) or {}
+    if not word or not actions.close_question(key, word):
+        answer_cq(cq, "Вже відповів" if word else "Невідома кнопка"); return
+    answer_cq(cq, word)
+    try:
+        api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"), reply_markup=json.dumps({"inline_keyboard": []}))
+    except Exception as e:
+        LOG("editMessageReplyMarkup:", e)
+    if op == "l":
+        remember("Михайло", "[кнопка] Пізніше")
+        close_pending("пізніше", q.get("id"))
+        deliver_local(actions.remind_obj("Відповісти на питання: " + (q.get("q") or m.get("text") or "").strip().replace("\n", " ")[:100]))
+        return
+    rt = dict(m)
+    rt.setdefault("from", {"id": ME.get("id", 0)})
+    handle({"text": word, "chat": {"id": OWNER}, "reply_to_message": rt}, state)
 
 
 def mark(t, status):
