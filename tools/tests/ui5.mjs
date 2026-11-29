@@ -128,6 +128,10 @@ async function lostDlg(p, name) {
   if (!f) throw new Error('фокус не у вікні причини');
   const box = await p.$eval('dialog.lost-dlg', d => { const r = d.getBoundingClientRect(); return { w: r.width, l: r.left, r: innerWidth - r.right }; });
   if (box.l < 0 || box.r < 0) throw new Error('вікно виходить за екран');
+  const bg = await p.$eval('dialog.lost-dlg', d => getComputedStyle(d).backgroundColor);
+  if (/rgba\(.*,\s*0(\.\d+)?\)|transparent/.test(bg)) throw new Error('прозоре тло вікна: ' + bg);
+  const top = await p.$eval('dialog.lost-dlg', d => { const out = []; for (const el of d.querySelectorAll('button, .pill, input[name=n]')) { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || !d.contains(hit)) out.push((el.textContent || el.name || '').trim().slice(0, 20) + ' ← ' + (hit ? hit.tagName + '.' + hit.className : 'null')); } return { modal: d.matches(':modal'), out }; });
+  if (!top.modal || top.out.length) throw new Error('вікно перекрито: ' + JSON.stringify(top));
   const small = await p.$$eval('dialog.lost-dlg .pill, dialog.lost-dlg .btn', els => els.filter(e => e.getBoundingClientRect().height < 43.5).length);
   if (small) throw new Error('кнопки/причини менші за 44 px: ' + small);
   await shot(p, name);
@@ -144,7 +148,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('канбан: Alt+→ на «Скасовано» → вікно причини; Esc — без змін; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
     const card = p.locator(`.kn-card[data-id="${I.kb}"]`);
     await card.waitFor({ timeout: 8000 }); await card.focus(); await p.keyboard.press('Alt+ArrowRight');
     await lostDlg(p, `kanban-${k}`);
@@ -163,7 +167,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('список: вибір «Скасовано» → вікно; «Скасувати» — вибір повертається; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'table'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
     const sel = w < 600 ? `.kn-card[data-id="${I.list}"] [data-st]` : `tr[data-id="${I.list}"] [data-st]`;
     await p.waitForSelector(sel, { timeout: 8000 });
     await p.selectOption(sel, 'cancelled');
@@ -177,7 +181,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('масові дії: «Скасовано» з однією причиною на всі; «Не цікаво» — через те саме вікно', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
     await p.click('[data-pick]');
     for (const id of [I.b1, I.b2]) await p.click(`[data-sel="${id}"]`);
     await p.selectOption('[data-bs]', 'cancelled');
@@ -196,7 +200,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('картка: поля причини лише при «Скасовано», без причини — не зберігається', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' });
+    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
     await p.locator(`.kn-card[data-id="${I.card}"] b`).first().click();
     await p.waitForSelector('dialog[open] [name=status]');
     if (await p.isVisible('dialog[open] [name=lost_reason]')) throw new Error('поле причини видно до «Скасовано»');
@@ -231,8 +235,8 @@ for (const w of [402, 1440]) {
     }
   });
   await check('клієнт на /kabinet/team: «доступу працівника немає», спосіб входу, дві кнопки', 'CL', '/kabinet/team', w, 'light', async p => {
-    await see(p, '#tm .nost', /Ви увійшли як Google \(client@example\.com\)\. Для цього акаунта доступу працівника немає/);
-    if (!await p.$('#tm .nost a[href="/kabinet"]') || !await p.$('#tm .nost button')) throw new Error('немає кнопок');
+    await see(p, '.nost', /Кабінет — для працівників студії[\s\S]*Ви увійшли як Google \(client@example\.com\)\. Для цього акаунта доступу працівника немає/);
+    if (!await p.$('.nost a[href="/kabinet"]') || !await p.$('.nost button')) throw new Error('немає кнопок');
     await shot(p, `team-nostaff-${w}`);
   });
   await check('клієнт на /kabinet/admin: 403 і «Ви увійшли як …»; «Увійти іншим способом» — вихід', 'CL', '/kabinet/admin', w, 'dark', async (p, resp) => {

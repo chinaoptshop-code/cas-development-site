@@ -250,3 +250,4 @@
 .adm .lost-dlg .lost-r legend{font-size:var(--fs-small);color:var(--muted);margin-bottom:8px}
 .adm .lost-dlg .lost-r .pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;cursor:pointer}
 .adm .lost-dlg .lost-r input{accent-color:var(--brass)}
+.adm .lost-dlg .btn{min-height:44px}
