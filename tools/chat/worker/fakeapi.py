@@ -130,7 +130,7 @@ class FakeApi:
             if d.get("reply_to") != c.last_user_id:
                 c.lock_until = 0
                 return 409, {"conflict": True, "last_user_id": c.last_user_id}
-            if d.get("handoff_reason") is not None and d["handoff_reason"] not in ("asks_human", "big_project", "complaint", "complex", "other"):
+            if d.get("handoff_reason") is not None and d["handoff_reason"] not in ("asks_human", "big_project", "complaint", "complex", "small_job", "other"):
                 return 400, {"error": "handoff_reason"}
             if not (d.get("text") or d.get("audio") or d.get("estimate") or d.get("handoff")):
                 return 422, {"error": "empty"}

@@ -42,7 +42,7 @@ class SmallJobTests(unittest.TestCase):
 
     def test_threshold_is_one_constant(self):
         self.assertEqual(E.WHOLE_MIN_M2, 30)
-        self.assertEqual(R.SMALL_JOB_CODE, "other", "до появи коду small_job на сервері")
+        self.assertEqual(R.SMALL_JOB_CODE, "small_job", "код handoff із functions/_chat.js")
 
     def test_bathroom_6(self):
         o = self.small("Скільки коштує ремонт ванної 6 м² у Києві?")
