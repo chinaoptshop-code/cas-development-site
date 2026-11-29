@@ -266,7 +266,8 @@ def inc(lang):
     """Підписи «що входить» мови: ключ ставки → текст; дизайн — пункти пакета з PACKAGES (landing.py): планувальний — його пункти, далі «+ …» що додає пакет."""
     import landing  # тут, а не вгорі: landing.py сам імпортує calc
     t, pk = INC[lang], landing.PACKAGES[lang]['items']
-    lv = lambda n: ', '.join(x for x, l in pk if l == n)
+    sep = {'ar': '، ', 'zh': '、'}.get(lang, ', ')
+    lv = lambda n: sep.join(x for x, l in pk if l == n)
     return dict(reno=t['r'], office=t['r'], furn=t['f'], box=t['b'], key=t['k'], arch=t['a'], plan=lv(0), dz='+ ' + lv(1), full='+ ' + lv(2), pay=t['pay'])
 
 
