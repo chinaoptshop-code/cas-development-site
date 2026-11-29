@@ -89,7 +89,9 @@ const server = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
     const cookie = req.headers.cookie || '';
     if (u.pathname.startsWith('/api/')) {
-      const r = await call(env, req.method, u.pathname + u.search, { cookie, raw: chunks.length ? Buffer.concat(chunks).toString() : null, headers: { 'content-type': req.headers['content-type'] || 'application/json' } });
+      const up = /upload$/.test(u.pathname); // файли — сирими байтами з їхніми заголовками
+      const r = await call(env, req.method, u.pathname + u.search, { cookie, raw: chunks.length ? (up ? Buffer.concat(chunks) : Buffer.concat(chunks).toString()) : null,
+        headers: { 'content-type': req.headers['content-type'] || 'application/json', ...(up ? { 'x-chat-id': req.headers['x-chat-id'] || '', 'x-file-name': req.headers['x-file-name'] || '' } : {}) } });
       const h = {}; r.headers.forEach((v, k) => { if (!/content-length|content-encoding/.test(k)) h[k] = v; });
       res.writeHead(r.status, h); return res.end(r.text);
     }
@@ -333,7 +335,7 @@ for (const [w, th] of [[402, 'light'], [1440, 'dark']]) await check('чат: с�
   if (await p.$('.ch-pend img')) throw new Error('назва файлу стала розміткою');
   await shot(p, `chat-clip-${w}${th}`);
   await p.click('[data-form] button[type=submit]'); await p.waitForTimeout(1200);
-  await see(p, '[data-msgs]', new RegExp(`onerror=window.__x=1>${w}\\.png`));
+  await see(p, '[data-msgs]', new RegExp(`onerror=window\\.__x=1>?${w}\\.png`)); // сервер прибирає «<>» з імені файлу (fileName) — решта лише текстом
   if (await p.$('[data-msgs] img[src=x]')) throw new Error('XSS у стрічці');
 });
 
