@@ -25,7 +25,7 @@ TOURS = os.path.join(ROOT, 'tools/tours/tours')
 SLUG = re.compile(r'^[a-z0-9-]+$')
 YT_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 YT_CH = re.compile(r'^https://www\.youtube\.com/(@[A-Za-z0-9_.\-]+|channel/UC[A-Za-z0-9_-]{22})$')
-BLOCKS = re.compile(r'\n?<!--(tour360|tourbtn|tours|yt|soc)-->.*?<!--/\1-->', re.S)
+BLOCKS = re.compile(r'\n?(?:  (?=<!--tourbtn))?<!--(tour360|tourbtn|tours|yt|soc)-->.*?<!--/\1-->', re.S)
 ASSETS = '<link rel="stylesheet" href="/assets/media.v1.css"><script src="/assets/media.v1.js" defer></script>'
 
 T = {
