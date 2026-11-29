@@ -94,5 +94,9 @@
 "img/p/hx-banya": {"src": "bank/home-spa-sauna-02", "ratio": 2, "x": 0.5, "y": 0.45, "q": 62, "blur": 0.4},
 "img/p/hxm-banya": {"src": "bank/home-spa-sauna-02", "ratio": 0.8, "x": 0.5, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}},
 "img/p/hx-glamp": {"src": "bank/glamping-site-05", "flip": true, "ratio": 2, "x": 0.5, "y": 0.5, "q": 62, "blur": 0.4},
-"img/p/hxm-glamp": {"src": "bank/glamping-site-05", "flip": true, "ratio": 0.8, "x": 0.76, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}}
+"img/p/hxm-glamp": {"src": "bank/glamping-site-05", "flip": true, "ratio": 0.8, "x": 0.76, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}},
+"img/p/hx-lstk": {"src": "bank/steel-frame-house-10", "ratio": 2, "x": 0.5, "y": 0.4, "q": 58, "blur": 0.5},
+"img/p/hxm-lstk": {"src": "bank/steel-frame-house-10", "ratio": 0.8, "x": 0.55, "y": 0.6, "q": 60, "blur": 0.6, "w1200": {"q": 52, "blur": 0.7}},
+"img/p/hx-modul": {"src": "bank/minimal-house-build-05", "ratio": 2, "x": 0.5, "y": 0.58, "q": 52, "blur": 0.7},
+"img/p/hxm-modul": {"src": "bank/minimal-house-build-05", "ratio": 0.8, "x": 0.5, "y": 0.64, "q": 56, "blur": 0.8, "w1200": {"q": 40, "blur": 1.0}}
 }

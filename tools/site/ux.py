@@ -717,10 +717,21 @@ def _teasers(m, lang):
 CROPS = json.load(open(os.path.join(ROOT, 'tools/img/crops.json'), encoding='utf-8'))
 HERO = {'int': 'pidgirland', 'house': 'petrivtsi-house', 'reno': 'tetris-hall', 'rest': 'monpark', 'office': 'office-chicago',
         'resort': 'yablu-rest', 'land': 'monpark', 'bath': 'hoda-estate', 'kitchen': 'pidgirland',
-        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None}
+        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None, 'lstk': None, 'modul': None}
 # лазня й глемпінг (29.11.2026, зауваги координатора сайту: на першому екрані була вітальня, не за темою) — кадри банку зображень
 # (AI-візуалізації, не проєкти CAS: src "bank/…" у crops.json), тож alt — «Візуалізація: …» мовою сторінки, без назви проєкту
 HERO_VIS = {
+    # металокаркас і модульний будинок (30.11.2026, Михайло «так»: на першому екрані була вітальня) — кадри банку: steel-frame-house/10, minimal-house-build/05
+    'lstk': dict(uk='Візуалізація: двоповерховий будинок на металокаркасі ввечері', ru='Визуализация: двухэтажный дом на металлокаркасе вечером',
+                 en='Visualization: two-storey steel-frame house at dusk', es='Visualización: casa de dos plantas con estructura de acero al atardecer',
+                 zh='效果图：黄昏时的两层轻钢结构住宅', pl='Wizualizacja: dwukondygnacyjny dom o konstrukcji stalowej o zmierzchu',
+                 de='Visualisierung: zweigeschossiges Stahlrahmenhaus in der Abenddämmerung', fr='Visualisation : maison à ossature métallique sur deux niveaux au crépuscule',
+                 pt='Visualização: casa de dois pisos em estrutura metálica ao entardecer', ar='تصور: منزل من طابقين بهيكل فولاذي عند الغسق'),
+    'modul': dict(uk='Візуалізація: одноповерховий мінімалістичний будинок увечері', ru='Визуализация: одноэтажный минималистичный дом вечером',
+                  en='Visualization: single-storey minimalist house at dusk', es='Visualización: casa minimalista de una planta al atardecer',
+                  zh='效果图：黄昏时的单层极简住宅', pl='Wizualizacja: parterowy minimalistyczny dom o zmierzchu',
+                  de='Visualisierung: eingeschossiges minimalistisches Haus in der Abenddämmerung', fr='Visualisation : maison minimaliste de plain-pied au crépuscule',
+                  pt='Visualização: casa minimalista térrea ao entardecer', ar='تصور: منزل بسيط من طابق واحد عند الغسق'),
     'banya': dict(uk='Візуалізація: сауна й купіль у домашньому спа', ru='Визуализация: сауна и купель в домашнем спа',
                   en='Visualization: sauna and plunge pool in a home spa', es='Visualización: sauna y piscina en un spa doméstico',
                   zh='效果图：家庭水疗中的桑拿房与泳池', pl='Wizualizacja: sauna i basen w domowym spa', de='Visualisierung: Sauna und Tauchbecken im privaten Spa',
@@ -739,7 +750,7 @@ HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby'}
 # сторінки, а запасна тема була чужою): офіс — робочі місця Office Chicago (hx-office2), ресторан — зала Monpark (hx-rest2),
 # готель — лобі Kitana Beach (hx-hotel). Запасний кадр — лише з цього ланцюжка (жодної вітальні на офісі чи ресторані).
 # Ремонт (reno) — вітальня-їдальня Tetris Hall замість спальні; якщо вона вже на сторінці — стіна з ТВ-нішею Tetris Hall (hx-reno2).
-HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house'], 'glamp': ['resort']}
+HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house'], 'glamp': ['resort'], 'lstk': ['house'], 'modul': ['house']}
 HXL_RX = re.compile(r'<div class="hxl"><picture class="hx-bg">.*?</picture>\n?', re.S)
 
 
@@ -747,6 +758,8 @@ HXL_RX = re.compile(r'<div class="hxl"><picture class="hx-bg">.*?</picture>\n?',
 # (крім статей блогу й /proekty) — те саме фото hero; тема — за адресою сторінки (_cat_guess), фото на сторінці не повторюється.
 CAT_RX = (('banya', r'lazn|(?:^|-)ban(?:i|ya)(?:-|$)|sauna'),  # лазня/баня/сауна — до 'house' (budivn/stroit)
           ('glamp', r'hlempin|glemping|glamping'),
+          ('lstk', r'metalokarkas|metallokarkas|steel-frame'),  # металокаркас — до 'house' (budynok/dom)
+          ('modul', r'modul'),  # модульний будинок 10 мов (modulnyi, modular, modulhaus, modulaire, modulowy)
           ('hotel', r'hotel|gostinits'),
           ('rest', r'restor|restaur|kafe|yacht'),
           ('bath', r'(?:^|-)(?:vann|bano|sanvuz|sanuz)|bathroom|banho|lazienk|badsan|badezimmer|salle-de-bain'),  # не «-uvannia»
