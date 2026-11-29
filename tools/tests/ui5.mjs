@@ -21,7 +21,7 @@ const shots = process.argv.includes('--shots') ? process.argv[process.argv.index
 if (shots) mkdirSync(shots, { recursive: true });
 
 // ===== дані (усе вигадане) =====
-const env = makeEnv(freshDB(), { OWNER_TG_ID: '111', ASSETS: { fetch: async req => new Response(readFileSync(join(ROOT, new URL(req.url).pathname.slice(1) + '.html')), { headers: { 'content-type': 'text/html' } }) } });
+const env = makeEnv(freshDB(), { OWNER_TG_ID: '111', TELEGRAM_BOT_USERNAME: 'cas_test_bot', ASSETS: { fetch: async req => new Response(readFileSync(join(ROOT, new URL(req.url).pathname.slice(1) + '.html')), { headers: { 'content-type': 'text/html' } }) } });
 const DB = env.DB;
 const OWNER = await addClient(env, { id: 111, name: 'Власник' });
 const MGR = await addClient(env, { id: 222, name: 'Менеджер' });
@@ -53,6 +53,16 @@ const XL = await mk('Закрита xss', 'in_work');
 await api('MGR', 'PATCH', '/api/admin/crm', { id: XL, status: 'cancelled', lost_reason: 'other', lost_note: '<img src=x onerror=window.__x=1>коментар' });
 const TL = await mk('Заявка дизайнерки', 'in_work');
 await api('MGR', 'PATCH', '/api/admin/crm', { id: TL, assignee_staff_id: des.id });
+// реліз 2: видалення, «Дати доступ акаунту», скрепка
+const DL = {}; for (const k of ['402light', '1440dark']) DL[k] = { card: await mk('Видалити картка ' + k, 'in_work'), b1: await mk('Видалити масово А ' + k, 'in_work'), b2: await mk('Видалити масово Б ' + k, 'in_work') };
+const HS = await api('OWNER', 'POST', '/api/admin/staff', { name: 'Менеджер Підказка', role: 'manager', phone: '+380671117777' });
+const HA = await addClient(env, { provider: 'telegram', id: 70077, name: 'Акаунт <b>xss</b> Підказка', phone: '067 111 77 77', username: 'hint_test' });
+const CH = await (async () => {
+  const r = await call(env, 'POST', '/api/chat/start', { body: { lang: 'uk', page: '/' }, headers: { ip: '10.77.0.1' } });
+  await call(env, 'POST', '/api/chat/send', { body: { text: 'Надішліть фото прикладу' }, headers: { 'x-chat-sid': r.data.sid, 'x-chat-token': r.data.token, ip: '10.77.0.1' } });
+  return (await DB.prepare('SELECT id FROM chat_sessions WHERE sid = ?').bind(r.data.sid).first()).id;
+})();
+const PNGB = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200)]);
 const st = async id => (await DB.prepare('SELECT status, lost_reason, lost_note FROM orders WHERE id = ?').bind(id).first());
 
 // ===== сервер (як ui.mjs) =====
@@ -79,7 +89,9 @@ const server = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
     const cookie = req.headers.cookie || '';
     if (u.pathname.startsWith('/api/')) {
-      const r = await call(env, req.method, u.pathname + u.search, { cookie, raw: chunks.length ? Buffer.concat(chunks).toString() : null, headers: { 'content-type': req.headers['content-type'] || 'application/json' } });
+      const up = /upload$/.test(u.pathname); // файли — сирими байтами з їхніми заголовками
+      const r = await call(env, req.method, u.pathname + u.search, { cookie, raw: chunks.length ? (up ? Buffer.concat(chunks) : Buffer.concat(chunks).toString()) : null,
+        headers: { 'content-type': req.headers['content-type'] || 'application/json', ...(up ? { 'x-chat-id': req.headers['x-chat-id'] || '', 'x-file-name': req.headers['x-file-name'] || '' } : {}) } });
       const h = {}; r.headers.forEach((v, k) => { if (!/content-length|content-encoding/.test(k)) h[k] = v; });
       res.writeHead(r.status, h); return res.end(r.text);
     }
@@ -148,7 +160,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('канбан: Alt+→ на «Скасовано» → вікно причини; Esc — без змін; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     const card = p.locator(`.kn-card[data-id="${I.kb}"]`);
     await card.waitFor({ timeout: 8000 }); await card.focus(); await p.keyboard.press('Alt+ArrowRight');
     await lostDlg(p, `kanban-${k}`);
@@ -167,7 +179,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('список: вибір «Скасовано» → вікно; «Скасувати» — вибір повертається; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'table'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     const sel = w < 600 ? `.kn-card[data-id="${I.list}"] [data-st]` : `tr[data-id="${I.list}"] [data-st]`;
     await p.waitForSelector(sel, { timeout: 8000 });
     await p.selectOption(sel, 'cancelled');
@@ -181,7 +193,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('масові дії: «Скасовано» з однією причиною на всі; «Не цікаво» — через те саме вікно', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     await p.click('[data-pick]');
     for (const id of [I.b1, I.b2]) await p.click(`[data-sel="${id}"]`);
     await p.selectOption('[data-bs]', 'cancelled');
@@ -200,7 +212,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('картка: поля причини лише при «Скасовано», без причини — не зберігається', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     await p.locator(`.kn-card[data-id="${I.card}"] b`).first().click();
     await p.waitForSelector('dialog[open] [name=status]');
     if (await p.isVisible('dialog[open] [name=lost_reason]')) throw new Error('поле причини видно до «Скасовано»');
@@ -256,6 +268,103 @@ await check('працівник іншої ролі на /kabinet/admin: «дл�
   await see(p, '#nost .nost', /для іншої ролі[\s\S]*Дизайнер/);
   if (!await p.$('#nost .nost a[href="/kabinet/team"]')) throw new Error('немає посилання на кабінет працівника');
 });
+
+// ===== реліз 2 =====
+for (const [w, th] of [[402, 'light'], [1440, 'dark']]) {
+  const k = w + th, I = DL[k];
+  await check('видалення з картки: причини, «Зберегти в Контакти» лише для підрядника, плашка «Скасувати» відновлює', 'MGR', '/kabinet/admin#crm', w, th, async p => {
+    await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.locator(`.kn-card[data-id="${I.card}"] b`).first().click();
+    await p.waitForSelector('dialog[open] [data-del]'); await p.click('dialog[open] [data-del]');
+    await p.waitForSelector('dialog.del-dlg[open]');
+    if (await p.isVisible('dialog.del-dlg [data-sc]')) throw new Error('«Зберегти в Контакти» видно без причини «Підрядник»');
+    await p.check('dialog.del-dlg input[value=contractor]');
+    if (!await p.isVisible('dialog.del-dlg [data-sc]')) throw new Error('немає «Зберегти в Контакти» для підрядника');
+    const small = await p.$$eval('dialog.del-dlg .pill, dialog.del-dlg .btn, dialog.del-dlg .chk', els => els.filter(e => e.getBoundingClientRect().height < 43.5).length);
+    if (small) throw new Error('менші за 44 px: ' + small);
+    await p.check('dialog.del-dlg input[value=test]');
+    await shot(p, `delete-dlg-${k}`);
+    await p.click('dialog.del-dlg button[value=ok]'); await p.waitForSelector('.adm-toast.undo [data-undo]');
+    const o = await DB.prepare('SELECT deleted_reason FROM orders WHERE id = ?').bind(I.card).first();
+    eqv(o.deleted_reason, 'test', 'видалено');
+    if (await p.$(`.kn-card[data-id="${I.card}"]`)) throw new Error('картка лишилась на канбані');
+    const ub = await p.$eval('.adm-toast.undo [data-undo]', e => e.getBoundingClientRect().height);
+    if (ub < 43.5) throw new Error('«Скасувати» < 44 px');
+    await shot(p, `delete-undo-${k}`);
+    await p.click('.adm-toast.undo [data-undo]'); await p.waitForTimeout(900);
+    eqv((await DB.prepare('SELECT deleted_at FROM orders WHERE id = ?').bind(I.card).first()).deleted_at, null, 'відновлено');
+  });
+  await check('масове видалення й «Кошик» з «Відновити»; на тачі — без підказки клавіатури', 'MGR', '/kabinet/admin#crm', w, th, async p => {
+    await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
+    await p.reload({ waitUntil: 'networkidle' });
+    const kbd = await p.$('.kn-help.kn-kbd'), vis = kbd ? await kbd.isVisible() : false;
+    if (w < 600 && vis) throw new Error('підказка клавіатури видна на тачі');
+    if (w > 600 && !vis) throw new Error('підказки клавіатури немає на ПК');
+    await p.click('[data-pick]');
+    for (const id of [I.b1, I.b2]) await p.click(`[data-sel="${id}"]`);
+    await p.click('[data-bdel]');
+    await p.waitForSelector('dialog.del-dlg[open]');
+    await p.check('dialog.del-dlg input[value=duplicate]'); await p.click('dialog.del-dlg button[value=ok]'); await p.waitForTimeout(900);
+    eqv([(await st(I.b1)) && (await DB.prepare('SELECT deleted_reason FROM orders WHERE id = ?').bind(I.b1).first()).deleted_reason], ['duplicate'], 'масово');
+    await p.click('[data-trash]'); await p.waitForSelector(`.tr-card[data-id="${I.b1}"]`);
+    await see(p, `.tr-card[data-id="${I.b1}"]`, /Причина: Дубль[\s\S]*Видалив\(ла\): Менеджер/);
+    await shot(p, `trash-${k}`);
+    await p.click(`[data-restore="${I.b1}"]`); await p.waitForTimeout(900);
+    eqv((await DB.prepare('SELECT deleted_at FROM orders WHERE id = ?').bind(I.b1).first()).deleted_at, null, 'відновлено з кошика');
+  });
+}
+await check('«Персонал»: підказка «входила іншим способом» → «Дати доступ»; пошук акаунтів — імʼя лише текстом', 'OWNER', '/kabinet/admin#team', 1440, 'dark', async p => {
+  await see(p, `tr[data-id="${HS.id}"] .st-hint`, /Схоже, ця людина входила іншим способом: Акаунт <b>xss<\/b> Підказка · Telegram/);
+  if (await p.$(`tr[data-id="${HS.id}"] .st-hint b b`)) throw new Error('імʼя акаунта стало розміткою');
+  await shot(p, 'staff-hint-1440');
+  await p.locator(`tr[data-id="${HS.id}"] [data-edit]`).click();
+  await p.fill('tr.st-edit [data-accq]', 'hint_test'); await p.click('tr.st-edit [data-accs]');
+  await see(p, 'tr.st-edit [data-accr]', /Акаунт <b>xss<\/b> Підказка · Telegram \(@hint_test\)/);
+  if (await p.$('tr.st-edit [data-accr] b')) throw new Error('результат пошуку став розміткою');
+  await shot(p, 'staff-accounts-1440');
+  p.once('dialog', d => d.accept());
+  await p.locator('tr.st-edit [data-accr] button').first().click(); await p.waitForTimeout(1000);
+  eqv((await DB.prepare('SELECT tg_id FROM staff WHERE id = ?').bind(HS.id).first()).tg_id, '70077', 'доступ надано');
+});
+for (const [w, th] of [[402, 'light'], [1440, 'dark']]) await check('чат: скрепка — файл, список, надсилання без тексту; назва файлу лише текстом', 'MGR', `/kabinet/admin?cs=${CH}#chat`, w, th, async p => {
+  await p.waitForSelector('[data-clip]');
+  const h = await p.$eval('[data-clip]', e => e.getBoundingClientRect().height); if (h < 43.5) throw new Error('скрепка < 44 px');
+  await p.setInputFiles('[data-fi]', { name: `<img src=x onerror=window.__x=1>${w}.png`, mimeType: 'image/png', buffer: PNGB });
+  await p.waitForSelector('.ch-pf.ok', { timeout: 8000 });
+  if (await p.$('.ch-pend img')) throw new Error('назва файлу стала розміткою');
+  await shot(p, `chat-clip-${w}${th}`);
+  await p.click('[data-form] button[type=submit]'); await p.waitForTimeout(1200);
+  await see(p, '[data-msgs]', new RegExp(`onerror=window\\.__x=1>?${w}\\.png`)); // сервер прибирає «<>» з імені файлу (fileName) — решта лише текстом
+  if (await p.$('[data-msgs] img[src=x]')) throw new Error('XSS у стрічці');
+});
+
+// Поле «Номер телефону» на сторінках входу: кольори з теми — контраст тексту ≥ 4.5, поле не темна пляма на світлій картці (29.11.2026)
+const fieldCheck = async p => {
+  await p.waitForSelector('#accPhone', { timeout: 8000 });
+  await p.fill('#accPhone', '+380671234567');
+  const r = await p.$eval('#accPhone', el => {
+    const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+    const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const bgOf = e => { for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c[3] == null || c[3] > 0.5)) return c; } return [255, 255, 255]; };
+    const fb = bgOf(el), pb = bgOf(el.parentElement.parentElement), fg = rgb(getComputedStyle(el).color);
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    return { text: cr(fg, fb), field: cr(fb, pb), fb, pb };
+  });
+  if (r.text < 4.5) throw new Error('контраст тексту в полі ' + r.text.toFixed(2) + ' ' + JSON.stringify(r));
+  if (r.field > 3) throw new Error('поле — темна/світла пляма на картці: контраст тла ' + r.field.toFixed(2) + ' ' + JSON.stringify(r));
+};
+await check('вхід /kabinet/team: поле номера в кольорах світлої теми', null, '/kabinet/team', 402, 'light', async p => { await fieldCheck(p); await shot(p, 'team-login-402'); });
+for (const th of ['dark', 'light']) await check('вхід /kabinet/admin: поле номера в кольорах теми', null, '/kabinet/admin', 1440, th, async p => { await fieldCheck(p); await shot(p, 'admin-login-' + th); });
+// без GOOGLE_CLIENT_ID: жодних згадок Google на сторінках входу й «доступу немає»
+await check('без входу через Google — без згадок Google (кабінет працівника, 403, «Персонал»)', null, '/kabinet/team', 402, 'light', async p => {
+  await p.waitForSelector('[data-ways]'); if (/Google/.test(await p.textContent('#tm'))) throw new Error('згадка Google на /kabinet/team');
+});
+await check('«Персонал» без Google — поля пошти немає, підказка без Google', 'OWNER', '/kabinet/admin#team', 1440, 'dark', async p => {
+  await see(p, '#admView', /Впишіть усі способи входу людини — Telegram id або номер/);
+  if (await p.$('[data-add] input[name=email]')) throw new Error('поле пошти Google без входу через Google');
+});
+await check('403 без Google — «Telegram id або номер»', 'CL', '/kabinet/admin', 402, 'light', async p => { await see(p, '#nost .nost', /Telegram id або номер/); if (/пошту Google/.test(await p.textContent('#nost'))) throw new Error('Google'); });
 
 await browser.close(); server.close();
 console.log(`\n${n - fails}/${n} OK${fails ? ` — ${fails} FAIL` : ' — ALL OK'}`);

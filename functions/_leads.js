@@ -4,7 +4,7 @@
 // (кожні 5 хв). Сповіщення — лише через functions/_alerts.js (tg / notifyStaff / alertIds), Telegram-тексти — HTML-екрановані,
 // без телефонів і імен клієнтів у звітах. Вибірки розкладу читають лише відкриті заявки без угоди — частковий індекс orders_lead_open
 // (умова «kind = 'lead' AND status IN ('new', 'in_work', 'quote_sent')» дослівно як в індексі).
-import { dict } from './_lib.js';
+import { delReady, dict, notDel } from './_lib.js';
 import { CRM_URL, SLA_MIN, alertIds, escHtml as esc, fmtMin, kyiv, kyivMidnight, notifyStaff, ownerIds, parseUtc, sqlTime, tg } from './_alerts.js';
 import { noTable } from './_roles.js';
 import { touchText } from './_client_msgs.js';
@@ -64,7 +64,9 @@ export const lostLine = (reason, note) => `Відмова: ${LOST_REASONS[reason
 export const channelOf = o => (o.kind === 'order' ? 'Замовлення Оздоби' : o.source === 'chat' ? 'Чат на сайті' : o.source === 'finder' ? 'Бот пошуку'
   : /cas-develop\.com|\.pages\.dev/.test(o.source || '') ? 'Форма сайту' : 'Вручну / дзвінок');
 const hostOf = o => refHostLabel(o.ref_host) || 'без зовнішнього джерела';
-const OPEN = "kind = 'lead' AND status IN ('new', 'in_work', 'quote_sent')"; // = умова індексу orders_lead_open (migrations/0023)
+// = умова індексу orders_lead_open (migrations/0023; з 0024 — і «не видалена»): дослівно, щоб D1 брав частковий індекс
+const OPEN0 = "kind = 'lead' AND status IN ('new', 'in_work', 'quote_sent')";
+const openSql = async env => OPEN0 + ((await delReady(env)) ? ' AND deleted_at IS NULL' : '');
 const cut = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const noCol = e => /no such column|has no column/i.test(String(e && e.message || e)) || noTable(e);
 const dm = date => date.slice(8, 10) + '.' + date.slice(5, 7);
@@ -103,7 +105,7 @@ export async function runIdle(env, now = new Date()) {
   let rows;
   try {
     rows = (await env.DB.prepare(`SELECT id, number, service, status, assignee, assignee_staff_id, last_action_at FROM orders
-        WHERE ${OPEN} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL AND idle_notified_at IS NULL
+        WHERE ${await openSql(env)} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL AND idle_notified_at IS NULL
         ORDER BY last_action_at LIMIT 200`).bind(sqlTime(new Date(now - 86400000))).all()).results;
   } catch (e) { if (noCol(e)) return { pending: true }; throw e; }
   const due = [];
@@ -143,7 +145,7 @@ export async function runTouches(env, now = new Date()) {
   let rows;
   try {
     rows = (await env.DB.prepare(`SELECT id, number, name, lang, service, assignee_staff_id, last_action_at, touch_base, touch_step FROM orders
-        WHERE ${OPEN} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL AND assignee_staff_id IS NOT NULL
+        WHERE ${await openSql(env)} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL AND assignee_staff_id IS NOT NULL
         AND (touch_base IS NULL OR touch_base <> last_action_at OR touch_step < 2) ORDER BY last_action_at LIMIT 200`)
       .bind(sqlTime(new Date(now - TOUCH_DAYS[0] * 86400000))).all()).results;
   } catch (e) { if (noCol(e)) return { pending: true }; throw e; }
@@ -174,7 +176,7 @@ export async function runTouches(env, now = new Date()) {
 // Перший робочий день місяця після 10:00 Київ (або перший прохід після, якщо розклад запізнився) — власнику: заявки, закриті
 // «Скасовано» з причиною за минулий місяць, — за причинами й за джерелами (канал і зовнішнє джерело). Раз на місяць (settings).
 export async function lostStats(env, from, to) {
-  const { results } = await env.DB.prepare(`SELECT id, kind, source, ref_host, lost_reason FROM orders WHERE lost_reason IS NOT NULL AND lost_at >= ? AND lost_at < ? ORDER BY id LIMIT 5000`)
+  const { results } = await env.DB.prepare(`SELECT id, kind, source, ref_host, lost_reason FROM orders WHERE lost_reason IS NOT NULL AND lost_at >= ? AND lost_at < ?${await notDel(env, '')} ORDER BY id LIMIT 5000`)
     .bind(sqlTime(from), sqlTime(to)).all();
   return { total: results.length, by_reason: count(results, o => LOST_REASONS[o.lost_reason] || o.lost_reason), by_channel: count(results, channelOf), by_host: count(results, hostOf) };
 }
@@ -205,13 +207,13 @@ export async function runMonthly(env, now = new Date(), force = false) {
 // розмови в чаті й скільки передано людині; і зараз — заявки без дії > 24 робочих год і прострочені задачі. Лише числа й назви джерел.
 export async function weekStats(env, from, to, now = new Date()) {
   const { results: L } = await env.DB.prepare(`SELECT id, kind, source, ref_host, status, taken_at, reaction_min, created_at FROM orders
-      WHERE kind = 'lead' AND created_at >= ? AND created_at < ? ORDER BY id LIMIT 20000`).bind(sqlTime(from), sqlTime(to)).all();
+      WHERE kind = 'lead' AND created_at >= ? AND created_at < ?${await notDel(env, '')} ORDER BY id LIMIT 20000`).bind(sqlTime(from), sqlTime(to)).all();
   const taken = L.filter(o => o.taken_at), r = taken.filter(o => o.reaction_min != null).map(o => o.reaction_min);
   const slaLate = L.filter(o => (o.reaction_min != null && o.reaction_min > SLA_MIN) || (!o.taken_at && o.status === 'new' && now - parseUtc(o.created_at) > SLA_MIN * 60000)).length;
   const out = { total: L.length, by_channel: count(L, channelOf), by_host: count(L, hostOf), taken: taken.length,
     avg: r.length ? Math.round(r.reduce((s, v) => s + v, 0) / r.length) : null, sla_late: slaLate, idle: null, lost: null, tasks_overdue: null, chats: null, handoff: null };
   try {
-    const { results: O } = await env.DB.prepare(`SELECT last_action_at FROM orders WHERE ${OPEN} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL LIMIT 5000`)
+    const { results: O } = await env.DB.prepare(`SELECT last_action_at FROM orders WHERE ${await openSql(env)} AND last_action_at IS NOT NULL AND last_action_at <= ? AND taken_at IS NOT NULL LIMIT 5000`)
       .bind(sqlTime(new Date(now - 86400000))).all();
     out.idle = O.filter(o => workMinutes(parseUtc(o.last_action_at), now) >= IDLE_MIN).length;
     const ls = await lostStats(env, from, to);
@@ -259,7 +261,7 @@ export async function runOffhours(env, now = new Date()) {
   const u = await env.DB.prepare(`INSERT INTO settings (key, value) VALUES ('offhours_digest', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1 WHERE settings.value != ?1`).bind(k.date).run();
   if (!u.meta.changes) return { due: true, already: true };
   const from = prevWorkEnd(k.date), to = atKyiv(k.date, WORK[0]);
-  const { results: L } = await env.DB.prepare(`SELECT id, number, kind, service, source, ref_host, created_at FROM orders WHERE created_at >= ? AND created_at < ? ORDER BY id LIMIT 200`)
+  const { results: L } = await env.DB.prepare(`SELECT id, number, kind, service, source, ref_host, created_at FROM orders WHERE created_at >= ? AND created_at < ?${await notDel(env, '')} ORDER BY id LIMIT 200`)
     .bind(sqlTime(from), sqlTime(to)).all();
   let C = [];
   try { C = (await env.DB.prepare('SELECT id, page, lang, order_id FROM chat_sessions WHERE created_at >= ? AND created_at < ? AND last_user_id > 0 ORDER BY id LIMIT 200').bind(sqlTime(from), sqlTime(to)).all()).results; }

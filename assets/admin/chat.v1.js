@@ -44,6 +44,27 @@
     }, function (e) { toast(e.message, true); });
   }
 
+  // ===================== скрепка (29.11.2026) =====================
+  // Михайло: «Також треба додати скрепочку щоб можна було додавати і надсилати файли фото відео». Вибір кількох файлів, перетягування,
+  // вставка з буфера; фото більше за межу (без R2 — 1,5 МБ) стискаємо в браузері: довга сторона ≤ 2000 px, JPEG 0.82, орієнтація з EXIF.
+  // Файл одразу вантажиться на /api/admin/chat-upload (сирі байти), у відповідь іде лише його id. Імена — лише textContent.
+  var UPAPI = '/api/admin/chat-upload';
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) {
+      var k = Math.min(1, 2000 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      if (bm.close) bm.close();
+      return new Promise(function (ok) { c.toBlob(function (b) { ok(b ? new File([b], file.name.replace(/\.(png|webp|heic|heif|jpe?g)$/i, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.82); });
+    }, function () { return file; });
+  }
+  function upload(sid, file) {
+    return fetch(UPAPI, { method: 'POST', credentials: 'same-origin', body: file,
+      headers: { 'x-chat-id': String(sid), 'x-file-name': encodeURIComponent(file.name || 'file'), 'content-type': file.type || 'application/octet-stream' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Не вдалося завантажити (' + r.status + ')')); return d; }); });
+  }
+
   function msgHtml(m) {
     var files = (m.files || []).map(function (f, i) {
       return '<button type="button" class="ch-file" data-f="' + i + '"><b>' + esc(f.name) + '</b> <small>' + esc(KIND[f.kind] || f.kind) + ' · ' + size(f.size) + '</small></button>';
@@ -99,7 +120,7 @@
 
   // ===================== картка розмови =====================
   function card(L, id) {
-    var timer = null, last = 0, s = null;
+    var timer = null, last = 0, s = null, PEND = [], FMAX = 1.5 * 1048576; // PEND — вибрані файли: {name, size, state: up|ok|err, id, err}
     L.innerHTML = '<button type="button" class="lnk" data-back>← До списку розмов</button><div data-card><p class="acc-wait">Завантажуємо…</p></div>';
     $('[data-back]', L).onclick = function () { clearInterval(timer); listTab(L); };
     function render(d) {
@@ -114,7 +135,9 @@
         '<ol class="ch-msgs" data-msgs>' + d.messages.map(msgHtml).join('') + '</ol>' +
         (d.can_reply ? '<form class="ch-reply" data-form><label for="chReply">Відповідь людини (бот у цій розмові замовкне, доки не повернете йому)</label>' +
           '<textarea id="chReply" data-reply rows="3" maxlength="8000" placeholder="Напишіть відповідь відвідувачу…"></textarea>' +
-          '<div class="row"><button class="btn main" type="submit">Надіслати</button>' +
+          '<input type="file" multiple hidden data-fi accept="image/*,video/mp4,video/quicktime,video/webm,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.dwg,.dxf,.skp,.zip">' +
+          '<ul class="ch-pend" data-pend aria-live="polite"></ul>' +
+          '<div class="row"><button type="button" class="btn ghost ch-clip" data-clip aria-label="Прикріпити файл" title="Прикріпити файл (фото, відео, PDF…)">📎</button><button class="btn main" type="submit">Надіслати</button>' +
           (s.state !== 'bot' ? '<button type="button" class="btn ghost" data-state="bot">Повернути боту</button>' : '') +
           (s.state !== 'closed' ? '<button type="button" class="btn ghost" data-state="closed">Закрити розмову</button>' : '') +
           (!lead ? '<button type="button" class="btn ghost" data-lead>Створити заявку</button>' : '') + '</div></form>' : '<p class="muted">Відповідати можуть власник і менеджер (право «Чат на сайті: відповідати»).</p>');
@@ -134,11 +157,44 @@
       var f = $('[data-form]', box);
       if (!f) return;
       var ta = $('[data-reply]', f); ta.value = keep;
+      if (d.file_max) FMAX = d.file_max;
+      var pl = $('[data-pend]', f), fi = $('[data-fi]', f);
+      var drawPend = function () {
+        pl.textContent = '';
+        PEND.forEach(function (p, i) {
+          var li = document.createElement('li'), t = document.createElement('span'), x = document.createElement('button');
+          li.className = 'ch-pf ' + p.state;
+          t.textContent = p.name + ' · ' + size(p.size) + (p.state === 'up' ? ' · завантажується…' : p.state === 'err' ? ' · ' + p.err : '');
+          x.type = 'button'; x.className = 'btn ghost sm'; x.textContent = '✕'; x.setAttribute('aria-label', 'Прибрати ' + p.name);
+          x.onclick = function () { PEND.splice(i, 1); drawPend(); };
+          li.appendChild(t); li.appendChild(x); pl.appendChild(li);
+        });
+      };
+      var addFiles = function (list) {
+        Array.prototype.slice.call(list || []).slice(0, 5).forEach(function (file) {
+          var p = { name: file.name || 'file', size: file.size, state: 'up' };
+          PEND.push(p); drawPend();
+          (file.size > FMAX ? shrink(file) : Promise.resolve(file)).then(function (f2) {
+            p.name = f2.name; p.size = f2.size;
+            if (f2.size > FMAX) throw new Error(FMAX <= 1.6 * 1048576 ? 'Файл завеликий: без сховища — до 1,5 МБ. Надішліть посиланням або через месенджер' : 'Файл завеликий: до ' + size(FMAX));
+            return upload(s.id, f2);
+          }).then(function (r) { p.state = 'ok'; p.id = r.file_id; drawPend(); }, function (e) { p.state = 'err'; p.err = e.message; drawPend(); });
+        });
+      };
+      drawPend();
+      $('[data-clip]', f).onclick = function () { fi.click(); };
+      fi.onchange = function () { addFiles(fi.files); fi.value = ''; };
+      f.ondragover = function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); f.classList.add('drop'); } };
+      f.ondragleave = function () { f.classList.remove('drop'); };
+      f.ondrop = function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); f.classList.remove('drop'); addFiles(e.dataTransfer.files); } };
+      ta.onpaste = function (e) { var fl = e.clipboardData && e.clipboardData.files; if (fl && fl.length) { e.preventDefault(); addFiles(fl); } };
       f.onsubmit = function (ev) {
         ev.preventDefault();
-        var text = ta.value.trim(); if (!text) { ta.focus(); return; }
+        var text = ta.value.trim(), ids = PEND.filter(function (p) { return p.state === 'ok'; }).map(function (p) { return p.id; });
+        if (PEND.some(function (p) { return p.state === 'up'; })) { toast('Зачекайте — файли ще завантажуються'); return; }
+        if (!text && !ids.length) { ta.focus(); return; }
         var b = $('button[type=submit]', f); b.disabled = true;
-        api(CAPI, { method: 'POST', body: { id: s.id, text: text } }).then(function () { ta.value = ''; toast('Відповідь надіслано'); reload(); }, function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+        api(CAPI, { method: 'POST', body: { id: s.id, text: text, files: ids } }).then(function () { ta.value = ''; PEND = []; toast('Відповідь надіслано'); reload(); }, function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
       };
       $$('[data-state]', f).forEach(function (b) { b.onclick = function () {
         api(CAPI, { method: 'PATCH', body: { id: s.id, state: b.dataset.state } }).then(function () { toast(b.dataset.state === 'bot' ? 'Розмову повернуто боту' : 'Розмову закрито'); reload(); }, function (e) { toast(e.message, true); });
@@ -155,7 +211,7 @@
         var ta = $('[data-reply]', L);
         // не перемальовуємо, поки людина друкує, якщо нового немає
         var nl = d.messages.length ? d.messages[d.messages.length - 1].id : 0;
-        if (s && nl === last && s.state === d.session.state && ta && document.activeElement === ta) return;
+        if (s && nl === last && s.state === d.session.state && ((ta && document.activeElement === ta) || PEND.length)) return;
         render(d);
       }, function (e) { $('[data-card]', L).innerHTML = '<p class="err">' + esc(e.message) + '</p>'; clearInterval(timer); });
     }

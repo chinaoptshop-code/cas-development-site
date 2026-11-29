@@ -49,7 +49,9 @@
   function boot() {
     A.me(true).then(function (c) {
       if (!c) {
-        root.innerHTML = '<section class="tm-card tm-login"><h2>Вхід для команди CAS</h2><p class="muted">Увійдіть тим Telegram, поштою Google або номером, який ви дали власнику студії.</p><div id="tmLogin"></div></section>';
+        root.innerHTML = '<section class="tm-card tm-login"><h2>Вхід для команди CAS</h2><p class="muted" data-ways>Увійдіть тим Telegram або номером, який ви дали власнику студії.</p><div id="tmLogin"></div></section>';
+        // Google — лише якщо вхід через нього справді увімкнено (GOOGLE_CLIENT_ID, /api/config — те саме джерело, що кнопки входу)
+        if (A.config) A.config().then(function (cfg) { var w = $('[data-ways]', root); if (w && cfg && cfg.googleClientId) w.textContent = 'Увійдіть тим Telegram, поштою Google або номером, який ви дали власнику студії.'; });
         A.login($('#tmLogin'), function () { boot(); });
         return;
       }

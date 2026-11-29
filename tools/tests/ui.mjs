@@ -450,7 +450,7 @@ await check('owner-tab-guard', 'OWNER', '/kabinet/admin#projects', W, async p =>
 });
 await check('owner-staff', 'OWNER', '/kabinet/admin#team', W, async p => { await see(p, '.staff-t', 'Олег');
   await p.click('details.add summary'); await see(p, '[data-add]');
-  const n = ++nAdd; await p.fill('[data-add] [name=name]', 'Тест Менеджер ' + n); await p.selectOption('[data-add] [name=role]', 'manager'); await p.fill('[data-add] [name=email]', 'test.manager' + n + '@example.com');
+  const n = ++nAdd; await p.fill('[data-add] [name=name]', 'Тест Менеджер ' + n); await p.selectOption('[data-add] [name=role]', 'manager'); await p.fill('[data-add] [name=phone]', '+38067555' + String(1000 + n).slice(-4)); // без GOOGLE_CLIENT_ID поля пошти Google немає (29.11.2026)
   await p.click('[data-add] button[type=submit]'); await see(p, '.st-inv', 'kabinet/team'); await see(p, '.staff-t', 'Тест Менеджер'); });
 await check('owner-audit', 'OWNER', '/kabinet/admin#audit', [1440], async p => { await see(p, '#admView', 'Аудит'); });
 console.log('Робоча панель менеджера (без Студії/Персоналу/Аудиту)');

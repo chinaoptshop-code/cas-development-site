@@ -6,7 +6,7 @@
 //   overdue:  прострочені контакти, нові заявки поза SLA, прострочені платежі, відкриті проблеми, етапи з минулим дедлайном,
 //             прострочені задачі (project_tasks, 0012) і обʼєкти з минулою датою здачі (projects.deadline),
 //   projects: активні обʼєкти з прогресом }
-import { LEAD_STATUSES, ORDER_STATUSES, json } from '../../_lib.js';
+import { LEAD_STATUSES, ORDER_STATUSES, json, notDel } from '../../_lib.js';
 import { SLA_MIN, sqlTime } from '../../_alerts.js';
 import { ROLES, need, noTable } from '../../_roles.js';
 import { progressOf, stageStatus } from '../../_account.js';
@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
   const { error } = await need(request, env, 'dashboard.studio');
   if (error) return error;
   const t = today();
-  const O = await soft(env.DB.prepare('SELECT id, number, kind, status, name, service, amount, total, currency, assignee, assignee_staff_id, next_contact, taken_at, created_at, city FROM orders ORDER BY id DESC LIMIT 5000').all(), []);
+  const O = await soft(env.DB.prepare('SELECT id, number, kind, status, name, service, amount, total, currency, assignee, assignee_staff_id, next_contact, taken_at, created_at, city FROM orders WHERE 1=1' + await notDel(env, '') + ' ORDER BY id DESC LIMIT 5000').all(), []); // видалені заявки (0024) — не рахуємо
   const P = await soft(env.DB.prepare(`SELECT p.*, c.name AS client_name FROM projects p LEFT JOIN clients c ON c.id = p.client_id ORDER BY p.id DESC LIMIT 1000`).all(), []);
   const PAY = await soft(env.DB.prepare('SELECT * FROM project_payments').all(), []);
   const ISS = await soft(env.DB.prepare(`SELECT i.*, p.title AS project_title, s.name AS staff_name FROM project_issues i JOIN projects p ON p.id = i.project_id

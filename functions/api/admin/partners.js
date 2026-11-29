@@ -22,7 +22,7 @@
 //       до 120 порцій на годину. Лише partners.base (власник і менеджер).
 // Записи (POST / PATCH / DELETE) — до 600 на годину на працівника (functions/_rate.js), далі 429.
 // DELETE ?link=<id> — відвʼязати
-import { bad, dict, json, readJSON } from '../../_lib.js';
+import { bad, dict, json, notDel, readJSON } from '../../_lib.js';
 import { Invalid, PARTNER_STATUSES, PARTNER_TYPES, findPartner, hasArchive, hasEmail, hideContacts, partnerInput, partnersCsv, shapePartner, statusKey, text, typeKey } from '../../_partners.js';
 import { audit, diff, need, noTable } from '../../_roles.js';
 import { TOO_MANY, staffLimited } from '../../_rate.js';
@@ -44,7 +44,7 @@ async function contactLeads(env, r) {
   let byContact = [];
   if (conds.length) {
     try {
-      byContact = (await env.DB.prepare(`SELECT o.id, o.number, o.status, o.service, o.created_at FROM orders o WHERE o.kind = 'lead' AND (${conds.join(' OR ')}) ORDER BY o.id DESC LIMIT 30`)
+      byContact = (await env.DB.prepare(`SELECT o.id, o.number, o.status, o.service, o.created_at FROM orders o WHERE o.kind = 'lead' AND (${conds.join(' OR ')})${await notDel(env)} ORDER BY o.id DESC LIMIT 30`)
         .bind(...args).all()).results;
     } catch (e) { if (!noTable(e)) throw e; }
   }
