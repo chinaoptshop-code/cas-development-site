@@ -273,9 +273,9 @@
 @media(prefers-reduced-motion:reduce){.bz-fig .drn{animation:none}.bz-pie.is-x li{animation:none}}
 
 /* ── «Ремонт з нуля» v3: рентген мереж (кнопка, легенда), варіанти квартири */
-.bz-xb{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(127,211,217,.5);background:transparent;color:#bfe9ec;
+.bz-xb{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--ln,rgba(191,145,72,.3));background:transparent;color:var(--tx,#EDE8DF);
   font:600 12px/1 'Manrope','Manrope Fallback',system-ui,sans-serif;cursor:pointer;transition:background .3s,color .3s,opacity .3s}
-.bz-xb[aria-pressed="true"]{background:#7fd3d9;border-color:#7fd3d9;color:#080709}
+.bz-xb[aria-pressed="true"]{background:var(--ac,#BF9148);border-color:var(--ac,#BF9148);color:#140f08}
 .bz-xb:disabled{opacity:.35;cursor:default}
 .bz-xb[hidden],.bz-lg[hidden]{display:none!important}
 .bz-xb:focus-visible,.bz-lg button:focus-visible{outline:2px solid var(--ac,#BF9148);outline-offset:2px}
