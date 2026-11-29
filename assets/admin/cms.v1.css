@@ -253,3 +253,13 @@
 .adm .lost-dlg .btn{min-height:44px}
 /* Канбан на сенсорних екранах (29.11.2026): підказка про клавіатуру (Alt + ←/→, «/», N) зайва — ховаємо; на ПК лишається */
 @media (pointer:coarse){.adm .kn-help.kn-kbd{display:none}}
+/* Видалення заявок (29.11.2026, cms.v1.js askDel / undoBar / loadTrash; README розділ 26): кнопки ≥ 44 px, плашка «Скасувати» ~10 с, кошик */
+.adm .btn.danger,.adm .btn.ghost.danger{border-color:var(--err,#e07a6a);color:var(--err,#e07a6a)}
+.adm .btn.danger:not(.ghost){background:var(--err,#e07a6a);color:#fff}
+.adm .del-dlg .chk{display:flex;align-items:center;gap:8px;min-height:44px}
+.adm [data-rdel]{min-width:44px;min-height:44px}
+.adm .crm-bulk [data-bdel]{min-height:44px}
+.adm-toast.undo{display:flex;align-items:center;gap:12px}
+.adm-toast.undo .btn{min-height:44px}
+.adm .trash .tr-card{cursor:default}
+.adm .trash .tr-card .btn{min-height:44px}
