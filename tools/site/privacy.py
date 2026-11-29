@@ -11,6 +11,9 @@ casScHint, обране й налаштування кабінету; sessionSto
 """
 import os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import flags  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 PAGES = {
@@ -103,12 +106,30 @@ CK = {
     ]),
 }
 
+# WhatsApp (29.11.2026, functions/_wa.js): абзац — лише при flags.WHATSAPP_PUBLIC (поки секретів WA_* немає — False). Звірено з кодом:
+# номер WhatsApp, імʼя профілю, повідомлення й файли; Meta (WhatsApp Business Platform) — обробник; відповідь лише в 24 год після повідомлення;
+# ті самі строки зберігання, що й чат на сайті; вхід кодом — номер підтверджується для кабінету.
+WA = {
+    'uk': '<strong>WhatsApp.</strong> Якщо ви пишете нам у WhatsApp, помічник студії й менеджер відповідають там само. Ми отримуємо від WhatsApp (Meta Platforms, яка обробляє повідомлення як постачальник платформи WhatsApp Business) ваш номер, імʼя профілю, повідомлення й файли, які ви надсилаєте; зберігаємо їх так само, як розмову в чаті на сайті, і з тими самими строками. Відповідаємо лише протягом 24 годин після вашого повідомлення й не надсилаємо розсилок. Якщо ви входите на сайт кодом через WhatsApp, ваш номер підтверджується для кабінету клієнта.',
+    'ru': '<strong>WhatsApp.</strong> Если вы пишете нам в WhatsApp, помощник студии и менеджер отвечают там же. Мы получаем от WhatsApp (Meta Platforms, которая обрабатывает сообщения как поставщик платформы WhatsApp Business) ваш номер, имя профиля, сообщения и файлы, которые вы отправляете; храним их так же, как разговор в чате на сайте, и с теми же сроками. Отвечаем только в течение 24 часов после вашего сообщения и не делаем рассылок. Если вы входите на сайт кодом через WhatsApp, ваш номер подтверждается для кабинета клиента.',
+    'en': '<strong>WhatsApp.</strong> If you write to us on WhatsApp, the studio’s assistant and a manager reply there. From WhatsApp (Meta Platforms, which processes the messages as the provider of the WhatsApp Business platform) we receive your number, profile name, and the messages and files you send; we store them in the same way and for the same periods as a website chat conversation. We only reply within 24 hours of your message and send no mailings. If you sign in to the website with a code via WhatsApp, your number is confirmed for the client account.',
+    'es': '<strong>WhatsApp.</strong> Si nos escribe por WhatsApp, el asistente del estudio y un gestor le responden allí. De WhatsApp (Meta Platforms, que trata los mensajes como proveedor de la plataforma WhatsApp Business) recibimos su número, el nombre de perfil y los mensajes y archivos que envía; los guardamos igual y con los mismos plazos que una conversación del chat del sitio. Solo respondemos en las 24 horas siguientes a su mensaje y no enviamos campañas. Si entra en el sitio con un código por WhatsApp, su número queda confirmado para el área de cliente.',
+    'pl': '<strong>WhatsApp.</strong> Jeśli piszesz do nas na WhatsAppie, asystent studia i menedżer odpowiadają tam. Od WhatsAppa (Meta Platforms, która przetwarza wiadomości jako dostawca platformy WhatsApp Business) otrzymujemy Twój numer, nazwę profilu oraz wysyłane wiadomości i pliki; przechowujemy je tak samo i przez te same okresy jak rozmowę na czacie strony. Odpowiadamy tylko w ciągu 24 godzin od Twojej wiadomości i nie wysyłamy mailingów. Jeśli logujesz się na stronie kodem przez WhatsApp, Twój numer zostaje potwierdzony dla panelu klienta.',
+    'de': '<strong>WhatsApp.</strong> Wenn Sie uns über WhatsApp schreiben, antworten der Assistent des Studios und ein Manager dort. Von WhatsApp (Meta Platforms, die die Nachrichten als Anbieter der Plattform WhatsApp Business verarbeitet) erhalten wir Ihre Nummer, Ihren Profilnamen sowie die Nachrichten und Dateien, die Sie senden; wir speichern sie wie ein Gespräch im Website-Chat und mit denselben Fristen. Wir antworten nur innerhalb von 24 Stunden nach Ihrer Nachricht und versenden keine Werbung. Wenn Sie sich mit einem Code über WhatsApp auf der Website anmelden, wird Ihre Nummer für den Kundenbereich bestätigt.',
+    'fr': '<strong>WhatsApp.</strong> Si vous nous écrivez sur WhatsApp, l’assistant du studio et un responsable vous répondent sur place. De WhatsApp (Meta Platforms, qui traite les messages en tant que fournisseur de la plateforme WhatsApp Business), nous recevons votre numéro, le nom de votre profil ainsi que les messages et fichiers que vous envoyez ; nous les conservons comme une conversation du chat du site et pour les mêmes durées. Nous ne répondons que dans les 24 heures suivant votre message et n’envoyons aucune campagne. Si vous vous connectez au site avec un code via WhatsApp, votre numéro est confirmé pour l’espace client.',
+    'pt': '<strong>WhatsApp.</strong> Se nos escrever no WhatsApp, o assistente do estúdio e um gestor respondem lá. Do WhatsApp (Meta Platforms, que trata as mensagens como fornecedora da plataforma WhatsApp Business) recebemos o seu número, o nome do perfil e as mensagens e ficheiros que envia; guardamo-los tal como uma conversa no chat do site e pelos mesmos prazos. Só respondemos nas 24 horas seguintes à sua mensagem e não enviamos campanhas. Se entrar no site com um código através do WhatsApp, o seu número fica confirmado para a área de cliente.',
+    'zh': '<strong>WhatsApp。</strong>如果您通过 WhatsApp 联系我们，工作室助手和经理会在那里回复。我们从 WhatsApp（Meta Platforms 作为 WhatsApp Business 平台提供方处理消息）获得您的号码、个人资料名称以及您发送的消息和文件；其保存方式和期限与网站聊天相同。我们只在您发消息后的 24 小时内回复，不发送推广信息。如果您通过 WhatsApp 用验证码登录网站，您的号码将被确认用于客户账户。',
+    'ar': '<strong>واتساب.</strong> إذا راسلتنا عبر WhatsApp، يرد عليك مساعد الاستوديو والمدير هناك. نتلقى من WhatsApp (شركة Meta Platforms التي تعالج الرسائل بصفتها مزوّد منصة WhatsApp Business) رقمك واسم ملفك الشخصي والرسائل والملفات التي ترسلها، ونحفظها كما نحفظ محادثة الموقع وللمدد نفسها. لا نرد إلا خلال 24 ساعة من رسالتك ولا نرسل رسائل ترويجية. إذا سجّلت الدخول إلى الموقع برمز عبر WhatsApp، يُؤكَّد رقمك لحساب العميل.',
+}
+
 BLOCK = re.compile(r'<!--ck-->.*?<!--/ck-->', re.S)
 H2 = re.compile(r'<h2[\s>]')
 
 
 def block(lang):
     _, h, ps = CK[lang]
+    if flags.WHATSAPP_PUBLIC:
+        ps = ps + [WA[lang]]
     return '<!--ck--><h2 id="cookies">' + h + '</h2>' + ''.join(f'<p>{p}</p>' for p in ps) + '<!--/ck-->'
 
 

@@ -59,3 +59,6 @@
 .adm .ch-pf.err{border-color:var(--err,#e07a6a);color:var(--err,#e07a6a)}
 .adm .ch-pf.up{opacity:.75}
 .adm .ch-reply.drop{outline:2px dashed var(--brass);outline-offset:4px}
+
+/* WhatsApp: стан доставки відповіді (29.11.2026) */
+.adm .ch-wa{color:var(--muted);font-size:var(--fs-small)}

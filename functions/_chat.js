@@ -10,6 +10,7 @@
 import { bad, dict, hexOf, json, nextLeadNumber, normalizePhone, same, sha256, str } from './_lib.js';
 import { alertIds, kyiv, notifyNew, tg, escHtml } from './_alerts.js';
 import { pickChats } from './_tgprefs.js';
+import { waDeliver } from './_wa.js';
 import { refHost } from './_refhost.js';
 import { IN_IDS, idsArg } from './_lib.js';
 import { audit, noTable } from './_roles.js';
@@ -371,6 +372,7 @@ export async function messages(env, sessionId, where = '1=1', args = [], limit =
     const est = parseJ(m.estimate);
     if (est) o.estimate = est;
     if (m.role === 'staff' && m.author) o.author = m.author;
+    if (m.wa_status) o.wa_status = m.wa_status; // WhatsApp: sent | window_closed | failed (functions/_wa.js)
     return o;
   });
 }
@@ -414,11 +416,15 @@ export async function leadFromChat(env, s, { phone, name, by, waitUntil } = {}) 
   }
   const { results } = await env.DB.prepare("SELECT text FROM chat_messages WHERE session_id = ? AND role = 'user' AND text IS NOT NULL ORDER BY id DESC LIMIT 6").bind(s.id).all();
   const said = results.reverse().map(r => '• ' + str(r.text, 300)).join('\n');
-  const comment = [`Чат на сайті: ${ADMIN_URL(s.id)}`, said ? `Писали в чаті:\n${said}` : null].filter(Boolean).join('\n').slice(0, 1500);
+  // WhatsApp (migrations/0026, functions/_wa.js): номер — з самого WhatsApp, джерело whatsapp, без сторінки сайту
+  const wa = s.channel === 'whatsapp' && s.wa_id;
+  if (wa && !phone) phone = normalizePhone('+' + s.wa_id);
+  const label = wa ? 'WhatsApp' : 'Чат на сайті';
+  const comment = [`${label}: ${ADMIN_URL(s.id)}`, said ? `Писали в чаті:\n${said}` : null].filter(Boolean).join('\n').slice(0, 1500);
   const number = await nextLeadNumber(env);
-  const page = s.page ? 'https://cas-develop.com' + s.page : null;
-  const base = [number, str(name, 120) || 'Без імені', phone || null, 'Чат на сайті', 'chat', comment];
-  const meta = [['form', 'chat'], ['lang', s.lang], ['utm', null], ['ref_path', s.page], ['ref_host', refHost(s.ref_host || '')]];
+  const page = s.page && !wa ? 'https://cas-develop.com' + s.page : null;
+  const base = [number, str(name, 120) || 'Без імені', phone || null, label, wa ? 'whatsapp' : 'chat', comment];
+  const meta = [['form', wa ? 'whatsapp' : 'chat'], ['lang', s.lang], ['utm', null], ['ref_path', wa ? null : s.page], ['ref_host', refHost(s.ref_host || '')]];
   let r;
   for (const cols of [meta, meta.slice(0, 4), meta.slice(0, 3), []]) {
     try {
@@ -428,9 +434,9 @@ export async function leadFromChat(env, s, { phone, name, by, waitUntil } = {}) 
     } catch (e) { if (!noColumn(e) || !cols.length) throw e; }
   }
   const id = r.meta.last_row_id;
-  await env.DB.prepare("INSERT INTO order_events (order_id, status, note, author) VALUES (?, 'new', ?, ?)").bind(id, 'Чат на сайті', by || 'chat').run();
+  await env.DB.prepare("INSERT INTO order_events (order_id, status, note, author) VALUES (?, 'new', ?, ?)").bind(id, label, by || (wa ? 'whatsapp' : 'chat')).run();
   await env.DB.prepare("UPDATE chat_sessions SET order_id = ?, last_at = datetime('now') WHERE id = ?").bind(id, s.id).run();
-  const alert = notifyNew(env, id, { form: 'chat', page, ref_host: s.ref_host });
+  const alert = notifyNew(env, id, { form: wa ? 'whatsapp' : 'chat', page, ref_host: s.ref_host });
   if (typeof waitUntil === 'function') waitUntil(alert); else await alert;
   return { id, number };
 }
@@ -521,7 +527,7 @@ export async function capConversation(env, s, why) {
   const u = await env.DB.prepare("UPDATE chat_sessions SET state = 'waiting', handoff_reason = 'limit', lock_until = NULL, typing_until = NULL, last_at = datetime('now') WHERE id = ? AND state IN ('bot', 'waiting', 'closed') AND COALESCE(handoff_reason, '') <> 'limit'").bind(s.id).run();
   if (!u.meta.changes) return false;
   await addMessage(env, s, 'system', LIMIT_MSG[langOf(s.lang)]);
-  const text = [`🙋 <b>Чат на сайті: ліміт розмови — далі людина</b>`, `Розмова #${s.id} · ${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(s.page || '/')}`,
+  const text = [`🙋 <b>${s.channel === 'whatsapp' ? 'WhatsApp' : 'Чат на сайті'}: ліміт розмови — далі людина</b>`, `Розмова #${s.id} · ${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(where(s))}`,
     `Причина: ${escHtml(HANDOFF.limit)}${why ? ' — ' + escHtml(why) : ''}`].join('\n');
   await notifyChat(env, text, s.id);
   return true;
@@ -545,10 +551,15 @@ export async function handoff(env, s, code, reason, renotify = false) {
     if (!w.meta.changes) return 0;
   }
   const last = await env.DB.prepare("SELECT text FROM chat_messages WHERE session_id = ? AND role = 'user' AND text IS NOT NULL ORDER BY id DESC LIMIT 1").bind(s.id).first();
-  const text = [`🙋 <b>Чат на сайті: потрібна людина</b>`, `Розмова #${s.id} · ${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(s.page || '/')}`,
+  const text = [`🙋 <b>${s.channel === 'whatsapp' ? 'WhatsApp' : 'Чат на сайті'}: потрібна людина</b>`, `Розмова #${s.id} · ${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(where(s))}`,
     `Причина: ${escHtml(HANDOFF[code || 'other'])}${reason ? ' — ' + escHtml(str(reason, 200)) : ''}`, last ? `Останнє: «${escHtml(str(last.text, 300))}»` : null].filter(Boolean).join('\n');
-  return notifyChat(env, text, s.id);
+  const n = await notifyChat(env, text, s.id);
+  // WhatsApp: номер клієнта відомий — розмова, що потребує людини, одразу стає заявкою CRM (source = whatsapp)
+  if (s.channel === 'whatsapp' && s.wa_id && !s.order_id) await leadFromChat(env, s, { by: 'whatsapp' }).catch(e => console.log('wa lead', e && e.message));
+  return n;
 }
+// де розмова: сторінка сайту або WhatsApp з номером (номер бачать лише адресати сповіщень — власник і менеджери)
+export const where = s => (s.channel === 'whatsapp' && s.wa_id ? 'WhatsApp +' + s.wa_id : s.page || '/');
 
 // ===== «Нова розмова» адмінам (Михайло 23.11.2026): одне повідомлення на розмову при першому повідомленні відвідувача =====
 // З 29.11.2026 («вечір і вихідні — сповіщати одразу») — одразу в будь-який час; черга (notified_at IS NULL) лишається запасною:
@@ -563,7 +574,7 @@ export async function notifyNewChat(env, id) {
   const first = await env.DB.prepare("SELECT text FROM chat_messages WHERE session_id = ? AND role = 'user' ORDER BY id LIMIT 1").bind(id).first();
   const files = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_files WHERE session_id = ? AND role = 'user' AND message_id IS NOT NULL").bind(id).first();
   const t = first && first.text ? str(first.text, 200) : '';
-  const text = [`💬 <b>Нова розмова в чаті на сайті</b> #${s.id}`, `${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(s.page || '/')}${s.ref_host ? ' · з ' + escHtml(s.ref_host) : ''}`,
+  const text = [`💬 <b>Нова розмова ${s.channel === 'whatsapp' ? 'у WhatsApp' : 'в чаті на сайті'}</b> #${s.id}`, `${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(where(s))}${s.ref_host ? ' · з ' + escHtml(s.ref_host) : ''}`,
     t ? `«${escHtml(t)}${first.text.length > 200 ? '…' : ''}»` : null, files && files.n ? `📎 файлів: ${files.n}` : null].filter(Boolean).join('\n');
   return notifyChat(env, text, s.id, 'chat');
 }
@@ -606,7 +617,9 @@ export async function staffReply(env, request, x, s, text, fileIds = [], via = '
   await env.DB.prepare(`UPDATE chat_sessions SET state = 'staff', answered_upto = last_user_id, lock_until = NULL, typing_until = NULL, staff_seen_id = ?,
       last_at = datetime('now') WHERE id = ?`).bind(id, s.id).run();
   await audit(env, request, x, 'chat.reply', 'chat', s.id, null, { message: id, ...(mine.length ? { files: mine.length } : {}), ...(via !== 'admin' ? { via } : {}) });
-  return { id, files: mine.length };
+  // розмова з WhatsApp — відповідь іде й туди (лише в 24-годинному вікні; інакше позначка «вікно закрите» — functions/_wa.js)
+  const wa = s.channel === 'whatsapp' ? await waDeliver(env, s.id, id) : null;
+  return { id, files: mine.length, wa };
 }
 
 // Файл від людини: ті самі типи, сигнатури, ліміти й бюджет розмови, що й у POST /api/admin/chat-upload (функцію кличуть обидва).
@@ -698,6 +711,7 @@ export async function runChatCleanup(env, at = new Date()) {
         WHERE (s.order_id IS NULL AND f.created_at < ?) OR (s.order_id IS NOT NULL AND f.created_at < ?) OR (f.message_id IS NULL AND f.created_at < ?) ORDER BY f.created_at LIMIT 500`)
       .bind(iso(t - L.keepFilesDays * 86400000), iso(t - L.keepLeadFilesDays * 86400000), iso(t - L.orphanHours * 3600000)).all();
     files += await deleteFiles(env, stale);
+    try { await env.DB.prepare('DELETE FROM wa_seen WHERE created_at < ?').bind(Math.floor(t / 1000) - 7 * 86400).run(); } catch (e) { if (!noTable(e)) throw e; } // до 0026
     // добові лічильники старші за 3 доби
     await env.DB.prepare("DELETE FROM settings WHERE key LIKE 'chat_day|%' AND substr(key, 10, 10) < ?").bind(kyiv(new Date(t - 3 * 86400000)).date).run();
     return { sessions: sids.length, files };

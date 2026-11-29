@@ -55,6 +55,7 @@
         });
       }
       if (c.phoneLogin) { any = true; phoneLogin(box, finish); }
+      if (c.whatsapp) { any = true; waLogin(box, finish); }
       if (!any) box.innerHTML = '<p class="acc-wait">' + T('Вхід для клієнтів запрацює найближчим часом. Замовлення можна оформити й без входу — менеджер звʼяжеться з вами.') + '</p>';
     });
   }
@@ -87,6 +88,44 @@
           if (Date.now() > until) return reset(T('Час на підтвердження минув. Спробуйте ще раз.'));
           timer = setTimeout(function () {
             api('/api/auth/phone/status?token=' + encodeURIComponent(d.token)).then(function (r) {
+              if (!timer) return;
+              if (r.status === 'ok') { reset(''); finish(r); }
+              else if (r.status === 'pending') poll();
+              else reset(T(r.status === 'used' ? 'Цей вхід уже використано. Спробуйте ще раз.' : 'Час на підтвердження минув. Спробуйте ще раз.'));
+            }, function (e2) { if (timer) reset(e2.message); });
+          }, 2000);
+        })();
+      }, function (e1) { btn.disabled = false; msg(e1.message); });
+    };
+  }
+  // Вхід через WhatsApp (29.11.2026, functions/_wa.js): код «CAS-123456» → клієнт надсилає його зі свого WhatsApp (посилання wa.me або QR на ПК)
+  // → вебхук бачить номер → опитування status кожні 2 с. QR — SVG із сервера (лише фігури з чисел), показуємо як <img> з data:-адреси.
+  function waLogin(box, finish) {
+    var w = document.createElement('div'); w.className = 'acc-wa';
+    w.innerHTML = '<button class="btn" type="button">' + T('Увійти через WhatsApp') + '</button><div class="acc-wa-step" hidden></div><p class="acc-err" role="alert" hidden></p>';
+    box.appendChild(w);
+    var btn = w.querySelector('button'), step = w.querySelector('.acc-wa-step'), err = w.querySelector('.acc-err'), timer = null;
+    function msg(t) { err.textContent = t || ''; err.hidden = !t; }
+    function reset(t) { clearTimeout(timer); timer = null; step.hidden = true; step.innerHTML = ''; btn.hidden = false; btn.disabled = false; msg(t); }
+    btn.onclick = function () {
+      msg(''); btn.disabled = true;
+      api('/api/auth/wa/start', { method: 'POST', body: { lang: LG } }).then(function (d) {
+        btn.hidden = true; step.hidden = false;
+        step.innerHTML = '<p class="acc-wa-code"></p><a class="btn" target="_blank" rel="noopener"></a>' +
+          '<p class="acc-wait"></p><figure class="acc-wa-qr"><img alt="" width="200" height="200"><figcaption></figcaption></figure>' +
+          '<button class="btn ghost" type="button">' + T('Скасувати') + '</button>';
+        step.querySelector('.acc-wa-code').textContent = d.code;
+        var a = step.querySelector('a'); a.href = d.link; a.textContent = T('Відкрити WhatsApp');
+        step.querySelector('.acc-wait').textContent = T('Надішліть цей код у WhatsApp зі свого телефону — вхід підтвердиться сам. Чекаємо…');
+        var img = step.querySelector('img');
+        if (d.qr && /^<svg /.test(d.qr)) img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(d.qr); else step.querySelector('figure').hidden = true;
+        step.querySelector('figcaption').textContent = T('Або відскануйте QR-код камерою телефона');
+        step.querySelector('button').onclick = function () { reset(''); };
+        var until = Date.now() + (d.expiresIn || 600) * 1000;
+        (function poll() {
+          if (Date.now() > until) return reset(T('Час на підтвердження минув. Спробуйте ще раз.'));
+          timer = setTimeout(function () {
+            api('/api/auth/wa/status?code=' + encodeURIComponent(d.code)).then(function (r) {
               if (!timer) return;
               if (r.status === 'ok') { reset(''); finish(r); }
               else if (r.status === 'pending') poll();
