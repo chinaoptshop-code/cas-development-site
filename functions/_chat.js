@@ -520,6 +520,7 @@ export async function capConversation(env, s, why) {
 export const HANDOFF = dict({
   asks_human: 'Клієнт просить людину або дзвінок', big_project: 'Великий обʼєкт (комерція, будинок, великий бюджет)',
   complaint: 'Скарга', complex: 'Складне питання', other: 'Інше',
+  small_job: 'Простий запит — зорієнтуйте клієнта по ціні', // Михайло 29.11.2026: бот сум за прості / часткові запити не називає, ціну дає людина
   limit: 'Ліміт чату: бот вичерпав відповіді на цю розмову',
 });
 // «Потрібна людина»: стан waiting + сповіщення власнику й менеджерам (адресати заявок) — одразу, у будь-який час
@@ -539,7 +540,8 @@ export async function handoff(env, s, code, reason, renotify = false) {
 }
 
 // ===== «Нова розмова» адмінам (Михайло 23.11.2026): одне повідомлення на розмову при першому повідомленні відвідувача =====
-// 10:00–20:00 за Києвом — одразу; поза вікном — черга (notified_at IS NULL), її розбирає розклад /api/admin/lead-sla (runChatNotices).
+// З 29.11.2026 («вечір і вихідні — сповіщати одразу») — одразу в будь-який час; черга (notified_at IS NULL) лишається запасною:
+// якщо надіслати не вдалося, її розбирає розклад /api/admin/lead-sla (runChatNotices). workHours — для інших модулів.
 const WORK = [10, 20];
 export const workHours = d => { const h = kyiv(d).h; return h >= WORK[0] && h < WORK[1]; };
 export async function notifyNewChat(env, id) {
@@ -557,7 +559,6 @@ export async function notifyNewChat(env, id) {
 // черга «нових розмов» (до 20 за запуск, найстаріші спершу); розмови старші за 3 доби — лише позначаємо, без повідомлення
 export async function runChatNotices(env, at = new Date()) {
   try {
-    if (!workHours(at)) return { quiet: true };
     await env.DB.prepare("UPDATE chat_sessions SET notified_at = datetime('now') WHERE notified_at IS NULL AND last_user_id > 0 AND created_at < datetime('now', '-3 days')").run();
     const { results } = await env.DB.prepare('SELECT id FROM chat_sessions WHERE notified_at IS NULL AND last_user_id > 0 ORDER BY id LIMIT 20').all();
     let sent = 0;

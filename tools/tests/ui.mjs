@@ -414,7 +414,9 @@ await check('owner-crm-kanban-bulk', 'OWNER', '/kabinet/admin#crm', [1440, 402],
   await col.locator('[data-colall]').click();
   const n = await col.locator('.kn-card').count();
   await see(p, '[data-bulk]', 'Вибрано: ' + n);
-  p.once('dialog', d => d.dismiss()); await p.selectOption('[data-bulk] [data-bs]', 'cancelled'); await p.waitForTimeout(400); // «ні» в підтвердженні — нічого не міняється
+  // «Скасовано» масово — спершу вікно «Причина відмови» (29.11.2026); Esc у ньому — нічого не міняється
+  await p.selectOption('[data-bulk] [data-bs]', 'cancelled'); await p.waitForSelector('dialog.lost-dlg[open]'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  if (await p.$('dialog.lost-dlg')) throw new Error('Esc не закрив вікно причини');
   if ((await row("SELECT COUNT(*) AS n FROM orders WHERE status = 'cancelled' AND id IN (?, ?)", a, b)).n) throw new Error('дія виконалась без підтвердження');
   await p.click('[data-bulk] [data-bx]'); await p.click('[data-bulk] [data-bx]').catch(() => {});
   await p.waitForTimeout(300);
@@ -448,7 +450,7 @@ await check('owner-tab-guard', 'OWNER', '/kabinet/admin#projects', W, async p =>
 });
 await check('owner-staff', 'OWNER', '/kabinet/admin#team', W, async p => { await see(p, '.staff-t', 'Олег');
   await p.click('details.add summary'); await see(p, '[data-add]');
-  const n = ++nAdd; await p.fill('[data-add] [name=name]', 'Тест Менеджер ' + n); await p.selectOption('[data-add] [name=role]', 'manager'); await p.fill('[data-add] [name=email]', 'test.manager' + n + '@example.com');
+  const n = ++nAdd; await p.fill('[data-add] [name=name]', 'Тест Менеджер ' + n); await p.selectOption('[data-add] [name=role]', 'manager'); await p.fill('[data-add] [name=phone]', '+38067555' + String(1000 + n).slice(-4)); // без GOOGLE_CLIENT_ID поля пошти Google немає (29.11.2026)
   await p.click('[data-add] button[type=submit]'); await see(p, '.st-inv', 'kabinet/team'); await see(p, '.staff-t', 'Тест Менеджер'); });
 await check('owner-audit', 'OWNER', '/kabinet/admin#audit', [1440], async p => { await see(p, '#admView', 'Аудит'); });
 console.log('Робоча панель менеджера (без Студії/Персоналу/Аудиту)');
@@ -605,7 +607,7 @@ await check('staff-stays-uk', 'FORE', '/kabinet/team?lang=en', [402], async p =>
   if (await p.getAttribute('html', 'lang') !== 'uk') throw new Error('кабінет працівника змінив мову');
 });
 console.log('Чужий інтерфейс → 403');
-await check('denied-team-admin', 'FORE', '/kabinet/admin', [402], async (p, r) => { if (r.status() !== 403) throw new Error('статус ' + r.status()); await see(p, 'h1', 'не для вашого'); });
+await check('denied-team-admin', 'FORE', '/kabinet/admin', [402], async (p, r) => { if (r.status() !== 403) throw new Error('статус ' + r.status()); await see(p, 'h1', 'Немає доступу'); await see(p, '#nost .nost', 'для іншої ролі'); }); // з 29.11.2026 — «Ви увійшли як …» (assets/nostaff.v1.js)
 await check('denied-client-team', 'C1', '/kabinet/team', [402], async (p, r) => { if (r.status() !== 403) throw new Error('статус ' + r.status()); });
 
 // Довгі списки: 450 заявок понад сторінку (200) — «Показано 200 з N», «Показати ще», пошук по всій базі, лічильники канбану «з N»

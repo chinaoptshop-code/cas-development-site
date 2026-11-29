@@ -11,6 +11,8 @@
    "title": "...", "description": "...", "h1": "...", "price": "...", "lead": "...", "service": "...",
    "cards": [["Заголовок", ["пункт", ...]], ...], "about": [["h2", ["абзац", ...]], ...],
    "gallery": [["img/p/<id>-900.webp", "Назва проєкту", "alt (необовʼязково)"], ...], "steps": [["Крок", "опис"], ...],
+   "stages": {"h2": "Етапи робіт", "items": [["img/p/<id>-900.webp", "підпис", "alt"], ...]} (необовʼязково — ілюстрації етапів після «Що входить»,
+       галерея .gal без кнопки портфоліо; підписи нейтральні — це не проєкти CAS),
    "faq": [["питання", "відповідь"], ...], "rel": [["/url", "назва"], ...], "extra": "<html після hero>",
    "guarantees": true (необовʼязково — блок «Гарантії» після «Як працюємо»; для лендингів ремонту/під ключ),
    "parent": ["/url", "назва"] (необовʼязково — проміжна ланка хлібних крихт замість «Послуги», напр. хаб ЖК),
@@ -728,6 +730,8 @@ def main_html(p):
         o += ['<section><div class="w">', f'  <h2>{t["inc"]}</h2>',
               '  <div class="grid">' + ''.join(f'<div class="card"><h3>{e(h)}</h3><ul>' + ''.join(f'<li>{e(i)}</li>' for i in li) + '</ul></div>' for h, li in p['cards']) + '</div>',
               '</div></section>\n']
+    if p.get('stages'):  # ілюстрації етапів (не проєкти CAS — без «Усе портфоліо»)
+        o += gallery_html(p['lang'], p['stages']['items'], p['stages'].get('h2'), more=False)
     if p.get('places'):
         o.append(places_html(p['places']))
     for h, ps in p.get('about', []):
@@ -974,7 +978,7 @@ def check(p):
     for f in p.get('assets', []):
         if not re.fullmatch(r'assets/[a-z0-9.-]+\.(css|js)', f) or not os.path.exists(os.path.join(ROOT, f)): errs.append('assets: ' + f)
     if p['lang'] not in L: errs.append('мова без словника: ' + p['lang'])
-    for g in p.get('gallery', []) + [i for x in p.get('sections', []) if x['t'] == 'gallery' for i in x['items']]:
+    for g in p.get('gallery', []) + (p.get('stages') or {}).get('items', []) + [i for x in p.get('sections', []) if x['t'] == 'gallery' for i in x['items']]:
         src = g[0]
         if not os.path.exists(os.path.join(ROOT, src)): errs.append('нема ' + src)
     for h in re.findall(r'"(/[a-z0-9/-]*)"', txt):  # внутрішні посилання — на наявні сторінки

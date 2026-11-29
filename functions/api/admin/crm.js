@@ -22,9 +22,15 @@
 // PATCH {id, status, crm_note, manager_note, next_contact, note, city} — leads.edit / orders.edit;
 //   amount, currency — finance.edit; assignee, assignee_staff_id — leads.assign. Заборонене поле → 403 (без часткового збереження).
 //   Перший перехід із «Нове» = «взяли в роботу»: taken_at, час реакції, сповіщення в Telegram (functions/_alerts.js).
+//   Закрити заявку «Скасовано» (без угоди) — лише з причиною (29.11.2026, migrations/0023): {status: 'cancelled', lost_reason, lost_note?}
+//   (LOST_REASONS у functions/_leads.js; «Інше» — з коментарем), інакше 422 {need_reason: true}. Будь-яка зміна — «дія»: відлік
+//   «без дії 24 робочі год» і ланцюжка касань починається заново, відкриті задачі касань знімаються (functions/_leads.js leadAction).
+// Видалення (29.11.2026, migrations/0024, functions/_del.js; право leads.delete — власник і менеджер):
+//   PATCH {id, ver?, delete: {reason: test|contractor|duplicate|other, note?, save_contact?}} — мʼяко, у «Кошик» на 30 днів;
+//   PATCH {id, restore: true} — відновити; PATCH {bulk: {ids, delete: {…}}} — масово; GET ?trash=1 — кошик (видалені за 30 днів).
 //   Кожна зміна — в audit_log (до/після). Ліміти записів — на працівника за годину (functions/_rate.js, STAFF_LIMITS): картки й канбан
 //   600, журнал «КП надіслано» 120, масові дії 60; далі 429.
-import { CLOSED, LEAD_STATUSES, ORDER_STATUSES, STATUSES, bad, dict, json, nextLeadNumber, readJSON, statusLabel, statusesOf, str } from '../../_lib.js';
+import { CLOSED, LEAD_STATUSES, ORDER_STATUSES, STATUSES, bad, dict, json, nextLeadNumber, notDel, readJSON, statusLabel, statusesOf, str } from '../../_lib.js';
 import { SLA_MIN, escHtml, kyiv, kyivMidnight, leadActions, notifyStaff, parseUtc, sqlTime, takeLead } from '../../_alerts.js';
 import { audit, diff, need, noTable, orderScope, shapeOrder, staffById } from '../../_roles.js';
 import { DESIGN, DMIN, RATES, cost, rateOf } from '../../_rates.js';
@@ -32,6 +38,9 @@ import { kpText } from '../../_client_msgs.js';
 import { TOO_MANY, staffLimited } from '../../_rate.js';
 import { conflict, lastChange, leadVer } from '../../_ver.js';
 import { refHostLabel, refHostWhere } from '../../_refhost.js';
+import { LOST_REASONS, LOST_STATUS, leadAction, lostLine, lostOf } from '../../_leads.js';
+import { DEL_REASONS, TRASH_DAYS, delOf, deleteLead, restoreLead } from '../../_del.js';
+import { delReady } from '../../_lib.js';
 
 // Пропозиція з заявки: тип послуги → ставка «від». Порядок — пріоритетні напрями студії (Михайло 18.11.2026): дизайн-проєкт,
 // ремонт під ключ, будівництво будинку, комерція; далі — решта. service — тип проєкту при конверсії (functions/api/admin/projects.js).
@@ -102,7 +111,7 @@ function where(p, args, x) {
 
 async function stats(env, days) {
   const now = new Date(), start = kyivMidnight(kyiv(new Date(now - (days - 1) * 86400000)).date), prev = new Date(start - days * 86400000);
-  const { results } = await env.DB.prepare('SELECT * FROM orders o WHERE o.created_at >= ? ORDER BY o.id DESC LIMIT 20000').bind(sqlTime(prev)).all();
+  const { results } = await env.DB.prepare(`SELECT * FROM orders o WHERE o.created_at >= ?${await notDel(env)} ORDER BY o.id DESC LIMIT 20000`).bind(sqlTime(prev)).all();
   const cur = results.filter(o => parseUtc(o.created_at) >= start), before = results.length - cur.length;
   const group = (key, limit) => {
     const m = new Map();
@@ -193,6 +202,7 @@ export async function onRequestGet({ request, env }) {
     if (!x.can('leads.view_all')) return bad('Немає права: аналітика — для тих, хто бачить усі заявки', 403);
     return json(await stats(env, p('days') === '30' ? 30 : p('days') === '90' ? 90 : 7));
   }
+  if (p('trash')) return trash(env, x);
   if (p('format') === 'csv' && !x.can('export')) return bad('Немає права на експорт', 403);
   if ((p('from') && !date(p('from'))) || (p('to') && !date(p('to')))) return bad('Дата — РРРР-ММ-ДД');
   const args = [];
@@ -245,7 +255,7 @@ export async function onRequestGet({ request, env }) {
   const by_status = { lead: {}, order: {} };
   for (const c of cnt) (by_status[c.kind === 'lead' ? 'lead' : 'order'])[c.status] = c.n;
   return json({
-    statuses: STATUSES, lead_statuses: LEAD_STATUSES, order_statuses: ORDER_STATUSES, rows, assignees, offers: OFFERS,
+    statuses: STATUSES, lead_statuses: LEAD_STATUSES, order_statuses: ORDER_STATUSES, rows, assignees, offers: OFFERS, lost_reasons: LOST_REASONS, del_reasons: DEL_REASONS, trash_days: TRASH_DAYS,
     total: cnt.reduce((n, c) => n + c.n, 0), waiting: cnt.reduce((n, c) => n + (c.w || 0), 0), by_status, more, next: more && rows.length ? rows[rows.length - 1].id : null,
     staff: x.can('staff.view') ? [...S.values()].filter(s => s.active).map(s => ({ id: s.id, name: s.name, role: s.role })) : [],
     me: { staff_id: x.staffId, role: x.role, perms: [...x.perms] },
@@ -292,6 +302,7 @@ export async function onRequestPatch({ request, env }) {
   const kind = d && d.bulk ? 'bulk' : d && has(d, 'offer_sent') ? 'kp' : 'crm';
   if (await staffLimited(env, request, x, kind)) return bad(TOO_MANY, 429);
   if (d && d.bulk) return bulk(env, request, x, d.bulk);
+  if (d && (has(d, 'delete') || d.restore === true)) return delOne(env, request, x, d);
   if (d && has(d, 'offer_sent')) return offerSent(env, request, x, d);
   return patchOne(env, request, x, d);
 }
@@ -316,13 +327,18 @@ async function offerSent(env, request, x, d) {
 async function bulk(env, request, x, b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.ids) || !b.ids.length || b.ids.length > 100) return bad('ids: від 1 до 100');
   const ids = [...new Set(b.ids.map(Number).filter(n => Number.isInteger(n) && n > 0))];
-  const acts = ['status', 'assignee_staff_id', 'not_interested'].filter(k => has(b, k));
-  if (acts.length !== 1) return bad('Одна дія: status, assignee_staff_id або not_interested');
+  const acts = ['status', 'assignee_staff_id', 'not_interested', 'delete'].filter(k => has(b, k));
+  if (acts.length !== 1) return bad('Одна дія: status, assignee_staff_id, not_interested або delete');
+  if (acts[0] === 'delete') return bulkDelete(env, request, x, ids, b.delete);
   const reason = acts[0] === 'not_interested' ? (str(b.not_interested, 300) || 'без причини') : null;
+  // «Скасовано» масово — з однією причиною на всі (lost_reason, lost_note); «Не цікаво» — причина зі списку або «Інше» з текстом
+  const lost = acts[0] === 'not_interested' ? { lost_reason: LOST_REASONS[b.lost_reason] ? b.lost_reason : 'other', lost_note: b.lost_note || reason }
+    : acts[0] === 'status' && b.status === LOST_STATUS ? { lost_reason: b.lost_reason, lost_note: b.lost_note } : {};
+  if (acts[0] === 'status' && b.status === LOST_STATUS) { const l = lostOf(b); if (l.error) return json({ error: l.error, need_reason: true }, 422); }
   const results = [];
   for (const id of ids) {
-    const body = acts[0] === 'status' ? { id, status: b.status, note: 'Масова зміна стадії' } : acts[0] === 'assignee_staff_id' ? { id, assignee_staff_id: b.assignee_staff_id }
-      : { id, status: 'cancelled', note: 'Не цікаво: ' + reason };
+    const body = acts[0] === 'status' ? { id, status: b.status, note: 'Масова зміна стадії', ...lost } : acts[0] === 'assignee_staff_id' ? { id, assignee_staff_id: b.assignee_staff_id }
+      : { id, status: 'cancelled', note: 'Не цікаво: ' + reason, ...lost };
     if (reason) { const o = await visible(env, x, id); if (o && o.kind !== 'lead') { results.push({ id, error: '«Не цікаво» — лише для заявок' }); continue; } }
     const r = await patchOne(env, request, x, body);
     const j = await r.json().catch(() => ({}));
@@ -335,6 +351,55 @@ async function bulk(env, request, x, b) {
     results.push({ id, ok: true });
   }
   await audit(env, request, x, 'crm.bulk', 'orders', null, null, { action: acts[0], value: b[acts[0]] ?? null, ids, done: results.filter(r => r.ok).length });
+  return json({ ok: true, done: results.filter(r => r.ok).length, results });
+}
+
+// ===== видалення / відновлення / кошик (functions/_del.js) =====
+const trashCut = () => sqlTime(new Date(Date.now() - TRASH_DAYS * 86400000));
+async function trashRow(env, x, id) {
+  const args = [];
+  return env.DB.prepare(`SELECT o.* FROM orders o WHERE o.id = ? AND ${orderScope(x, args, 'o', { trash: true })} AND o.deleted_at >= ?`).bind(Number(id) || 0, ...args, trashCut()).first();
+}
+async function trash(env, x) {
+  if (!x.can('leads.delete')) return bad('Немає права: кошик — для власника й менеджера', 403);
+  if (!await delReady(env)) return json({ rows: [], del_reasons: DEL_REASONS, trash_days: TRASH_DAYS });
+  const args = [];
+  const { results } = await env.DB.prepare(`SELECT o.* FROM orders o WHERE ${orderScope(x, args, 'o', { trash: true })} AND o.deleted_at >= ? ORDER BY o.deleted_at DESC LIMIT 300`).bind(...args, trashCut()).all();
+  const S = await staffMap(env), rows = [];
+  for (const o of results) rows.push({ ...(await shapeRow(o, x, S)), deleted_label: DEL_REASONS[o.deleted_reason] || o.deleted_reason, purge_at: sqlTime(new Date(parseUtc(o.deleted_at).getTime() + TRASH_DAYS * 86400000)) });
+  return json({ rows, del_reasons: DEL_REASONS, trash_days: TRASH_DAYS });
+}
+async function delOne(env, request, x, d) {
+  if (!x.can('leads.delete')) return bad('Немає права видаляти заявки', 403);
+  if (!await delReady(env)) return bad('Видалення зʼявиться після оновлення бази (міграція 0024) — спробуйте за кілька хвилин', 503);
+  if (d.restore === true) {
+    const o = await trashRow(env, x, d.id);
+    if (!o) return bad('У кошику такої заявки немає', 404);
+    const r = await restoreLead(env, request, x, o);
+    return r.error ? bad(r.error, r.status) : json({ ok: true, restored: true });
+  }
+  const dl = delOf(d.delete);
+  if (dl.error) return json({ error: dl.error, need_reason: true, reasons: DEL_REASONS }, 422);
+  const o = await visible(env, x, d.id);
+  if (!o) return bad('Запис не знайдено', 404);
+  if (d.ver != null && d.ver !== '' && String(d.ver) !== await leadVer(o))
+    return conflict('Заявку змінили, поки ви редагували', { row: await shapeRow(o, x, await staffMap(env)), last: await lastChange(env, 'orders', o.id) });
+  const r = await deleteLead(env, request, x, o, dl);
+  return r.error ? bad(r.error, r.status) : json({ ok: true, deleted: true, contact: r.contact || null });
+}
+async function bulkDelete(env, request, x, ids, del) {
+  if (!x.can('leads.delete')) return bad('Немає права видаляти заявки', 403);
+  if (!await delReady(env)) return bad('Видалення зʼявиться після оновлення бази (міграція 0024) — спробуйте за кілька хвилин', 503);
+  const dl = delOf(del);
+  if (dl.error) return json({ error: dl.error, need_reason: true, reasons: DEL_REASONS }, 422);
+  const results = [];
+  for (const id of ids) {
+    const o = await visible(env, x, id);
+    if (!o) { results.push({ id, error: 'Запис не знайдено' }); continue; }
+    const r = await deleteLead(env, request, x, o, dl);
+    results.push(r.error ? { id, error: r.error } : { id, ok: true });
+  }
+  await audit(env, request, x, 'crm.bulk', 'orders', null, null, { action: 'delete', value: dl.reason, ids, done: results.filter(r => r.ok).length });
   return json({ ok: true, done: results.filter(r => r.ok).length, results });
 }
 
@@ -362,6 +427,10 @@ export async function patchOne(env, request, x, d, action) {
   const ST = statusesOf(o.kind);
   const status = d.status == null ? o.status : (typeof d.status === 'string' && ST[d.status] ? d.status : null);
   if (!status) return bad('Невідомий статус для ' + (o.kind === 'lead' ? 'заявки' : 'замовлення'));
+  // відмова (кінець воронки без угоди) — лише з причиною; повернули з «Скасовано» — причину знімаємо
+  const lostNow = o.kind === 'lead' && status === LOST_STATUS && o.status !== LOST_STATUS, reopened = o.kind === 'lead' && o.status === LOST_STATUS && status !== LOST_STATUS;
+  let lost = null;
+  if (lostNow) { lost = lostOf(d); if (lost.error) return json({ error: lost.error, need_reason: true, reasons: LOST_REASONS }, 422); }
   const amount = has(d, 'amount') ? int(d.amount) : o.amount, next = has(d, 'next_contact') ? date(d.next_contact) : o.next_contact;
   if (amount === undefined) return bad('Сума — число');
   if (next === undefined) return bad('Дата — РРРР-ММ-ДД');
@@ -383,12 +452,22 @@ export async function patchOne(env, request, x, d, action) {
       paid = ?, updated_at = datetime('now') WHERE id = ?`)
     .bind(status, next_.assignee, next_.crm_note, next_.manager_note, amount, next_.currency, next, status === 'paid' ? 1 : o.paid, o.id).run();
   if (has(o, 'assignee_staff_id')) await env.DB.prepare('UPDATE orders SET assignee_staff_id = ?, city = ? WHERE id = ?').bind(staffId, next_.city, o.id).run();
-  if (status !== o.status || str(d.note)) await env.DB.prepare('INSERT INTO order_events (order_id, status, note, author) VALUES (?, ?, ?, ?)')
-    .bind(o.id, status, str(d.note, 1000), x.name).run();
+  if (lost || reopened) { // до migrations/0023 — причина лише в історії
+    try { await env.DB.prepare(`UPDATE orders SET lost_reason = ?, lost_note = ?, lost_at = ${lost ? "datetime('now')" : 'NULL'} WHERE id = ?`).bind(lost ? lost.reason : null, lost ? lost.note : null, o.id).run(); }
+    catch (e) { if (!noTable(e)) throw e; }
+  }
+  // у історії — нотатка дії і причина («Не цікаво: …» з масових дій уже містить коментар — лише назва причини)
+  const nt = str(d.note, 600);
+  const evNote = !lost ? str(d.note, 1000) : !nt ? lostLine(lost.reason, lost.note)
+    : lost.note && nt.includes(lost.note) ? `${nt} · ${LOST_REASONS[lost.reason]}` : `${nt}\n${lostLine(lost.reason, lost.note)}`;
+  if (status !== o.status || evNote) await env.DB.prepare('INSERT INTO order_events (order_id, status, note, author) VALUES (?, ?, ?, ?)')
+    .bind(o.id, status, evNote, x.name).run();
   if (!o.taken_at && o.status === 'new' && status !== 'new') await takeLead(env, o.id, next_.assignee || x.name, 'CRM', new Date(), x.staffId);
   const dd = diff(o, next_, FIELDS);
   if (dd || str(d.note) || offer !== undefined) await audit(env, request, x, action || (o.kind === 'lead' ? 'lead.update' : 'order.update'), 'orders', o.id, dd && dd.before,
-    { ...(dd ? dd.after : {}), ...(str(d.note) ? { note: str(d.note, 1000) } : {}), ...(offer !== undefined ? { offer } : {}) });
+    { ...(dd ? dd.after : {}), ...(str(d.note) ? { note: str(d.note, 1000) } : {}), ...(offer !== undefined ? { offer } : {}), ...(lost ? { lost_reason: lost.reason, lost_note: lost.note } : {}) });
+  // дія із заявкою: відлік «без дії» і касань — заново, відкриті задачі касань знімаються (functions/_leads.js)
+  if (o.kind === 'lead' && (dd || str(d.note) || offer !== undefined)) await leadAction(env, o, CLOSED.includes(status));
   if (staffId && staffId !== o.assignee_staff_id && staffId !== x.staffId)
     await notifyStaff(env, staffId, `📌 Вам призначено ${o.kind === 'lead' ? 'заявку' : 'замовлення'} <b>${escHtml(o.number)}</b>${o.service ? `\nПослуга: ${escHtml(o.service)}` : ''}\nСтадія: ${escHtml(statusLabel(status, o.kind))}`,
       o.kind === 'lead' ? leadActions(o.id, st && ['owner', 'manager'].includes(st.role) ? undefined : TEAM_URL) : { inline_keyboard: [[{ text: '📋 Мої задачі', url: TEAM_URL }]] });

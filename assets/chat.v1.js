@@ -208,9 +208,22 @@
       var fw = el('div', 'cht-files');
       m.files.forEach(function (f) {
         if (f.kind === 'audio') { fw.appendChild(player(f.id, f.name)); return; }
-        var c = el('span', 'cht-file'); c.appendChild(el('b', null, f.name)); c.appendChild(el('small', null, size(f.size))); fw.appendChild(c);
+        // файл (і від менеджера, 29.11.2026): дотик — відео грає тут же, решта завантажується; фото — мініатюра, дотик — перегляд у новій вкладці
+        var c = el('button', 'cht-file'); c.type = 'button'; c.appendChild(el('b', null, f.name)); c.appendChild(el('small', null, size(f.size))); fw.appendChild(c);
+        c.onclick = function () {
+          c.disabled = true;
+          fileBlob(f.id).then(function (bl) {
+            c.disabled = false;
+            var u = URL.createObjectURL(bl);
+            if (f.kind === 'video' && /mp4|webm|quicktime/.test(f.mime)) { var v = el('video', 'cht-vid'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = u; c.replaceWith(v); return; }
+            var a = el('a'); a.href = u; a.download = f.name || 'file'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+          }, function () { c.disabled = false; });
+        };
         if (f.kind === 'image' && /jpeg|png|webp/.test(f.mime)) {
-          fileBlob(f.id).then(function (bl) { var im = el('img', 'cht-img'); im.alt = f.name; im.width = 240; im.height = 180; im.decoding = 'async'; im.src = URL.createObjectURL(bl); c.replaceWith(im); }, function () { /* лишаємо назву */ });
+          fileBlob(f.id).then(function (bl) {
+            var u = URL.createObjectURL(bl), im = el('img', 'cht-img'); im.alt = f.name; im.width = 240; im.height = 180; im.decoding = 'async'; im.src = u;
+            var a = el('a', 'cht-imga'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(im); c.replaceWith(a);
+          }, function () { /* лишаємо кнопку з назвою */ });
         }
       });
       li.appendChild(fw);

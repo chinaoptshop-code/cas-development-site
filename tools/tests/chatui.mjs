@@ -294,6 +294,22 @@ for (const w of [402, 1440]) {
     await shot(page, 'chat-staff');
     ok(!errs.length, errs.join('\n'));
   });
+  await step('файли від менеджера (скрепка, 29.11.2026): фото — мініатюрою, PDF — кнопка-файл, дотик — завантаження; без JS-помилок', async () => {
+    const cid = (await env.DB.prepare('SELECT id FROM chat_sessions WHERE sid = ?').bind(sid).first()).id;
+    const upl = async (name, bytes, mime) => (await call(env, 'POST', '/api/admin/chat-upload', { cookie: ckOwner, raw: bytes, headers: { 'content-type': mime, 'x-file-name': encodeURIComponent(name), 'x-chat-id': String(cid) } })).data.file_id;
+    const jpg = new Uint8Array(300); jpg.set([0xff, 0xd8, 0xff, 0xe0]); const pdf = new Uint8Array(300); pdf.set([...'%PDF-1.7\n'].map(c => c.charCodeAt(0)));
+    const ids = [await upl('приклад.jpg', jpg, 'image/jpeg'), await upl('КП <b>тест</b>.pdf', pdf, 'application/pdf')];
+    ok(ids.every(Boolean), 'завантажено');
+    await call(env, 'POST', '/api/admin/chat', { cookie: ckOwner, body: { id: cid, files: ids } });
+    await page.waitForSelector('.cht-staff button.cht-file', { timeout: 12000 });
+    const t = await page.textContent('.cht-staff:last-of-type .cht-files');
+    ok(/\.pdf/.test(t) && /\.jpg|<img|приклад/.test(t + (await page.$('.cht-staff .cht-img') ? '<img' : '')), t); // імʼя чистить сервер (fileName: без шляху й «<>»)
+    ok(!(await page.$('.cht-files b b')), 'імʼя файлу — текстом');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.locator('.cht-staff button.cht-file').last().click()]);
+    ok(/\.pdf$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+    await shot(page, 'chat-staff-files');
+    ok(!errs.length, errs.join('\n'));
+  });
   await ctx.close();
 }
 

@@ -23,6 +23,9 @@ import { TOO_MANY, staffLimited } from './_rate.js';
 import { patchOne, visible } from './api/admin/crm.js';
 import { Bad, canSeeTasks, createTask, listTasks, setDone, stageTaskDone, stageTaskEdit, taskRef, taskRow, tasksReady, updateTask } from './_tasks.js';
 import { refHostLabel } from './_refhost.js';
+import { LOST_REASONS, LOST_STATUS } from './_leads.js';
+import { DEL_REASONS, deleteLead } from './_del.js';
+import { delReady } from './_lib.js';
 
 const TEAM_URL = 'https://cas-develop.com/kabinet/team';
 const cut = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
@@ -49,11 +52,17 @@ export function cardText(o, x) {
 }
 export const cardKb = (o, x) => (!o.taken_at && o.status === 'new' ? leadKeyboard(o.id) : leadActions(o.id, homeOf(x)));
 const back = id => [{ text: '← Назад', callback_data: `l:${id}:b` }];
-function statusKb(o) {
+function statusKb(o, x) {
   const ST = statusesOf(o.kind), rows = [];
   const btn = Object.keys(ST).map(k => ({ text: (k === o.status ? '• ' : '') + ST[k], callback_data: `l:${o.id}:s:${k}` }));
   for (let i = 0; i < btn.length; i += 2) rows.push(btn.slice(i, i + 2));
+  if (o.kind === 'lead' && x && x.can('leads.delete')) rows.push([{ text: '🗑 Видалити', callback_data: `l:${o.id}:x` }]); // 29.11.2026: тестові, підрядники, дублі
   return { inline_keyboard: [...rows, back(o.id)] };
+}
+// «🗑 Видалити» → причина (functions/_del.js); «Інше» потребує коментаря — його пишуть у CRM
+function delKb(o) {
+  const btn = Object.keys(DEL_REASONS).filter(k => k !== 'other').map(k => ({ text: DEL_REASONS[k], callback_data: `l:${o.id}:x:${k}` }));
+  return { inline_keyboard: [btn.slice(0, 2), btn.slice(2), [{ text: 'Інше — з коментарем у CRM', url: CRM_URL }], back(o.id)].filter(r => r.length) };
 }
 // хто може вести заявки: ролі з leads.view_all або leads.view_assigned, лише активні
 async function leadStaff(env) {
@@ -67,6 +76,13 @@ async function assignKb(env, o) {
   const btn = list.map(s => ({ text: (s.id === o.assignee_staff_id ? '✓ ' : '') + cut(s.name, 24), callback_data: `l:${o.id}:a:${s.id}` }));
   for (let i = 0; i < btn.length; i += 2) rows.push(btn.slice(i, i + 2));
   return { inline_keyboard: [...rows, back(o.id)] };
+}
+// «➡️ Статус» → «Скасовано»: спершу причина відмови (29.11.2026, functions/_leads.js). «Інше» потребує коментаря — його пишуть у CRM.
+function lostKb(o) {
+  const btn = Object.keys(LOST_REASONS).filter(k => k !== 'other').map(k => ({ text: LOST_REASONS[k], callback_data: `l:${o.id}:r:${k}` }));
+  const rows = [];
+  for (let i = 0; i < btn.length; i += 2) rows.push(btn.slice(i, i + 2));
+  return { inline_keyboard: [...rows, [{ text: 'Інше — з коментарем у CRM', url: CRM_URL }], back(o.id)] };
 }
 const taskMenu = id => ({ inline_keyboard: [[{ text: '📝 Сьогодні', callback_data: `l:${id}:t1` }, { text: '📝 Завтра', callback_data: `l:${id}:t2` }], back(id)] });
 
@@ -105,7 +121,7 @@ export async function onCallback(env, request, cq) {
   let m;
   try {
     if ((m = /^take:(\d{1,12})$/.exec(data))) return await leadAct(env, request, x, +m[1], 'take', null, msg, chat, answer);
-    if ((m = /^l:(\d{1,12}):(v|b|c|n|t|t1|t2|s|a)(?::([a-z_]{2,20}|\d{1,12}))?$/.exec(data))) return await leadAct(env, request, x, +m[1], m[2], m[3] ?? null, msg, chat, answer);
+    if ((m = /^l:(\d{1,12}):(v|b|c|n|t|t1|t2|s|a|r|x)(?::([a-z_]{2,20}|\d{1,12}))?$/.exec(data))) return await leadAct(env, request, x, +m[1], m[2], m[3] ?? null, msg, chat, answer);
     if ((m = /^k:(p?)(\d{1,12}):(d|u|m)$/.exec(data))) return await taskAct(env, request, x, m[1] === 'p', +m[2], m[3], msg, answer);
   } catch (e) {
     if (e instanceof Bad) return answer(e.message, true);
@@ -121,7 +137,19 @@ async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
   if (act === 'v') { await say(env, chat, cardText(o, x), cardKb(o, x)); return answer(''); }
   if (act === 'b') { await editKb(env, msg, cardKb(o, x)); return answer(''); }
   if (!x.can(o.kind === 'lead' ? 'leads.edit' : 'orders.edit')) return answer('Немає права змінювати цю заявку', true);
-  if (act === 's' && arg == null) { await editKb(env, msg, statusKb(o)); return answer('Оберіть стадію'); }
+  if (act === 's' && arg == null) { await editKb(env, msg, statusKb(o, x)); return answer('Оберіть стадію'); }
+  if (act === 'x') { // видалення (29.11.2026): лише leads.delete, лише заявки
+    if (!x.can('leads.delete') || o.kind !== 'lead') return answer('Немає права видаляти заявки', true);
+    if (arg == null) { await editKb(env, msg, delKb(o)); return answer('Чому видалити?'); }
+    if (!DEL_REASONS[arg] || arg === 'other') return answer('Невідома причина', true);
+    if (!await delReady(env)) return answer('Розділ оновлюється — спробуйте за кілька хвилин', true);
+    if (await staffLimited(env, request, x, 'crm')) return answer(TOO_MANY, true);
+    const r = await deleteLead(env, request, x, o, { reason: arg, note: 'Видалено в Telegram', save_contact: false });
+    if (r.error) return answer(r.error, true);
+    if (msg && msg.chat && msg.message_id) await tg(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, parse_mode: 'HTML',
+      text: `🗑 <b>${esc(o.number)}</b> видалено: ${esc(DEL_REASONS[arg])}. Відновити — у CRM, «Кошик» (30 днів).`, reply_markup: { inline_keyboard: [[{ text: '📋 Відкрити CRM', url: CRM_URL }]] } });
+    return answer('🗑 Видалено: ' + DEL_REASONS[arg]);
+  }
   if (act === 'a') {
     if (!x.can('leads.assign')) return answer('Немає права передавати заявки', true);
     if (arg == null) { await editKb(env, msg, await assignKb(env, o)); return answer('Кому передати?'); }
@@ -169,7 +197,16 @@ async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
     const ST = statusesOf(o.kind);
     if (!ST[arg]) return answer('Невідома стадія', true);
     if (o.status === arg) reply = `Уже «${ST[arg]}»`;
+    else if (o.kind === 'lead' && arg === LOST_STATUS) { await editKb(env, msg, lostKb(o)); return answer('Чому відмова?'); } // спершу причина
     else { const r = await patchOne(env, request, x, { id: o.id, status: arg }); if (r.status !== 200) return answer(await errOf(r), true); reply = `➡️ ${ST[arg]}`; }
+  } else if (act === 'r') {
+    if (o.kind !== 'lead' || !LOST_REASONS[arg] || arg === 'other') return answer('Невідома причина', true);
+    if (o.status === LOST_STATUS) reply = 'Уже «Скасовано»';
+    else {
+      const r = await patchOne(env, request, x, { id: o.id, status: LOST_STATUS, lost_reason: arg, note: 'Закрито в Telegram' });
+      if (r.status !== 200) return answer(await errOf(r), true);
+      reply = `➡️ Скасовано: ${LOST_REASONS[arg]}`;
+    }
   } else if (act === 'a') {
     const sid = Number(arg), list = await leadStaff(env), s = list.find(v => v.id === sid);
     if (!s) return answer('Працівника не знайдено або вимкнено', true);
@@ -245,7 +282,7 @@ const HELP = [
   '/stats — заявки за 7 днів',
   '', 'Під заявкою: ✅ Взяв у роботу → 📞 Подзвонив · 🔕 Не додзвонився · 📝 Задача · ➡️ Статус · 👤 Передати.',
   'Під задачею: ✅ Виконано (↩️ Скасувати) · ⏰ Завтра.',
-  'Сам бот пише лише 10:00–20:00 за Києвом (нові заявки — одразу).',
+  'Нові заявки й чат на сайті — одразу, будь-коли; нагадування задач і касань — у робочий час (Пн–Пт 10:00–20:00 Київ), о 10:00 — «За ніч / вихідні».',
 ].join('\n');
 
 // розбір /task: «… сьогодні|завтра|післязавтра|дд.мм[.рррр] … гг:хх» → {title, due_date, due_time}; чого не розібрали — лишається в назві

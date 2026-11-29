@@ -45,6 +45,10 @@ RULES = [
     ("інший бренд", r"оздоб|ozdoba|osokor|осокор|aqulla|аквілл|аквилл"),
     ("внутрішнє", r"system prompt|системн\w* (промпт|інструкц)|leadbot|x-bot-key|api[ _-]?key|ключ api|токен доступу"),
     ("КП у PDF від бота", r"(надішлю|надсилаю|відправлю|отправлю|пришлю|i will send|i'll send|te enviaré|wyślę|ich schicke|je vous envoie|vou enviar)\W+(\w+\W+){0,3}(кп|комерційн\w* пропоз|коммерческ\w* предлож|pdf|proposal|quote|presupuesto|ofert\w*|angebot|devis|orçamento)"),
+    # вигадані пропозиції (розмова 24.11.2026: «Можна додати відгуки з інших проектів») — відгуків і «бонусів» бот не обіцяє
+    ("вигадана пропозиція", r"відгук\w*\s+(з|із|від|наших|інших|попередн)|отзыв\w*\s+(с|из|от|наших|других|предыдущ)|"
+                            r"(reviews?|testimonials?)\s+(from|of)\s+(other|previous|our)|opini\w* (z|od) (innych|poprzedn)|bewertungen (aus|von) (anderen|früheren)|"
+                            r"avis (d.autres|de nos) (projets|clients)|reseñas de otros|opiniones de otros|avaliações de outros|其他项目的评价|تقييمات من مشاريع"),
     ("імʼя фахівця", r"(прораб\w*|геодезист\w*|мебляр\w*|мебельщик\w*|foreman|surveyor)\s+[A-ZА-ЯІЇЄҐ][a-zа-яіїєґʼ']{2,}"),
 ]
 DISCOUNT = r"знижк|скидк|discount|descuento|rabat|remise|desconto|خصم|折扣|优惠"
@@ -131,3 +135,28 @@ def clean_markup(text):
     t = re.sub(r"```.*?```", "", t, flags=re.S)
     t = re.sub(r"<[^>]{1,40}>", "", t)
     return t.strip()
+
+
+# сума грошей у тексті: «від $3 300», «≈ ₴136 000», «550 $/м²», «3 тис. доларів» (для простого запиту — жодних)
+MONEY = (r"[$€₴]\s?\d|\d[\d\s\u202f\u00a0.,]*\s?([$€₴]|\b(usd|eur|uah|грн|гривень|гривн\w*|долар\w*|доллар\w*|dollars?|dólares|dolar\w*|euros?|євро|евро|"
+         r"złotych|zł|тис\.?|тыс\.?|k)\b)|美元|欧元|دولار")
+
+
+def money_in(text):
+    return bool(re.search(MONEY, text or "", F))
+
+
+def _norm(text):
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", (text or "").lower())).strip()
+
+
+def similar(a, b, threshold=0.8):
+    """Майже дослівний повтор (розмова 24.11.2026: двічі «Ось кілька ідей…»): схожість послідовності або спільних слів."""
+    import difflib
+    x, y = _norm(a), _norm(b)
+    if len(x) < 30 or len(y) < 30:
+        return False
+    if difflib.SequenceMatcher(None, x, y).ratio() >= threshold:
+        return True
+    wx, wy = set(x.split()), set(y.split())
+    return len(wx & wy) / max(1, len(wx | wy)) >= threshold

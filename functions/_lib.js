@@ -85,9 +85,10 @@ export async function isStaffClient(env, c) {
   if (isAdmin(env, c)) return true;
   try {
     if (await env.DB.prepare('SELECT 1 FROM staff WHERE client_id = ? AND active = 1').bind(c.id).first()) return true;
-    // запрошення, яке привʼяжеться при першому запиті (functions/_roles.js findStaff) — одразу видаємо сесію працівника
+    // запрошення, яке привʼяжеться при першому запиті, або другий акаунт того самого працівника (functions/_roles.js findStaff) —
+    // одразу видаємо сесію працівника (7 днів)
     const tg = tgOf(c), email = verifiedEmail(c), phone = verifiedPhone(c);
-    return !!(tg || email || phone) && !!await env.DB.prepare(`SELECT 1 FROM staff WHERE client_id IS NULL AND active = 1
+    return !!(tg || email || phone) && !!await env.DB.prepare(`SELECT 1 FROM staff WHERE active = 1
         AND ((tg_id IS NOT NULL AND tg_id = ?1) OR (email IS NOT NULL AND email = ?2) OR (phone IS NOT NULL AND phone = ?3))`).bind(tg, email, phone).first();
   } catch { return false; }
 }
@@ -225,3 +226,15 @@ export async function nextLeadNumber(env) {
   const n = row ? parseInt(row.number.slice(pre.length), 10) || 0 : 0;
   return pre + String(n + 1).padStart(4, '0');
 }
+
+// Мʼяке видалення заявок (29.11.2026, migrations/0024, functions/_del.js): чи є колонка orders.deleted_at. Кеш — лише «так»
+// (після міграції вмикається без перезапуску); до міграції — запит на виклик, як і раніше без фільтра видалених.
+const DEL_READY = new WeakMap();
+export async function delReady(env) {
+  if (!env || !env.DB) return false;
+  if (DEL_READY.get(env)) return true;
+  try { await env.DB.prepare('SELECT deleted_at FROM orders LIMIT 1').first(); DEL_READY.set(env, true); return true; }
+  catch (e) { if (/no such (column|table)|has no column/i.test(String(e && e.message))) return false; throw e; }
+}
+// « AND o.deleted_at IS NULL» (або порожньо до міграції) — для запитів без orderScope (звіти, розклад)
+export const notDel = async (env, alias = 'o') => ((await delReady(env)) ? ` AND ${alias ? alias + '.' : ''}deleted_at IS NULL` : '');

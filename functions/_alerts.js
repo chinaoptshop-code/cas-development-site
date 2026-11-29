@@ -3,7 +3,7 @@
 // Кожен адмін має хоч раз натиснути «Start» у боті, інакше Telegram не дозволить йому писати.
 // Таблиці й поля — migrations/0006_lead_alerts.sql; інструкція — tools/admin/README.md, «Сповіщення про заявки».
 // TELEGRAM_API_BASE — лише для локальних тестів (мок Bot API); у продакшні не задається.
-import { hmac, sha256 } from './_lib.js';
+import { hmac, notDel, sha256 } from './_lib.js';
 import { refHost, refHostLabel } from './_refhost.js';
 
 export const CRM_URL = 'https://cas-develop.com/kabinet/admin#crm';
@@ -14,18 +14,23 @@ const REPORT_AT = [20, 45];       // щоденний звіт о 20:45 за К�
 const QUIET = [22, 8];            // тиша 22:00–08:00: нагадування чекають до 08:00 (нові заявки — завжди)
 
 const ids = v => (v || '').split(',').map(s => s.trim()).filter(s => /^\d{1,20}$/.test(s));
-// Адресати «усього» (нові заявки, SLA, звіт): ADMIN_TG_IDS як і раніше + власник (OWNER_TG_ID), мінус вимкнені працівники
-// (staff.active = 0, migrations/0010). Працівники без ADMIN_TG_IDS отримують лише призначене їм — notifyStaff.
+// Адресати «усього» (нові заявки, чат, SLA, звіт): ADMIN_TG_IDS як і раніше + власник (OWNER_TG_ID) + активні менеджери з Telegram
+// (staff.role = 'manager', 29.11.2026: «сповіщати Сержа» — менеджер отримує нові заявки й чат одразу, навіть якщо його немає в
+// ADMIN_TG_IDS), мінус вимкнені працівники (staff.active = 0, migrations/0010). Решта працівників — лише призначене їм (notifyStaff).
 export const adminIds = env => [...new Set([...ids(env.OWNER_TG_ID), ...ids(env.ADMIN_TG_IDS)])];
+// Власник для особистих звітів і ескалацій: OWNER_TG_ID, інакше перший з ADMIN_TG_IDS (як isOwner у functions/_lib.js)
+export const ownerIds = env => (ids(env.OWNER_TG_ID).length ? ids(env.OWNER_TG_ID) : ids(env.ADMIN_TG_IDS).slice(0, 1));
+const tgCols = r => [r.tg_id, r.provider === 'telegram' ? r.provider_id : null, r.ctg].filter(v => v && /^\d{1,20}$/.test(String(v))).map(String);
 export async function alertIds(env) {
   const all = adminIds(env);
-  if (!all.length || !env.DB) return all;
+  if (!env.DB) return all;
   try {
-    const { results } = await env.DB.prepare(`SELECT s.tg_id, c.provider, c.provider_id, c.tg_id AS ctg FROM staff s LEFT JOIN clients c ON c.id = s.client_id
-        WHERE s.active = 0`).all();
-    const off = new Set(results.flatMap(r => [r.tg_id, r.provider === 'telegram' ? r.provider_id : null, r.ctg]).filter(Boolean).map(String));
+    const { results } = await env.DB.prepare(`SELECT s.active, s.role, s.tg_id, c.provider, c.provider_id, c.tg_id AS ctg FROM staff s LEFT JOIN clients c ON c.id = s.client_id
+        WHERE s.active = 0 OR s.role = 'manager'`).all();
+    const off = new Set(results.filter(r => !r.active).flatMap(tgCols));
     const owner = new Set(ids(env.OWNER_TG_ID));
-    return all.filter(id => owner.has(id) || !off.has(id));
+    const mgr = results.filter(r => r.active).map(r => tgCols(r)[0]).filter(Boolean); // перший Telegram менеджера: запрошення або акаунт входу
+    return [...new Set([...all.filter(id => owner.has(id) || !off.has(id)), ...mgr])];
   } catch { return all; } // до 0010 — як раніше
 }
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -114,9 +119,10 @@ export const leadActions = (id, url = CRM_URL) => ({ inline_keyboard: [
   [{ text: url === CRM_URL ? '📋 Відкрити в CRM' : '📋 Мій кабінет', url }],
 ] });
 
-async function sendAll(env, orderId, kind, text, keyboard) {
+async function sendAll(env, orderId, kind, text, keyboard, skip = null) {
   let sent = 0;
   for (const chat of await alertIds(env)) {
+    if (skip && skip.has(chat)) continue;
     const m = await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: keyboard });
     if (!m) continue;
     sent++;
@@ -148,6 +154,8 @@ export async function takeLead(env, id, who, via = 'Telegram', now = new Date(),
       status = CASE WHEN status = 'new' THEN 'in_work' ELSE status END, updated_at = datetime('now') WHERE id = ? AND taken_at IS NULL`)
     .bind(sqlTime(now), min, who, id).run();
   if (!u.meta.changes) return { already: true, o: await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first() };
+  // «Взяв у роботу» — перша дія: від неї рахуються 24 робочі години без дії й касання (migrations/0023, functions/_leads.js)
+  try { await env.DB.prepare('UPDATE orders SET last_action_at = ? WHERE id = ?').bind(sqlTime(now), id).run(); } catch { /* до 0023 */ }
   if (staffId) { // відповідальний-працівник (0010): хто взяв, якщо ще нікого не призначено
     try { await env.DB.prepare('UPDATE orders SET assignee_staff_id = COALESCE(assignee_staff_id, ?) WHERE id = ?').bind(staffId, id).run(); } catch { /* до 0010 */ }
   }
@@ -186,9 +194,11 @@ export async function staffIdByTg(env, tgId) {
 // ===== SLA: нагадування про невзяті заявки =====
 // Перше — через 15 хв після заявки, друге — ще через 60 хв після першого. У тихі години (22:00–08:00 Київ) — нічого:
 // прострочені заявки нагадаються першим запуском після 08:00.
+// Власнику — рівно один раз (29.11.2026, «Нагадування менеджеру»): перше нагадування — усім адресатам разом із власником
+// (позначка «власнику»), друге — лише менеджерам і адмінам (якщо крім власника нікого немає — нікому).
 export async function runSla(env, now = new Date()) {
   const { results } = await env.DB.prepare(`SELECT * FROM orders o WHERE o.status = 'new' AND o.taken_at IS NULL AND o.reminders < ?
-      AND o.created_at <= ? AND o.created_at >= ? AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new')
+      AND o.created_at <= ? AND o.created_at >= ?${await notDel(env)} AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new')
       ORDER BY o.id LIMIT 50`)
     .bind(MAX_REMINDERS, sqlTime(new Date(now - SLA_MIN * 60000)), sqlTime(new Date(now - 7 * 86400000))).all();
   const due = results.filter(o => o.reminders === 0 || (o.reminded_at && now - parseUtc(o.reminded_at) >= REPEAT_MIN * 60000));
@@ -199,7 +209,8 @@ export async function runSla(env, now = new Date()) {
     const u = await env.DB.prepare('UPDATE orders SET reminders = reminders + 1, reminded_at = ? WHERE id = ? AND reminders = ? AND taken_at IS NULL')
       .bind(sqlTime(now), o.id, o.reminders).run();
     if (!u.meta.changes) continue;
-    await sendAll(env, o.id, 'reminder', `⏰ <b>Заявка без відповіді ${fmtMin(ageMin(o, now))}</b>\n\n` + leadText(o), leadKeyboard(o.id));
+    const first = o.reminders === 0, own = new Set(ownerIds(env));
+    await sendAll(env, o.id, 'reminder', `⏰ <b>Заявка без відповіді ${fmtMin(ageMin(o, now))}</b>${first ? ' · власнику' : ''}\n\n` + leadText(o), leadKeyboard(o.id), first ? null : own);
     sent.push(o.number);
   }
   return { quiet: false, due: due.length, sent };
@@ -210,7 +221,7 @@ export async function runSla(env, now = new Date()) {
 export async function dayStats(env, date) {
   const from = kyivMidnight(date), to = new Date(from.getTime() + 36 * 3600000);
   const end = kyivMidnight(kyiv(to).date); // наступна київська північ (враховує перехід на літній/зимовий час)
-  const { results } = await env.DB.prepare(`SELECT o.* FROM orders o WHERE o.created_at >= ? AND o.created_at < ?
+  const { results } = await env.DB.prepare(`SELECT o.* FROM orders o WHERE o.created_at >= ? AND o.created_at < ?${await notDel(env)}
       AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new') ORDER BY o.id`)
     .bind(sqlTime(from), sqlTime(end)).all();
   const taken = results.filter(o => o.taken_at && o.reaction_min != null);

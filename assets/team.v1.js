@@ -49,16 +49,13 @@
   function boot() {
     A.me(true).then(function (c) {
       if (!c) {
-        root.innerHTML = '<section class="tm-card tm-login"><h2>Вхід для команди CAS</h2><p class="muted">Увійдіть тим Telegram, поштою Google або номером, який ви дали власнику студії.</p><div id="tmLogin"></div></section>';
+        root.innerHTML = '<section class="tm-card tm-login"><h2>Вхід для команди CAS</h2><p class="muted" data-ways>Увійдіть тим Telegram або номером, який ви дали власнику студії.</p><div id="tmLogin"></div></section>';
+        // Google — лише якщо вхід через нього справді увімкнено (GOOGLE_CLIENT_ID, /api/config — те саме джерело, що кнопки входу)
+        if (A.config) A.config().then(function (cfg) { var w = $('[data-ways]', root); if (w && cfg && cfg.googleClientId) w.textContent = 'Увійдіть тим Telegram, поштою Google або номером, який ви дали власнику студії.'; });
         A.login($('#tmLogin'), function () { boot(); });
         return;
       }
-      if (!c.staff) {
-        root.innerHTML = '<section class="tm-card"><h2>Цей кабінет — для працівників студії</h2><p class="muted">' +
-          (c.staff_disabled ? 'Ваш доступ працівника вимкнено. Якщо це помилка — звʼяжіться з власником студії.' : 'Ви увійшли як клієнт.') +
-          '</p><p><a class="tm-btn" href="/kabinet">Перейти в мій кабінет</a></p></section>';
-        return;
-      }
+      if (!c.staff) { window.CASNoStaff(root, c, 'team'); return; } // «Ви увійшли як … — доступу працівника немає» (assets/nostaff.v1.js)
       ME = c.staff;
       load();
     });
@@ -291,12 +288,26 @@
     var oa = $('[data-out-all]', v); if (oa) oa.onclick = function () { if (confirm('Вийти з усіх пристроїв? Доведеться увійти заново.')) api('/api/auth/logout', { method: 'POST', body: { all: true } }).then(function () { location.href = '/kabinet'; }); };
   }
   // оптимістично: стадія змінюється одразу, при помилці — повертаємо як було
+  // «Скасовано» — лише з причиною (29.11.2026; ключі й назви — LOST_REASONS у functions/_leads.js, сервер перевіряє сам)
+  var LOST = [['expensive', 'Дорого'], ['other_contractor', 'Обрали іншого підрядника'], ['postponed', 'Відклали'], ['not_profile', 'Не наш профіль / місто'],
+    ['no_contact', 'Не виходить на звʼязок'], ['spam', 'Спам / реклама'], ['other', 'Інше']];
+  function askLost() {
+    var a = prompt('Чому відмова? Цифра причини (для «Інше» — 7 і коментар через пробіл):\n' + LOST.map(function (x, i) { return (i + 1) + ' — ' + x[1]; }).join('\n'), '');
+    if (a == null) return null;
+    var m = /^\s*([1-7])\s*(.*)$/.exec(a);
+    if (!m) { toast('Оберіть причину: цифра від 1 до 7', true); return null; }
+    var k = LOST[+m[1] - 1][0], n = m[2].trim();
+    if (k === 'other' && !n) { toast('«Інше» — напишіть коментар після цифри 7', true); return null; }
+    return { lost_reason: k, lost_note: n };
+  }
   function setLead(id, status, el) {
     var o = D.leads.find(function (x) { return x.id === id; }); if (!o) return;
+    var lost = {};
+    if (status === 'cancelled' && o.status !== 'cancelled') { lost = askLost(); if (!lost) { el.value = o.status; return; } }
     var prev = o.status; o.status = status; o.status_label = LST[status];
     if (status === 'in_work') D.tasks = D.tasks.filter(function (t) { return !(t.kind === 'lead' && t.order_id === id); });
     el.disabled = true;
-    api('/api/admin/crm', { method: 'PATCH', body: { id: id, status: status } }).then(function () {
+    api('/api/admin/crm', { method: 'PATCH', body: Object.assign({ id: id, status: status }, lost) }).then(function () {
       toast(o.number + ': ' + LST[status]); el.disabled = false; if (VIEW === 'today') swap(draw);
     }, function (e) {
       o.status = prev; el.disabled = false; toast('Не збережено: ' + e.message, true); load(true);

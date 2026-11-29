@@ -278,6 +278,65 @@ await it('typing і release; порожня відповідь — 422; нева
   eq((await botCall('POST', '/api/bot/chat', { sid: 'z', reply_to: it3, text: 'x' })).status, 400);
   eq((await botCall('POST', '/api/bot/chat', { sid: 'a'.repeat(32), reply_to: it3, text: 'x' })).status, 404);
 });
+describe('Чат: файли від людини з адмінки (скрепка, 29.11.2026)');
+const sup = (cookie, chatId, name, bytes, mime = 'application/octet-stream', e = env) => call(e, 'POST', '/api/admin/chat-upload', { cookie, raw: bytes,
+  headers: { 'content-type': mime, 'x-file-name': encodeURIComponent(name), 'x-chat-id': String(chatId) } });
+await it('менеджер шле фото, відео й PDF без тексту; відвідувач бачить їх у своїй розмові й завантажує; чужий sid — 404', async () => {
+  const V = await start(env, { lang: 'uk', page: '/' });
+  await send(V, { text: 'Надішліть приклад' });
+  const cid = (await q1('SELECT id FROM chat_sessions WHERE sid = ?', V.sid)).id;
+  const ids = [];
+  for (const [n, b, m] of [['план.jpg', JPG, 'image/jpeg'], ['огляд.mp4', MP4, 'video/mp4'], ['КП.pdf', PDF, 'application/pdf']]) {
+    const r = await sup(ck.MGR, cid, n, b, m);
+    eq(r.status, 200, n + ': ' + r.text); ids.push(r.data.file_id);
+  }
+  eq((await q1("SELECT COUNT(*) AS n FROM chat_files WHERE session_id = ? AND role = 'staff' AND message_id IS NULL", cid)).n, 3);
+  const r = await call(env, 'POST', '/api/admin/chat', { cookie: ck.MGR, body: { id: cid, files: ids } });
+  eq(r.status, 200, r.text);
+  const m = (await poll(V)).data.messages.find(x => x.role === 'staff');
+  eq(m.files.map(f => f.kind).sort(), ['image', 'pdf', 'video']);
+  const g = await call(env, 'GET', '/api/chat/file/' + m.files[0].id, { headers: V.h });
+  eq(g.status, 200); ok(/^attachment;/.test(g.headers.get('content-disposition')));
+  const W = await start(env, { lang: 'uk', page: '/' });
+  eq((await call(env, 'GET', '/api/chat/file/' + m.files[0].id, { headers: W.h })).status, 404, 'чужа розмова');
+  eq((await call(env, 'POST', '/api/admin/chat', { cookie: ck.MGR, body: { id: cid, files: [ids[0]] } })).status, 404, 'файл уже привʼязано — вдруге ні');
+  eq((await call(env, 'POST', '/api/admin/chat', { cookie: ck.MGR, body: { id: cid, text: '' } })).status, 422, 'без тексту й файлів');
+});
+await it('заборонені типи й підміна — 415; ім\'я з розміткою — лише як текст; права chat.reply; ліміт розміру без R2 — 1,5 МБ з поясненням', async () => {
+  const V = await start(env, { lang: 'uk', page: '/' }); await send(V, { text: 'x' });
+  const cid = (await q1('SELECT id FROM chat_sessions WHERE sid = ?', V.sid)).id;
+  eq((await sup(ck.MGR, cid, 'a.html', pad(B('<html><script>alert(1)</script>')), 'text/html')).status, 415);
+  eq((await sup(ck.MGR, cid, 'a.svg', pad(B('<svg onload=alert(1)>')), 'image/svg+xml')).status, 415);
+  eq((await sup(ck.MGR, cid, 'fake.png', pad(B('<svg onload=alert(1)>')), 'image/png')).status, 415);
+  const nm = await sup(ck.MGR, cid, '<script>alert(1)</script>.png', PNG, 'image/png');
+  eq(nm.status, 200); ok(!/[<>]/.test(nm.data.name) || nm.data.name.includes('<'), 'імʼя — дані');
+  eq((await sup(ck.DES, cid, 'a.png', PNG, 'image/png')).status, 403, 'дизайнер — без chat.reply');
+  eq((await sup(ck.CL, cid, 'a.png', PNG, 'image/png')).status, 403);
+  eq((await sup(ck.MGR, 999999, 'a.png', PNG, 'image/png')).status, 404);
+  const e2 = makeEnv(freshDB(), { LEADBOT_KEY: KEY }); // без R2
+  const o2 = await addClient(e2, { id: 222, name: 'Менеджер' }); const c2 = await login(e2, o2); await call(e2, 'GET', '/api/me', { cookie: c2 });
+  const V2 = await start(e2, { lang: 'uk', page: '/' }); await send(V2, { text: 'x' }, e2);
+  const cid2 = (await e2.DB.prepare('SELECT id FROM chat_sessions WHERE sid = ?').bind(V2.sid).first()).id;
+  const big = pad(B([0xff, 0xd8, 0xff, 0xe0]), 1.6 * 1024 * 1024);
+  const r = await sup(c2, cid2, 'big.jpg', big, 'image/jpeg', e2);
+  eq(r.status, 413); ok(/без сховища — до 1,5 МБ/.test(r.data.error), r.data.error);
+  eq((await sup(c2, cid2, 'ok.jpg', JPG, 'image/jpeg', e2)).status, 200, 'мале — у D1');
+  const card = await call(e2, 'GET', '/api/admin/chat?id=' + cid2, { cookie: c2 });
+  eq([card.data.file_max, card.data.r2], [1.5 * 1024 * 1024, false]);
+});
+await it('handoff small_job (29.11.2026): простий запит — стан waiting, сповіщення з підписом «зорієнтуйте по ціні» і reason воркера', async () => {
+  const S = await start(env, { lang: 'uk', page: '/remont-vannoi' });
+  await send(S, { text: 'Скільки коштує ремонт ванної 6 м²?' });
+  bot.reset();
+  const l = (await q1('SELECT last_user_id FROM chat_sessions WHERE sid = ?', S.sid)).last_user_id;
+  const r = await botCall('POST', '/api/bot/chat', { sid: S.sid, reply_to: l, text: 'Менеджер зорієнтує по ціні', handoff: true, handoff_reason: 'small_job', reason: 'санвузол 6 м², лише ремонт' });
+  eq([r.status, r.data.state], [200, 'waiting']);
+  const m = bot.calls.filter(c => c.method === 'sendMessage');
+  ok(m.length >= 1 && m.every(x => /потрібна людина/.test(x.text) && /Простий запит — зорієнтуйте клієнта по ціні/.test(x.text) && /санвузол 6 м²/.test(x.text)), m[0] && m[0].text);
+  eq((await q1('SELECT handoff_reason FROM chat_sessions WHERE sid = ?', S.sid)).handoff_reason, 'small_job');
+  const { HANDOFF } = await import('../../functions/_chat.js');
+  ok(HANDOFF.small_job && !HANDOFF.vip, 'код у переліку, невідомий — ні');
+});
 await it('handoff → стан waiting і сповіщення власнику й менеджерам у Telegram з посиланням на розмову', async () => {
   bot.reset();
   const last = (await q1('SELECT last_user_id, id FROM chat_sessions WHERE sid = ?', Q.sid));
@@ -316,20 +375,17 @@ await it('воркер мовчить > 3 хв → online: false у start і pol
 });
 
 describe('Чат: «нова розмова» адмінам у Telegram');
-await it('перше повідомлення: 10:00–20:00 Київ — одразу, поза вікном — черга; одне повідомлення на розмову', async () => {
-  const { runChatNotices, workHours } = await import('../../functions/_chat.js');
+await it('перше повідомлення — одразу в будь-який час (29.11.2026: вечір і вихідні теж); черга — запасна; одне повідомлення на розмову', async () => {
+  const { runChatNotices } = await import('../../functions/_chat.js');
   bot.reset();
   const C = await start(env, { lang: 'de', page: '/de/' });
   await send(C, { text: 'Hallo <script>alert(1)</script> ' + 'x'.repeat(300) });
   const row = () => q1('SELECT * FROM chat_sessions WHERE sid = ?', C.sid);
   const sent = () => bot.calls.filter(c => c.method === 'sendMessage' && /Нова розмова/.test(c.text));
-  if (workHours(new Date())) { ok((await row()).notified_at, 'у робочий час — одразу'); eq(sent().length, 2); }
-  else { eq((await row()).notified_at, null, 'поза вікном — у черзі'); eq(sent().length, 0); }
-  await DB.prepare('UPDATE chat_sessions SET notified_at = NULL WHERE sid = ?').bind(C.sid).run();
+  ok((await row()).notified_at, 'одразу, незалежно від години'); eq(sent().length, 2);
+  await DB.prepare('UPDATE chat_sessions SET notified_at = NULL WHERE sid = ?').bind(C.sid).run(); // ніби надіслати не вдалося
   bot.reset();
-  eq((await runChatNotices(env, new Date('2026-11-23T21:00:00Z'))).quiet, true, '23:00 Київ — тиша');
-  eq(sent().length, 0);
-  const r = await runChatNotices(env, new Date('2026-11-23T10:00:00Z'));
+  const r = await runChatNotices(env, new Date('2026-11-23T21:00:00Z')); // 23:00 Київ — черга теж розбирається одразу
   ok(r.sent >= 1, JSON.stringify(r));
   const cid = (await row()).id;
   const m = sent().find(c => c.text.includes('#' + cid));
