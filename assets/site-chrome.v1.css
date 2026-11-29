@@ -792,9 +792,9 @@ main :is(p,li,figcaption) a:not(.btn){overflow-wrap:anywhere}
 .ozd-more[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .ozd-more[open]>summary{margin-bottom:14px}
 :is(:lang(zh),:lang(ar)) .ozd-more>summary{letter-spacing:0;text-transform:none;font-size:.875rem}
-/* Ритм секцій (блочність, 04.11.2026): одна шкала вертикальних відступів у rem — телефон 3.25rem, з 768 px 4.25rem (24.11.2026 «простіше» — було 2.75 / 3.5; головні — свої 5 / 7rem, sections.v1.css) (на широких росте з коренем);
+/* Ритм секцій (блочність, 04.11.2026): одна шкала вертикальних відступів у rem — телефон 5rem, з 768 px 7rem — як на головних (аудит 29.11.2026: було 3.25 / 4.25 на внутрішніх, 5 / 7 на головних; 24.11.2026 — 2.75 / 3.5 → 3.25 / 4.25) (на широких росте з коренем);
    плитки LIGHT ([data-c=x]) мають свою сітку з gap, карти й якорі без відступів — їх не чіпаємо */
-:root{--sp-sec:3.25rem}@media(min-width:768px){:root{--sp-sec:4.25rem}}
+:root{--sp-sec:5rem}@media(min-width:768px){:root{--sp-sec:7rem}}
 /* Дрібний текст на телефонах (16.11.2026): --fs-small (крихти, підписи полів, «Або напишіть», підписи фото) — не менше 13 px,
    текст кнопок (.btn, кнопка заявки) — 14 px; на ПК шкала без змін */
 @media(max-width:767px){html:root{--fs-small:.8125rem}html body :is(.btn,.lq-b){font-size:.875rem}}

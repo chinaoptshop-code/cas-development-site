@@ -283,9 +283,7 @@ html body main>section.xs-spc>.w{max-width:none;padding-inline:0;margin-inline:0
   .xs-cvsp b{font-size:1.5rem}
 }
 @media(prefers-reduced-motion:reduce){.xs-cvsp img,.xs-cvsp>a.kb img{transform:none;transition:none}}
-/* простір головних (той самий запит): більше повітря між секціями — 5rem телефон / 7rem ПК (решта сторінок — загальна шкала --sp-sec) */
-main>.hx-home~section{--sp-sec:5rem}
-@media(min-width:768px){main>.hx-home~section{--sp-sec:7rem}}
+/* простір головних (той самий запит): 5rem телефон / 7rem ПК — з 30.11.2026 це загальна шкала --sp-sec усіх сторінок (:root, site-chrome.v1.css; аудит 29.11.2026) */
 main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem}
 /* сцена — остання секція головних перед футером (опитування 28.11.2026 «менше порожнечі під сценою»): знизу — менше повітря; низ панелі на телефоні вже
    має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
