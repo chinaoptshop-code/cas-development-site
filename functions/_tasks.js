@@ -295,7 +295,7 @@ export async function stageTaskEdit(env, request, x, id, d) {
   await env.DB.prepare("UPDATE projects SET updated_at = datetime('now') WHERE id = ?").bind(tk.project_id).run();
   await audit(env, request, x, 'task.update', 'projects', tk.project_id, { task_id: tk.id, title: tk.title, staff_id: tk.staff_id, due_date: tk.due_date }, { task_id: tk.id, title, staff_id: sid, due_date: due });
   if (sid && sid !== tk.staff_id && sid !== x.staffId)
-    await notifyStaff(env, sid, `📝 Вам призначено задачу на обʼєкті <b>${escHtml(pr ? pr.title : '')}</b>\n${escHtml(title)}${due ? `\nТермін: ${due}` : ''}`, { inline_keyboard: [[{ text: '📋 Мої задачі', url: 'https://cas-develop.com/kabinet/team' }]] });
+    await notifyStaff(env, sid, `📝 Вам призначено задачу на обʼєкті <b>${escHtml(pr ? pr.title : '')}</b>\n${escHtml(title)}${due ? `\nТермін: ${due}` : ''}`, { inline_keyboard: [[{ text: '📋 Мої задачі', url: 'https://cas-develop.com/kabinet/team' }]] }, 'tasks');
   return { changed: true };
 }
 
@@ -330,7 +330,7 @@ export async function notifyAssigned(env, ids, now = new Date()) {
         ? [`📝 <b>Вам призначено задачу</b>`, `${list[0].priority === 'high' ? '❗ ' : ''}${escHtml(cut(list[0].title, 300))}`, dueText(list[0]) ? `Строк: ${dueText(list[0])}` : null,
           list[0].note ? `💬 ${escHtml(cut(list[0].note, 400))}` : null, by && by.id !== sid ? `Поставив(ла): ${escHtml(by.name)}` : null].filter(Boolean).join('\n')
         : [`📝 <b>Вам призначено задач: ${list.length}</b>`, ...list.slice(0, 15).map(t => bullet(t, dueText(t) ? ` — до ${dueText(t)}` : '')), list.length > 15 ? `…і ще ${list.length - 15}` : null].filter(Boolean).join('\n');
-      sent += await notifyStaff(env, sid, text, kb(s, list));
+      sent += await notifyStaff(env, sid, text, kb(s, list), 'tasks');
     }
   } catch (e) { if (!noTable(e)) console.log('notifyAssigned', e && e.message); }
   return sent;
@@ -347,7 +347,7 @@ export async function notifyDone(env, ids, now = new Date()) {
       const text = list.length === 1
         ? [`✅ <b>Задачу виконано</b>`, escHtml(cut(list[0].title, 300)), `Виконав(ла): ${escHtml(await who(list[0]))}`, list[0].done_note ? `💬 ${escHtml(cut(list[0].done_note, 400))}` : null].filter(Boolean).join('\n')
         : [`✅ <b>Виконано задач: ${list.length}</b>`, ...await Promise.all(list.slice(0, 15).map(async t => bullet(t, ` — ${escHtml(await who(t))}`))), list.length > 15 ? `…і ще ${list.length - 15}` : null].filter(Boolean).join('\n');
-      sent += await notifyStaff(env, sid, text, kb(s));
+      sent += await notifyStaff(env, sid, text, kb(s), 'tasks');
     }
   } catch (e) { if (!noTable(e)) console.log('notifyDone', e && e.message); }
   return sent;
@@ -369,7 +369,8 @@ async function sendReminders(env, now) {
       t.note ? `💬 ${escHtml(cut(t.note, 400))}` : null].filter(Boolean).join('\n');
     const k = kb(s, [t]);
     if (o) k.inline_keyboard.splice(1, 0, [{ text: `📋 Заявка ${o.number}`, callback_data: `l:${o.id}:v` }]);
-    sent += await notifyStaff(env, t.assignee_staff_id, text, k);
+    // касання (tasks.auto) — «Нагадування по заявках» у /settings; нагадування, які працівник поставив собі сам, — завжди
+    sent += await notifyStaff(env, t.assignee_staff_id, text, k, t.auto ? 'remind' : null);
   }
   return sent;
 }
@@ -400,7 +401,7 @@ export async function runTaskNotices(env, now = new Date()) {
       const text = [`🗓 <b>Задачі на сьогодні, ${dm(k.date)}</b>`,
         ...part('Сьогодні', todayL, t => bullet(t, t.due_time ? ` — ${t.due_time}` : '')),
         ...part('Прострочені', late, t => bullet(t, ` — з ${dm(t.due_date)}`))].filter(v => v != null).join('\n');
-      out.digests += await notifyStaff(env, sid, text, kb(s, [...todayL, ...late]));
+      out.digests += await notifyStaff(env, sid, text, kb(s, [...todayL, ...late]), 'tasks');
     }
   } catch (e) { if (!noTable(e)) throw e; out.pending = true; }
   return out;

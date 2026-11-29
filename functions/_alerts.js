@@ -5,6 +5,8 @@
 // TELEGRAM_API_BASE — лише для локальних тестів (мок Bot API); у продакшні не задається.
 import { hmac, notDel, sha256 } from './_lib.js';
 import { refHost, refHostLabel } from './_refhost.js';
+import { ROLES } from './_roles.js';
+import { allows, parseNotify, pickChats, prefsMap } from './_tgprefs.js';
 
 export const CRM_URL = 'https://cas-develop.com/kabinet/admin#crm';
 export const SLA_MIN = 15;        // перше нагадування, якщо заявку не взяли за 15 хв
@@ -107,23 +109,39 @@ export function leadText(o, x = {}) {
     `🕒 ${kyiv(parseUtc(o.created_at)).hm}, ${kyiv(parseUtc(o.created_at)).dmy} (Київ)`,
   ].filter(Boolean).join('\n');
 }
-export const leadKeyboard = id => ({ inline_keyboard: [
+// Нова заявка (29.11.2026, Михайло: «…кнопок… щоб можна було відмовлятись або відкидати запит або показувати менше»; README, розділ 27):
+// перший ряд — «Взяв у роботу», далі «✖️ Відхилити» (причина відмови → «Скасовано») і «🚫 Не заявка» (тестова / підрядник / дубль → кошик;
+// лише з правом leads.delete — del = false прибирає кнопку), для заявок бота пошуку — «🙅 Менше таких», «🔕 Менше сповіщень» (/settings)
+// і «➖ Згорнути» (картка у 2 рядки). Замовлення Оздоби — як і раніше: «Взяв у роботу» і CRM.
+export const leadKeyboard = (id, o = null, del = true) => ({ inline_keyboard: [
   [{ text: '✅ Взяв у роботу', callback_data: `take:${id}` }],
+  ...(o && o.kind === 'order' ? [] : [
+    [{ text: '✖️ Відхилити', callback_data: `l:${id}:j` }, ...(del ? [{ text: '🚫 Не заявка', callback_data: `l:${id}:x` }] : [])],
+    ...(o && o.source === 'finder' ? [[{ text: '🙅 Менше таких', callback_data: `l:${id}:m` }]] : []),
+    [{ text: '🔕 Менше сповіщень', callback_data: 's:m' }, { text: '➖ Згорнути', callback_data: `l:${id}:z` }],
+  ]),
   [{ text: '📋 Відкрити в CRM', url: CRM_URL }],
 ] });
+// чи має адресат право видаляти заявки (кнопка «🚫 Не заявка»): роль з рядка staff; адмін без рядка (ADMIN_TG_IDS / OWNER_TG_ID) — менеджер або власник
+export const canDelChat = info => !info || !info.role || !ROLES[info.role] || ROLES[info.role].perms.includes('leads.delete');
 // Після «Взяв у роботу» — дії із заявкою просто в Telegram (functions/_bot.js, tools/admin/README.md, розділ 19). callback_data —
 // лише id і код дії: сервер не довіряє тексту кнопок і перевіряє права на кожне натискання.
 export const leadActions = (id, url = CRM_URL) => ({ inline_keyboard: [
   [{ text: '📞 Подзвонив', callback_data: `l:${id}:c` }, { text: '🔕 Не додзвонився', callback_data: `l:${id}:n` }],
   [{ text: '📝 Задача', callback_data: `l:${id}:t` }, { text: '➡️ Статус', callback_data: `l:${id}:s` }, { text: '👤 Передати', callback_data: `l:${id}:a` }],
-  [{ text: url === CRM_URL ? '📋 Відкрити в CRM' : '📋 Мій кабінет', url }],
+  [{ text: url === CRM_URL ? '📋 Відкрити в CRM' : '📋 Мій кабінет', url }, { text: '➖ Згорнути', callback_data: `l:${id}:z` }],
 ] });
 
-async function sendAll(env, orderId, kind, text, keyboard, skip = null) {
+// kind — вид у tg_alerts; pref — вид для особистих налаштувань (functions/_tgprefs.js: new | remind | digest; null — усім);
+// keyboard — обʼєкт або функція (info адресата з prefsMap) → клавіатура; force — чати, що отримують навіть із вимкненими налаштуваннями
+async function sendAll(env, orderId, kind, text, keyboard, skip = null, { pref = null, o = null, force = [] } = {}) {
   let sent = 0;
-  for (const chat of await alertIds(env)) {
-    if (skip && skip.has(chat)) continue;
-    const m = await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: keyboard });
+  const map = await prefsMap(env).catch(() => new Map());
+  const all = (await alertIds(env)).filter(c => !(skip && skip.has(c)));
+  const chats = pref ? [...new Set([...await pickChats(env, all, pref, { o, owners: ownerIds(env).filter(c => !(skip && skip.has(c))), map }), ...force.filter(c => all.includes(c))])] : all;
+  for (const chat of chats) {
+    const kb = typeof keyboard === 'function' ? keyboard(map.get(chat)) : keyboard;
+    const m = await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: kb });
     if (!m) continue;
     sent++;
     if (orderId) await env.DB.prepare('INSERT INTO tg_alerts (order_id, chat_id, message_id, kind) VALUES (?, ?, ?, ?)').bind(orderId, chat, m.message_id, kind).run();
@@ -131,12 +149,12 @@ async function sendAll(env, orderId, kind, text, keyboard, skip = null) {
   return sent;
 }
 
-// Нова заявка / замовлення → кожному адміну. x — сирі дані форми (page, form, message, area, utm_*).
+// Нова заявка / замовлення → кожному адміну (з урахуванням «Нові заявки: усі / лише мої / вимкнено»). x — сирі дані форми (page, form, message, area, utm_*).
 export async function notifyNew(env, orderId, x = {}) {
   try {
     if (!env.TELEGRAM_BOT_TOKEN || !(await alertIds(env)).length) return 0;
     const o = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
-    return o ? await sendAll(env, o.id, 'new', leadText(o, x), leadKeyboard(o.id)) : 0;
+    return o ? await sendAll(env, o.id, 'new', leadText(o, x), info => leadKeyboard(o.id, o, canDelChat(info)), null, { pref: 'new', o }) : 0;
   } catch (e) {
     console.log('notifyNew', e && e.message); // заявка вже збережена — сповіщення не має ламати відповідь формі
     return 0;
@@ -209,8 +227,10 @@ export async function runSla(env, now = new Date()) {
     const u = await env.DB.prepare('UPDATE orders SET reminders = reminders + 1, reminded_at = ? WHERE id = ? AND reminders = ? AND taken_at IS NULL')
       .bind(sqlTime(now), o.id, o.reminders).run();
     if (!u.meta.changes) continue;
-    const first = o.reminders === 0, own = new Set(ownerIds(env));
-    await sendAll(env, o.id, 'reminder', `⏰ <b>Заявка без відповіді ${fmtMin(ageMin(o, now))}</b>${first ? ' · власнику' : ''}\n\n` + leadText(o), leadKeyboard(o.id), first ? null : own);
+    const first = o.reminders === 0, own = ownerIds(env);
+    // власнику перше нагадування приходить завжди (налаштування його не вимикають), решті — якщо «Нагадування по заявках» увімкнено
+    await sendAll(env, o.id, 'reminder', `⏰ <b>Заявка без відповіді ${fmtMin(ageMin(o, now))}</b>${first ? ' · власнику' : ''}\n\n` + leadText(o),
+      info => leadKeyboard(o.id, o, canDelChat(info)), first ? null : new Set(own), { pref: 'remind', force: first ? own : [] });
     sent.push(o.number);
   }
   return { quiet: false, due: due.length, sent };
@@ -259,7 +279,7 @@ export async function runReport(env, now = new Date(), force = false) {
     if (!u.meta.changes) return { due: true, already: true };
   }
   const s = await dayStats(env, k.date);
-  const sent = await sendAll(env, null, 'report', reportText(s), { inline_keyboard: [[{ text: '📋 Відкрити CRM', url: CRM_URL }]] });
+  const sent = await sendAll(env, null, 'report', reportText(s), { inline_keyboard: [[{ text: '📋 Відкрити CRM', url: CRM_URL }]] }, null, { pref: 'digest' });
   return { due: true, sent, stats: { ...s, unanswered: s.unanswered.map(o => o.number) } };
 }
 
@@ -287,9 +307,12 @@ export const BOT_COMMANDS = [
   { command: 'lead', description: 'Картка заявки: /lead LD-2611-0001' },
   { command: 'task', description: 'Нова задача: /task Подзвонити завтра 11:00' },
   { command: 'stats', description: 'Статистика заявок за 7 днів' },
+  { command: 'chats', description: 'Чат на сайті: розмови, що чекають людину' },
+  { command: 'week', description: 'Тиждень: мої задачі й контакти по заявках' },
+  { command: 'settings', description: 'Мої сповіщення: показувати менше' },
   { command: 'help', description: 'Що вміє бот' },
 ];
-const COMMANDS_VER = 1;
+const COMMANDS_VER = 2; // 29.11.2026: /chats /week /settings
 export async function setCommandsFor(env, chat) {
   const a = await tg(env, 'setMyCommands', { commands: BOT_COMMANDS, scope: { type: 'chat', chat_id: String(chat) } });
   await tg(env, 'setChatMenuButton', { chat_id: String(chat), menu_button: { type: 'commands' } });
@@ -317,11 +340,13 @@ export async function ensureCommands(env, force = false) {
 
 // ===== Працівникам (migrations/0010) =====
 // Лише про призначене йому: нова заявка/обʼєкт на ньому. Вимкненим і без Telegram — нічого.
-export async function notifyStaff(env, staffId, text, keyboard) {
+// kind (functions/_tgprefs.js: remind | digest | tasks) — сповіщення, яке працівник може вимкнути в /settings; без kind — завжди.
+export async function notifyStaff(env, staffId, text, keyboard, kind = null) {
   try {
     if (!env.TELEGRAM_BOT_TOKEN || !staffId) return 0;
     const s = await env.DB.prepare('SELECT s.*, c.provider, c.provider_id, c.tg_id AS ctg FROM staff s LEFT JOIN clients c ON c.id = s.client_id WHERE s.id = ?').bind(staffId).first();
     if (!s || !s.active) return 0;
+    if (kind && !allows({ sid: s.id, p: parseNotify(s.notify) }, kind)) return 0;
     const chat = [s.tg_id, s.provider === 'telegram' ? s.provider_id : null, s.ctg].find(v => v && /^\d{1,20}$/.test(String(v)));
     if (!chat) return 0;
     const m = await tg(env, 'sendMessage', { chat_id: String(chat), text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: keyboard });

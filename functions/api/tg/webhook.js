@@ -2,7 +2,9 @@
 // Telegram підписує кожен запит заголовком X-Telegram-Bot-Api-Secret-Token (= webhookSecret, виводиться з токена бота).
 //  • callback_query — кнопки керування (functions/_bot.js, README розділ 19): «take:<id>» («✅ Взяв у роботу»), «l:<id>:<дія>» (заявка),
 //    «k:<id>:<дія>» (задача). Приймаємо лише від працівника, якого сервер упізнав за Telegram id (staffCtxTg), з правами як у CRM;
-//  • команди працівника в особистому чаті (/today /leads /tasks /lead /task /stats /help, кнопки «Сьогодні · Заявки · Задачі») — functions/_bot.js;
+//  • команди працівника в особистому чаті (/today /leads /tasks /lead /task /stats /week /chats /settings /help, кнопки «Сьогодні · Заявки · Задачі ·
+//    Чати · Налаштування») — functions/_bot.js; reply на повідомлення бота (нотатка, коментар задачі, відповідь клієнту в чат сайту з файлом),
+//    просто текст (пошук заявки) — functions/_botx.js (README розділ 27); «s:…» (налаштування) і «c:<id>:…» (розмова чату) — теж кнопки;
 //    у групах — лише /help (без даних); чужим — нічого;
 //  • повідомлення — вхід на сайт за номером (протокол tools/shop/PHONE_LOGIN.md): /start login_<token> → кнопка
 //    «📱 Поділитися номером» → contact → та сама перевірка, що й POST /api/auth/phone/confirm (викликаємо її напряму).
@@ -10,6 +12,7 @@
 import { bad, botSignature, json, readJSON, same } from '../../_lib.js';
 import { tg, webhookSecret } from '../../_alerts.js';
 import { GROUP_HELP, onCallback, onCommand } from '../../_bot.js';
+import { onStaffText } from '../../_botx.js';
 import { onRequestPost as confirmPhone } from '../auth/phone/confirm.js';
 
 const LOGIN_TTL = 600;
@@ -69,5 +72,8 @@ async function onMessage(request, env, msg) {
     return say(reply, { reply_markup: { remove_keyboard: true } });
   }
 
-  if (text) await onCommand(env, request, msg); // працівнику — команди; чужим — нічого
+  // працівнику — команди; відповідь (reply) на повідомлення бота, файл або просто текст — functions/_botx.js (нотатка, коментар, відповідь у чат
+  // сайту, пошук заявки); чужим — нічого
+  if (text && (!msg.reply_to_message || text.startsWith('/')) && await onCommand(env, request, msg)) return;
+  await onStaffText(env, request, msg);
 }

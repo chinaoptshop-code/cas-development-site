@@ -18,14 +18,16 @@
 // Тести — tools/tests/tgbot.mjs (у run.mjs).
 import { dict, statusLabel, statusesOf } from './_lib.js';
 import { CRM_URL, SLA_MIN, escHtml as esc, fmtMin, kyiv, kyivMidnight, leadActions, leadKeyboard, leadText, parseUtc, setCommandsFor, sqlTime, takeLead, tg } from './_alerts.js';
+import { leadHash } from './api/bot/feedback.js';
 import { ROLES, audit, canSeeProject, noTable, orderScope, shapeOrder, staffCtxTg } from './_roles.js';
 import { TOO_MANY, staffLimited } from './_rate.js';
 import { patchOne, visible } from './api/admin/crm.js';
 import { Bad, canSeeTasks, createTask, listTasks, setDone, stageTaskDone, stageTaskEdit, taskRef, taskRow, tasksReady, updateTask } from './_tasks.js';
 import { refHostLabel } from './_refhost.js';
 import { LOST_REASONS, LOST_STATUS } from './_leads.js';
-import { DEL_REASONS, deleteLead } from './_del.js';
+import { DEL_REASONS, deleteLead, restoreLead } from './_del.js';
 import { delReady } from './_lib.js';
+import { chatAct, chatsList, onSettings, settingsCmd, week } from './_botx.js';
 
 const TEAM_URL = 'https://cas-develop.com/kabinet/team';
 const cut = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
@@ -36,8 +38,8 @@ const MAX = 3900; // ліміт Telegram — 4096 символів
 const clip = s => (s.length > MAX ? s.slice(0, MAX) + '\n…' : s);
 
 // Постійна клавіатура особистого чату: шле ті самі команди
-export const MENU = { keyboard: [[{ text: 'Сьогодні' }, { text: 'Заявки' }, { text: 'Задачі' }]], resize_keyboard: true, is_persistent: true };
-const ALIAS = dict({ 'сьогодні': 'today', 'заявки': 'leads', 'задачі': 'tasks' });
+export const MENU = { keyboard: [[{ text: 'Сьогодні' }, { text: 'Заявки' }, { text: 'Задачі' }], [{ text: 'Чати' }, { text: 'Налаштування' }]], resize_keyboard: true, is_persistent: true };
+const ALIAS = dict({ 'сьогодні': 'today', 'заявки': 'leads', 'задачі': 'tasks', 'чати': 'chats', 'налаштування': 'settings', 'тиждень': 'week' });
 const say = (env, chat, text, markup) => tg(env, 'sendMessage', { chat_id: String(chat), text: clip(text), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...(markup ? { reply_markup: markup } : {}) });
 const homeOf = x => (x.can('panel.admin') ? CRM_URL : TEAM_URL);
 
@@ -50,7 +52,24 @@ export function cardText(o, x) {
     o.taken_at && o.reaction_min != null ? `⏱ ${fmtMin(o.reaction_min)}` : null, o.next_contact ? `📅 ${dm(o.next_contact)}` : null].filter(Boolean).join(' · ');
   return leadText(r) + '\n\n' + st;
 }
-export const cardKb = (o, x) => (!o.taken_at && o.status === 'new' ? leadKeyboard(o.id) : leadActions(o.id, homeOf(x)));
+export const cardKb = (o, x) => (!o.taken_at && o.status === 'new' ? leadKeyboard(o.id, o, x.can('leads.delete')) : leadActions(o.id, homeOf(x)));
+// картка у 2 рядки («➖ Згорнути», 29.11.2026): номер · імʼя, послуга; «➕ Розгорнути» повертає повну
+export const shortText = o => `${o.kind === 'order' ? '🛒' : '🔔'} <b>${esc(o.number)}</b> · ${esc(cut(o.name || 'Без імені', 40))}\n${esc(cut(o.service || (o.kind === 'order' ? 'Замовлення Оздоби' : 'Заявка'), 80))}`;
+const shortKb = o => ({ inline_keyboard: [...(!o.taken_at && o.status === 'new' ? [[{ text: '✅ Взяв у роботу', callback_data: `take:${o.id}` }]] : []), [{ text: '➕ Розгорнути', callback_data: `l:${o.id}:e` }]] });
+// після «Відхилити» / «Не заявка» / «Менше таких»: «↩️ Скасувати» ~10 хв (UNDO_MIN) — лише тому, хто зробив
+export const UNDO_MIN = 10;
+export const undoKb = (id, prev) => ({ inline_keyboard: [[{ text: '↩️ Скасувати', callback_data: `l:${id}:u:${prev}` }], [{ text: '📋 Відкрити в CRM', url: CRM_URL }]] });
+// інші сповіщення цієї заявки (у всіх адресатів): заявку закрито — текст із підсумком, лише посилання на CRM (кнопки дій більше не потрібні)
+export async function syncAlerts(env, orderId, line, skip) {
+  const o = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
+  if (!o) return;
+  const { results } = await env.DB.prepare('SELECT chat_id, message_id, kind FROM tg_alerts WHERE order_id = ?').bind(orderId).all();
+  for (const a of results) {
+    if (skip && String(skip.chat && skip.chat.id) === String(a.chat_id) && skip.message_id === a.message_id) continue;
+    await tg(env, 'editMessageText', { chat_id: a.chat_id, message_id: a.message_id, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+      text: clip(a.kind === 'new' ? leadText(o) + '\n\n' + esc(line) : `⏰ ${esc(o.number)}: ${esc(line)}`), reply_markup: { inline_keyboard: [[{ text: '📋 Відкрити в CRM', url: CRM_URL }]] } });
+  }
+}
 const back = id => [{ text: '← Назад', callback_data: `l:${id}:b` }];
 function statusKb(o, x) {
   const ST = statusesOf(o.kind), rows = [];
@@ -63,6 +82,13 @@ function statusKb(o, x) {
 function delKb(o) {
   const btn = Object.keys(DEL_REASONS).filter(k => k !== 'other').map(k => ({ text: DEL_REASONS[k], callback_data: `l:${o.id}:x:${k}` }));
   return { inline_keyboard: [btn.slice(0, 2), btn.slice(2), [{ text: 'Інше — з коментарем у CRM', url: CRM_URL }], back(o.id)].filter(r => r.length) };
+}
+// заявку щойно видалено цим працівником (для «↩️ Скасувати» протягом UNDO_MIN хв)
+async function myDeleted(env, x, id) {
+  try {
+    return await env.DB.prepare(`SELECT * FROM orders WHERE id = ? AND kind = 'lead' AND deleted_at IS NOT NULL AND deleted_at >= ? AND (deleted_by_staff = ? OR (deleted_by_staff IS NULL AND deleted_by = ?))`)
+      .bind(id, sqlTime(new Date(Date.now() - UNDO_MIN * 60000)), x.staffId ?? -1, x.name).first();
+  } catch (e) { if (noTable(e)) return null; throw e; }
 }
 // хто може вести заявки: ролі з leads.view_all або leads.view_assigned, лише активні
 async function leadStaff(env) {
@@ -82,7 +108,20 @@ function lostKb(o) {
   const btn = Object.keys(LOST_REASONS).filter(k => k !== 'other').map(k => ({ text: LOST_REASONS[k], callback_data: `l:${o.id}:r:${k}` }));
   const rows = [];
   for (let i = 0; i < btn.length; i += 2) rows.push(btn.slice(i, i + 2));
-  return { inline_keyboard: [...rows, [{ text: 'Інше — з коментарем у CRM', url: CRM_URL }], back(o.id)] };
+  return { inline_keyboard: [...rows, [{ text: '✍️ Інше — напишу причину', callback_data: `l:${o.id}:o` }], back(o.id)] };
+}
+// «🙅 Менше таких» (заявки бота пошуку): у кошик як «Підрядник / реклама» або «Скасовано: не наш профіль» + сигнал боту пошуку (bot_feedback)
+const lessKb = o => ({ inline_keyboard: [[{ text: 'Підрядник / реклама', callback_data: `l:${o.id}:m:ad` }, { text: 'Не наш профіль', callback_data: `l:${o.id}:m:np` }], back(o.id)] });
+const srcOf = o => { const m = /Джерело: ([^\n]{1,200})/.exec(o.comment || ''); return m ? m[1].split(' — ')[0].trim() : ''; };
+async function lessFeedback(env, o, verdict) {
+  const hash = leadHash(o.ext_hash);
+  if (!hash) return false;
+  const reason = ['менше таких (Telegram)', srcOf(o), o.service, o.city].filter(Boolean).map(v => cut(v, 120)).join(' · ').slice(0, 500);
+  try {
+    await env.DB.prepare(`INSERT INTO bot_feedback (lead_hash, verdict, reason) VALUES (?, ?, ?)
+        ON CONFLICT(lead_hash) DO UPDATE SET verdict = excluded.verdict, reason = excluded.reason, updated_at = datetime('now')`).bind(hash, verdict, reason).run();
+    return true;
+  } catch (e) { if (noTable(e)) return false; throw e; }
 }
 const taskMenu = id => ({ inline_keyboard: [[{ text: '📝 Сьогодні', callback_data: `l:${id}:t1` }, { text: '📝 Завтра', callback_data: `l:${id}:t2` }], back(id)] });
 
@@ -121,8 +160,10 @@ export async function onCallback(env, request, cq) {
   let m;
   try {
     if ((m = /^take:(\d{1,12})$/.exec(data))) return await leadAct(env, request, x, +m[1], 'take', null, msg, chat, answer);
-    if ((m = /^l:(\d{1,12}):(v|b|c|n|t|t1|t2|s|a|r|x)(?::([a-z_]{2,20}|\d{1,12}))?$/.exec(data))) return await leadAct(env, request, x, +m[1], m[2], m[3] ?? null, msg, chat, answer);
+    if ((m = /^l:(\d{1,12}):(v|b|c|n|t|t1|t2|s|a|r|x|j|o|u|m|z|e)(?::([a-z_]{2,20}|\d{1,12}))?$/.exec(data))) return await leadAct(env, request, x, +m[1], m[2], m[3] ?? null, msg, chat, answer);
     if ((m = /^k:(p?)(\d{1,12}):(d|u|m)$/.exec(data))) return await taskAct(env, request, x, m[1] === 'p', +m[2], m[3], msg, answer);
+    if ((m = /^s:(m|l|c|r|d|t)(?::([a-z]{2,4}|[01]))?$/.exec(data))) return await onSettings(env, request, x, cq, m[1], m[2] ?? null, msg, chat, answer); // functions/_botx.js
+    if ((m = /^c:(\d{1,12}):(b|x|l|v)$/.exec(data))) return await chatAct(env, request, x, +m[1], m[2], msg, chat, answer);
   } catch (e) {
     if (e instanceof Bad) return answer(e.message, true);
     if (noTable(e)) return answer('Розділ оновлюється — спробуйте за кілька хвилин', true);
@@ -132,11 +173,65 @@ export async function onCallback(env, request, cq) {
 }
 
 async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
+  if (act === 'u' && arg === 'del') return undoDelete(env, request, x, id, msg, answer); // видалену заявку visible() вже не бачить
   const o = await visible(env, x, id); // чужа заявка — як неіснуюча
   if (!o) return answer('Заявку не знайдено', true);
   if (act === 'v') { await say(env, chat, cardText(o, x), cardKb(o, x)); return answer(''); }
   if (act === 'b') { await editKb(env, msg, cardKb(o, x)); return answer(''); }
+  if (act === 'z' || act === 'e') { // згорнути / розгорнути картку — лише вигляд, без змін заявки
+    if (msg && msg.chat && msg.message_id) await tg(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+      text: act === 'z' ? shortText(o) : clip(cardText(o, x)), reply_markup: act === 'z' ? shortKb(o) : cardKb(o, x) });
+    return answer('');
+  }
   if (!x.can(o.kind === 'lead' ? 'leads.edit' : 'orders.edit')) return answer('Немає права змінювати цю заявку', true);
+  if ((act === 'j' || act === 'o' || act === 'm') && o.kind !== 'lead') return answer('Лише для заявок студії', true);
+  if (act === 'j') { // «✖️ Відхилити»: причина відмови → «Скасовано»
+    if (o.status === LOST_STATUS) return answer('Уже «Скасовано»');
+    await editKb(env, msg, lostKb(o)); return answer('Чому відмова?');
+  }
+  if (act === 'o') { // «Інше»: причину пишуть відповіддю (reply) на це повідомлення — functions/_botx.js, lostReply
+    if (o.status === LOST_STATUS) return answer('Уже «Скасовано»');
+    await say(env, chat, `✍️ Причина відмови для <b>${esc(o.number)}</b>: напишіть коротко відповіддю на це повідомлення.`, { force_reply: true, input_field_placeholder: 'Причина відмови' });
+    return answer('Напишіть причину відповіддю');
+  }
+  if (act === 'm') { // «🙅 Менше таких» — заявки бота пошуку
+    if (o.source !== 'finder') return answer('Лише для заявок бота пошуку', true);
+    if (arg == null) { await editKb(env, msg, lessKb(o)); return answer('Що це було?'); }
+    if (arg !== 'ad' && arg !== 'np') return answer('Невідомий варіант', true);
+    if (await staffLimited(env, request, x, 'crm')) return answer(TOO_MANY, true);
+    const fb = await lessFeedback(env, o, arg === 'ad' ? 'spam' : 'not_interested');
+    let line, undo;
+    if (arg === 'ad' && x.can('leads.delete') && await delReady(env)) {
+      const r = await deleteLead(env, request, x, o, { reason: 'contractor', note: 'Менше таких (Telegram)', save_contact: false });
+      if (r.error) return answer(r.error, true);
+      await lessFeedback(env, o, 'spam'); // deleteLead пише «видалено: підрядник» — уточнюємо джерело
+      line = `🗑 Не заявка: ${DEL_REASONS.contractor} · ${x.name}`; undo = 'del';
+    } else {
+      if (o.status === LOST_STATUS) return answer('Уже «Скасовано»' + (fb ? '; бот пошуку врахує' : ''));
+      const reason = arg === 'ad' ? 'spam' : 'not_profile';
+      const r = await patchOne(env, request, x, { id: o.id, status: LOST_STATUS, lost_reason: reason, note: 'Менше таких (Telegram)' });
+      if (r.status !== 200) return answer(await errOf(r), true);
+      line = `✖️ Відхилено: ${LOST_REASONS[reason]} · ${x.name}`; undo = o.status;
+    }
+    await syncAlerts(env, o.id, line, msg);
+    if (msg && msg.chat && msg.message_id) await tg(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, parse_mode: 'HTML',
+      text: `${shortText(o)}\n\n${esc(line)}${fb ? '\n🙅 Бот пошуку більше таких не приноситиме' : ''}`, reply_markup: undoKb(o.id, undo) });
+    return answer(fb ? '🙅 Зрозумів: менше таких' : 'Готово');
+  }
+  if (act === 'u') { // «↩️ Скасувати» відмову: лише той, хто відхилив, протягом UNDO_MIN хв
+    const ST = statusesOf(o.kind);
+    if (!ST[arg] || arg === LOST_STATUS) return answer('Невідома стадія', true);
+    if (o.status !== LOST_STATUS) return answer('Уже не «Скасовано»');
+    const ev = await env.DB.prepare("SELECT created_at, author FROM order_events WHERE order_id = ? AND status = ? ORDER BY id DESC LIMIT 1").bind(o.id, LOST_STATUS).first();
+    if (!ev || ev.author !== x.name || Date.now() - parseUtc(ev.created_at) > UNDO_MIN * 60000) return answer('Скасувати вже не можна — змініть стадію через «➡️ Статус» або в CRM', true);
+    if (await staffLimited(env, request, x, 'crm')) return answer(TOO_MANY, true);
+    const to = arg === 'new' ? 'in_work' : arg; // заявку вже взяли в роботу (taken_at) — повертаємо «В роботі»
+    const r = await patchOne(env, request, x, { id: o.id, status: to, note: '↩️ Відмову скасовано (Telegram)' });
+    if (r.status !== 200) return answer(await errOf(r), true);
+    const fresh = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first();
+    await editCard(env, msg, fresh, x);
+    return answer(`↩️ Повернуто: ${ST[to]}`);
+  }
   if (act === 's' && arg == null) { await editKb(env, msg, statusKb(o, x)); return answer('Оберіть стадію'); }
   if (act === 'x') { // видалення (29.11.2026): лише leads.delete, лише заявки
     if (!x.can('leads.delete') || o.kind !== 'lead') return answer('Немає права видаляти заявки', true);
@@ -146,8 +241,9 @@ async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
     if (await staffLimited(env, request, x, 'crm')) return answer(TOO_MANY, true);
     const r = await deleteLead(env, request, x, o, { reason: arg, note: 'Видалено в Telegram', save_contact: false });
     if (r.error) return answer(r.error, true);
+    await syncAlerts(env, o.id, `🗑 Не заявка: ${DEL_REASONS[arg]} · ${x.name}`, msg);
     if (msg && msg.chat && msg.message_id) await tg(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, parse_mode: 'HTML',
-      text: `🗑 <b>${esc(o.number)}</b> видалено: ${esc(DEL_REASONS[arg])}. Відновити — у CRM, «Кошик» (30 днів).`, reply_markup: { inline_keyboard: [[{ text: '📋 Відкрити CRM', url: CRM_URL }]] } });
+      text: `🗑 <b>${esc(o.number)}</b> видалено: ${esc(DEL_REASONS[arg])}. Відновити — «↩️ Скасувати» (${UNDO_MIN} хв) або в CRM, «Кошик» (30 днів).`, reply_markup: undoKb(o.id, 'del') });
     return answer('🗑 Видалено: ' + DEL_REASONS[arg]);
   }
   if (act === 'a') {
@@ -205,7 +301,12 @@ async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
     else {
       const r = await patchOne(env, request, x, { id: o.id, status: LOST_STATUS, lost_reason: arg, note: 'Закрито в Telegram' });
       if (r.status !== 200) return answer(await errOf(r), true);
-      reply = `➡️ Скасовано: ${LOST_REASONS[arg]}`;
+      const line = `✖️ Відхилено: ${LOST_REASONS[arg]} · ${x.name}`;
+      await syncAlerts(env, o.id, line, msg);
+      const fresh = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first();
+      if (msg && msg.chat && msg.message_id) await tg(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+        text: clip(cardText(fresh, x) + '\n' + esc(line)), reply_markup: undoKb(o.id, o.status) });
+      return answer(`✖️ Скасовано: ${LOST_REASONS[arg]}`);
     }
   } else if (act === 'a') {
     const sid = Number(arg), list = await leadStaff(env), s = list.find(v => v.id === sid);
@@ -216,6 +317,22 @@ async function leadAct(env, request, x, id, act, arg, msg, chat, answer) {
   const fresh = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first();
   await editCard(env, msg, fresh, x);
   return answer(reply, alert);
+}
+
+// «↩️ Скасувати» видалення: лише той, хто видалив, протягом UNDO_MIN хв, з правом leads.delete (далі — «Кошик» у CRM)
+async function undoDelete(env, request, x, id, msg, answer) {
+  if (!x.can('leads.delete')) return answer('Немає права відновлювати заявки', true);
+  const o = await myDeleted(env, x, id);
+  if (!o) {
+    const alive = await visible(env, x, id);
+    return answer(alive ? 'Заявку вже відновлено' : 'Скасувати вже не можна — відновіть у CRM, «Кошик»', true);
+  }
+  if (await staffLimited(env, request, x, 'crm')) return answer(TOO_MANY, true);
+  const r = await restoreLead(env, request, x, o);
+  if (r.error) return answer(r.error, true);
+  const fresh = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(o.id).first();
+  await editCard(env, msg, fresh, x);
+  return answer('↩️ Заявку відновлено');
 }
 
 // у клавіатурі повідомлення — рядок задачі ref: після «Виконано» — «↩️ Скасувати», після «Скасувати» — знову «Виконано / Завтра»
@@ -280,8 +397,15 @@ const HELP = [
   '/lead LD-2611-0001 — картка заявки з кнопками (можна лише цифри: /lead 1)',
   '/task Подзвонити постачальнику завтра 11:00 — задача собі (сьогодні / завтра / дд.мм і гг:хх; з часом — нагадаю)',
   '/stats — заявки за 7 днів',
-  '', 'Під заявкою: ✅ Взяв у роботу → 📞 Подзвонив · 🔕 Не додзвонився · 📝 Задача · ➡️ Статус · 👤 Передати.',
+  '/week — тиждень: мої задачі й заплановані контакти по заявках',
+  '/chats — чат на сайті: розмови, що чекають людину',
+  '/settings — мої сповіщення: показувати менше',
+  '', 'Нова заявка: ✅ Взяв у роботу · ✖️ Відхилити (причина) · 🚫 Не заявка (тестова, підрядник, дубль) · 🙅 Менше таких (бот пошуку) · ➖ Згорнути. Після — ↩️ Скасувати (10 хв).',
+  'Далі: 📞 Подзвонив · 🔕 Не додзвонився · 📝 Задача · ➡️ Статус · 👤 Передати.',
   'Під задачею: ✅ Виконано (↩️ Скасувати) · ⏰ Завтра.',
+  '', 'Відповідь (reply) на повідомлення бота: на заявку — нотатка в історії; на задачу — коментар, «✅ …» — виконано з коментарем;',
+  'на розмову чату — відповідь клієнту на сайті (текст, фото, файл), далі нове від клієнта приходить сюди.',
+  'Просто текст — пошук заявки: номер, імʼя або частина телефону.',
   'Нові заявки й чат на сайті — одразу, будь-коли; нагадування задач і касань — у робочий час (Пн–Пт 10:00–20:00 Київ), о 10:00 — «За ніч / вихідні».',
 ].join('\n');
 
@@ -319,7 +443,7 @@ export async function onCommand(env, request, msg) {
   switch (cmd) {
     case 'start':
       await setCommandsFor(env, chat);
-      await say(env, chat, 'Готово: сюди приходитимуть нові заявки з сайту й замовлення Оздоби, нагадування й щоденний звіт.\nКнопки нижче — «Сьогодні», «Заявки», «Задачі»; усі команди — /help.', MENU);
+      await say(env, chat, 'Готово: сюди приходитимуть нові заявки з сайту й замовлення Оздоби, нагадування й щоденний звіт.\nКнопки нижче — «Сьогодні», «Заявки», «Задачі», «Чати», «Налаштування»; усі команди — /help.', MENU);
       return true;
     case 'help': await say(env, chat, HELP, MENU); return true;
     case 'today': await say(env, chat, ...await today(env, x, now)); return true;
@@ -328,6 +452,9 @@ export async function onCommand(env, request, msg) {
     case 'lead': await say(env, chat, ...await leadCard(env, x, arg)); return true;
     case 'stats': await say(env, chat, ...await stats(env, x, now)); return true;
     case 'task': await say(env, chat, ...await newTask(env, request, x, arg, now)); return true;
+    case 'chats': await say(env, chat, ...await chatsList(env, x)); return true;
+    case 'week': await say(env, chat, ...await week(env, x, now)); return true;
+    case 'settings': await say(env, chat, ...await settingsCmd(env, x, msg.from && msg.from.id)); return true;
     default: await say(env, chat, 'Не знаю такої команди. Усі команди — /help', MENU); return true;
   }
 }
