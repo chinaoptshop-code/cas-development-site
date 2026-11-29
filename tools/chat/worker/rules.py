@@ -93,7 +93,7 @@ def serious(p, new_texts, est, prev_est, n):
     return None
 
 
-CALL_KEYS = ("call_offer", "call_offer_off", "leave_number", "slots", "slot_free")    # ми вже пропонували дзвінок чи просили номер
+CALL_KEYS = ("call_offer", "call_offer_off", "leave_number", "slots", "slot_free", "small_job", "pick")    # ми вже пропонували дзвінок чи просили номер
 
 
 def call_offer(history, n, phone_known, busy_with_call, other_question):
@@ -116,3 +116,89 @@ def qualify(p, user_texts, history):
     if not has(START, user_texts) and not said(history, "q_start"):
         return "q_start"
     return None
+
+
+# ---------- простий / частковий запит (Михайло 29.11.2026: «щоб він не рахував по 3000 долларів прості запити, а щоб мені казав
+# я зорієнтую по ціні») ----------
+# Кошторис «× м²» — лише для цілого обʼєкта (квартира, будинок, офіс повністю) від estimate.WHOLE_MIN_M2. Одна кімната чи зона,
+# окремий вид робіт або площа менша за поріг — без сум і таблиці: «рахуємо індивідуально, керівник зорієнтує по ціні» + handoff.
+# TODO: коли на сервері (functions/_chat.js, API.md) зʼявиться код `small_job` — змінити лише цю константу.
+SMALL_JOB_CODE = "other"
+
+# (підпис для менеджера, регулярний вираз 10 мов) — одна кімната чи зона
+ZONES = [
+    ("ванна", r"ванн(а|ої|у|ій|ою|ая|ой|ую|ые)\b|ванн\w* кімнат|ванн\w* комнат|bathroom|\bbath\b|łazienk|badezimmer|\bbad\b|salle de bain|\bbaño|casa de banho|banheiro|卫生间|浴室|حمام"),
+    ("санвузол", r"санвуз|санузел|санузл|туалет|убиральн|\bwc\b|toilet|toalet|\bwc\b|gäste-?wc|toilettes|aseo|lavabo|卫生间|厕所|مرحاض"),
+    ("кухня", r"кухн|kitchen|kuchn|küche|cuisine|cocina|cozinha|厨房|مطبخ"),
+    ("балкон", r"балкон|лоджі|лоджи|balcon|balkon|balcony|loggia|balcón|varanda|阳台|شرفة|بلكون"),
+    ("коридор", r"коридор|передпок|прихож|hallway|corridor|\bhall\b|korytarz|przedpok|\bflur\b|diele|couloir|entrée|pasillo|recibidor|corredor|hall de entrada|走廊|玄关|ممر|مدخل"),
+    ("кімната", r"\b(одн\w*|одна|одну|одной|окрем\w*|отдельн\w*)\s+(кімнат|комнат)|\bкімнат(а|у|і|и)\b|\bкомнат(а|у|ы)\b|спальн|дитяч\w* кімнат|детск\w* комнат|вітальн|гостин(ая|ую|ой)\b|кабінет|"
+                r"\b(one|a|single)\s+room\b|bedroom|living room|nursery|\bpokój|\bpokoju|sypialni|\bzimmer\b|schlafzimmer|wohnzimmer|kinderzimmer|"
+                r"\bchambre|une pièce|\bséjour|habitación|dormitorio|\bsala\b|\bquarto\b|房间|卧室|客厅|غرفة"),
+]
+# окремий вид робіт
+WORKS = [
+    ("плитка", r"плитк|кахл|укласти плит|покласти плит|плитк|tiles?\b|tiling|płytk|glazur|fliesen|carrelage|azulejo|alicatad|baldos|ladrilh|瓷砖|贴砖|بلاط"),
+    ("фарбування", r"фарбув|пофарб|покрас|окрас|шпалер|обо[ії]\b|поклеїти|поклеить|paint|wallpaper|malowan|tapet|streichen|maler|tapezier|peinture|peindre|papier peint|pintar|pintura|empapel|"
+                   r"刷漆|油漆|墙纸|دهان|ورق جدران"),
+    ("електрика", r"електрик|електропровод|проводк|розетк|электрик|электропровод|розетк|electric|wiring|socket|elektryk|instalacj\w* elektr|gniazd|elektrik|steckdose|électricit|prise|"
+                  r"electricidad|enchufe|eletricidade|tomada|电路|电线|插座|كهرباء|مقبس"),
+    ("сантехніка", r"сантехн|plumbing|hydraulik|sanitär|installateur|plomberie|fontaner|canaliza|水管|管道|سباكة"),
+    ("підлога", r"підлог|ламінат|паркет|стяжк|\bпол[аы]?\b|\bполов|ламинат|floor|laminate|parquet|podłog|panele|boden\b|fußboden|laminat|\bsols?\b|parquet|suelo|tarima|pavimento|soalho|地板|أرضية"),
+    ("стеля", r"стел[яіьюі]|натяжн|потол|ceiling|sufit|\bdecke\b|plafond|\btecho\b|\bteto\b|吊顶|天花板|سقف"),
+    ("двері", r"двер|door|drzwi|\btür|\bporte\b|puerta|\bporta\b|房门|木门|入户门|باب"),
+    ("дрібний ремонт", r"дрібн\w* ремонт|невелик\w* ремонт|косметичн\w* ремонт|мелк\w* ремонт|небольш\w* ремонт|minor repair|small repair|handyman|odd jobs|drobn\w* napraw|"
+                       r"kleinreparatur|petits travaux|pequeñ\w* reparac|pequenas repara|小修|إصلاحات بسيطة"),
+]
+# цілий обʼєкт названо явно (квартира, будинок, офіс… повністю)
+WHOLE = (r"квартир|apartment|\bflat\b|condo|\bpiso\b|apartamento|公寓|mieszkan|wohnung|appartement|شقة|"
+         r"будин|котедж|\bдом\b|дом[аеу]\b|коттедж|\bhouse\b|villa|cottage|\bcasa\b|chalet|别墅|房子|\bdom\b|domu|\bhaus\b|maison|moradia|vivenda|منزل|فيلا|"
+         r"офіс|офис|office|oficina|办公|biur|büro|bureau|escritório|مكتب|"
+         r"повніст|цілком|весь обʼєкт|полностью|entire|whole|całe|komplett|entièrement|completo|全屋|كامل|під ключ|под ключ|turn[- ]?key|pod klucz|schlüsselfertig|clé en main")
+SMALL_ITEMS = {"design", "reno", "furn"}          # будівництво, архпроєкт, ландшафт — не «простий запит»
+
+
+def _labels(pairs, texts):
+    return [name for name, rx in pairs if has(rx, texts)]
+
+
+def small_job(p, user_texts, whole_min):
+    """Простий/частковий запит → dict {zones, works, area, need_what} або None.
+    p — параметри після params.finalize; user_texts — усі повідомлення відвідувача (старі + нові)."""
+    items = set(p.get("items") or {})
+    if items - SMALL_ITEMS:
+        return None
+    zones, works = _labels(ZONES, user_texts), _labels(WORKS, user_texts)
+    area = p.get("area")
+    whole = has(WHOLE, user_texts)
+    if area and area < whole_min:
+        small = True                            # навіть «квартира 28 м²»
+    elif area:
+        small = bool(zones or works) and not whole        # «кухня 35 м²» — частина; «квартира 60 м², ще й ванна» — цілий обʼєкт
+    else:
+        small = bool(zones) or (bool(works) and not (whole and items))   # «ремонт квартири з плиткою» — цілий, спершу площа
+    if not small:
+        return None
+    if not (items or zones or works):           # лише площа без жодної послуги («28 м²?») — звичайне уточнення
+        return None
+    return {"zones": zones, "works": works, "area": area, "need_what": not (items or works)}
+
+
+def small_reason(sj, p, last_text):
+    """Суть для менеджера одним рядком."""
+    what = [{"reno": "ремонт", "design": "дизайн", "furn": "меблювання"}[i] for i in ("reno", "design", "furn") if i in (p.get("items") or {})]
+    what += sj["works"] + sj["zones"]
+    s = ", ".join(dict.fromkeys(what)) or "роботи"
+    if sj.get("area"):
+        s += f" {int(sj['area']) if float(sj['area']).is_integer() else sj['area']} м²"
+    q = re.sub(r"\s+", " ", last_text or "").strip()
+    if q:
+        s += f" · «{q[:90]}»"
+    return ("Простий запит — зорієнтуйте по ціні: " + s)[:200]
+
+
+# ---------- «підберіть варіант» і повтори (розмова 24.11.2026) ----------
+PICK = (r"підбер|подбер|підібрати|подобрать|запропонуйте варіант|предложите вариант|які є варіанти|какие есть варианты|варіант\w* для мене|"
+        r"\bpick\b|suggest (an? |some )?(option|variant|idea)|recommend|what (do you|would you) suggest|dobierz|zaproponuj|doradź|vorschlag|empfehlen|"
+        r"proposez|suggérez|recommandez|sugiera|proponga|recomiend|sugira|recomende|推荐|建议|اقترح|رشح")
+YES = r"^\W*(так|да|ага|yes|yep|sure|ok|окей|ок|tak|ja|oui|sí|si|sim|是|好|نعم)\W*$"
