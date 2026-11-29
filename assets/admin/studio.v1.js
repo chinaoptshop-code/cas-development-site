@@ -79,7 +79,12 @@
 
   // ===================== Персонал =====================
   // Кілька акаунтів однієї людини (29.11.2026, README розділ 12б): сервер упізнає працівника за будь-яким із вписаних контактів
-  var HINT = 'Впишіть усі способи входу людини — Telegram id, пошту Google, номер: увійде будь-яким із них і буде тим самим працівником.';
+  // Вхід через Google є лише з GOOGLE_CLIENT_ID (те саме джерело, що малює кнопки входу — /api/config): без нього — ні згадок, ні поля пошти
+  var GOOG = false;
+  var WAYS = function () { return GOOG ? 'Telegram id, пошту Google, номер' : 'Telegram id або номер'; };
+  var HINT = '';
+  var setGoog = function (cfg) { GOOG = !!(cfg && cfg.googleClientId); HINT = 'Впишіть усі способи входу людини — ' + WAYS() + ': увійде будь-яким із них і буде тим самим працівником.'; };
+  setGoog(null);
   var HOW = { telegram: 'Telegram', google: 'Google', phone: 'номер' };
   // «Вхід»: якими акаунтами людина входила (спосіб · імʼя · коли востаннє) — видно, чому вхід не збігся
   function accList(s) {
@@ -90,9 +95,9 @@
   }
   // «Акаунти, що входили на сайт» (29.11.2026, лише власник): пошук за імʼям / @username / поштою входу Google / підтвердженим номером;
   // кнопка «Дати доступ цьому акаунту» — у рядок працівника записується підтверджений контакт акаунта (сервер). Текст — лише textContent.
-  var ACC_BLOCK = '<div class="full acc-find" data-accf><b>Акаунти, що входили на сайт</b>' +
-    '<span class="row"><input type="search" data-accq placeholder="Імʼя, @username, пошта Google або номер" aria-label="Пошук акаунта"><button type="button" class="btn ghost sm" data-accs>Знайти</button></span>' +
-    '<ul class="acc-res" data-accr aria-live="polite"></ul></div>';
+  var accBlock = function () { return '<div class="full acc-find" data-accf><b>Акаунти, що входили на сайт</b>' +
+    '<span class="row"><input type="search" data-accq placeholder="Імʼя, @username' + (GOOG ? ', пошта Google' : '') + ' або номер" aria-label="Пошук акаунта"><button type="button" class="btn ghost sm" data-accs>Знайти</button></span>' +
+    '<ul class="acc-res" data-accr aria-live="polite"></ul></div>'; };
   function accFind(root, pick) {
     var q = $('[data-accq]', root), res = $('[data-accr]', root), off = 0;
     var run = function (more) {
@@ -118,7 +123,9 @@
   var whenT = function (v) { var d = document.createElement('div'); d.innerHTML = when(v); return d.textContent; };
   function staff(L) {
     L.innerHTML = skel(5);
-    return K().api('/api/admin/staff').then(function (d) {
+    var cfgP = window.CASAccount && window.CASAccount.config ? window.CASAccount.config() : Promise.resolve({});
+    return Promise.all([K().api('/api/admin/staff'), cfgP]).then(function (res) {
+      var d = res[0]; setGoog(res[1]);
       var R = d.roles, roleOpt = function (v) { return d.assignable.map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(R[k].label) + '</option>'; }).join(''); };
       var PL = d.perms;
       var inv = INVITE; INVITE = null;
@@ -128,11 +135,11 @@
         '<form class="form two" data-add novalidate><label class="f"><span>Імʼя</span><input name="name" required placeholder="Олег Петренко" autocomplete="off"></label>' +
         '<label class="f"><span>Роль</span><select name="role">' + roleOpt(d.staff.some(function (s) { return s.role !== 'owner'; }) ? 'foreman' : 'manager') + '</select></label>' +
         '<label class="f"><span>Telegram id <small>(цифри; бот @userinfobot)</small></span><input name="tg" inputmode="numeric" placeholder="123456789"></label>' +
-        '<label class="f"><span>або пошта Google</span><input name="email" type="email" inputmode="email" placeholder="name@gmail.com"></label>' +
+        (GOOG ? '<label class="f"><span>або пошта Google</span><input name="email" type="email" inputmode="email" placeholder="name@gmail.com"></label>' : '') +
         '<label class="f"><span>або телефон</span><input name="phone" type="tel" inputmode="tel" placeholder="+380 97 123 45 67"></label>' +
         '<label class="f"><span>Примітка</span><input name="note" placeholder="Бригада №2, меблі"></label>' +
-        '<input type="hidden" name="link_account"><p class="full muted" data-accch hidden></p>' + ACC_BLOCK +
-        '<p class="full muted">Працівник входить на сайті тим самим Telegram, Google або номером (через бота) — і одразу потрапляє у свій кабінет <b>/kabinet/team</b>. Права — за роллю (таблиця нижче).</p>' +
+        '<input type="hidden" name="link_account"><p class="full muted" data-accch hidden></p>' + accBlock() +
+        '<p class="full muted">Працівник входить на сайті тим самим Telegram' + (GOOG ? ', Google' : '') + ' або номером (через бота) — і одразу потрапляє у свій кабінет <b>/kabinet/team</b>. Права — за роллю (таблиця нижче).</p>' +
         '<p class="full muted">' + HINT + '</p>' +
         '<div class="full row"><button class="btn" type="submit">Додати</button><span class="err" data-e role="alert"></span></div></form></details>' +
         '<div class="tscroll"><table class="adm staff-t"><thead><tr><th>Працівник</th><th>Роль</th><th>Вхід</th><th>Навантаження</th><th>Доступ</th></tr></thead><tbody>' + d.staff.map(function (s) {
@@ -157,7 +164,7 @@
         e.preventDefault();
         var b = {}; new FormData(f).forEach(function (v, k) { b[k] = String(v).trim(); });
         if (!b.link_account) delete b.link_account;
-        var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone && !b.link_account ? 'Вкажіть Telegram id, пошту або телефон — або виберіть акаунт, що вже входив' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
+        var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone && !b.link_account ? (GOOG ? 'Вкажіть Telegram id, пошту або телефон' : 'Вкажіть Telegram id або телефон') + ' — або виберіть акаунт, що вже входив' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
         if (err) { $('[data-e]', f).textContent = err; return; }
         var btn = $('button[type=submit]', f); btn.disabled = true;
         K().api('/api/admin/staff', { method: 'POST', body: b }).then(function (r) {
@@ -188,10 +195,10 @@
           row.innerHTML = '<td colspan="5"><form class="form two" data-ed novalidate>' +
             '<label class="f"><span>Імʼя</span><input name="name" required autocomplete="off" value="' + esc(s.name || '') + '"></label>' +
             '<label class="f"><span>Telegram id <small>(цифри)</small></span><input name="tg" inputmode="numeric" value="' + esc(s.tg_id || '') + '"></label>' +
-            '<label class="f"><span>Пошта Google</span><input name="email" type="email" inputmode="email" value="' + esc(s.email || '') + '"></label>' +
+            (GOOG || s.email ? '<label class="f"><span>Пошта Google</span><input name="email" type="email" inputmode="email" value="' + esc(s.email || '') + '"></label>' : '') +
             '<label class="f"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" value="' + esc(s.phone || '') + '"></label>' +
             '<label class="f full"><span>Примітка</span><input name="note" value="' + esc(s.note || '') + '"></label>' +
-            '<p class="full muted">' + HINT + '</p>' + ACC_BLOCK +
+            '<p class="full muted">' + HINT + '</p>' + accBlock() +
             '<div class="full row"><button class="btn sm" type="submit">Зберегти</button><button class="btn ghost sm" type="button" data-cancel>Скасувати</button><span class="err" data-e role="alert"></span></div></form></td>';
           tr.parentNode.insertBefore(row, tr.nextSibling); ed.setAttribute('aria-expanded', 'true');
           var fe = $('[data-ed]', row); $('input', fe).focus();
@@ -203,7 +210,7 @@
           fe.onsubmit = function (e) {
             e.preventDefault();
             var b = {}; new FormData(fe).forEach(function (v, k) { b[k] = String(v).trim(); });
-            var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone ? 'Потрібен Telegram id, пошта або телефон для входу' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
+            var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone ? 'Потрібен ' + WAYS().replace('пошту', 'пошта') + ' для входу' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
             if (err) { $('[data-e]', fe).textContent = err; return; }
             var was = { name: s.name || '', tg: s.tg_id ? String(s.tg_id) : '', email: s.email || '', phone: s.phone || '', note: s.note || '' }, ch = {};
             Object.keys(b).forEach(function (k) { if (b[k] !== was[k]) ch[k] = b[k]; });
