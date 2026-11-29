@@ -20486,8 +20486,8 @@
  {
   "page": "kabinet/team.html",
   "kind": "other",
-  "html_kb": 47.3,
-  "gzip_kb": 12.8,
+  "html_kb": 47.4,
+  "gzip_kb": 12.9,
   "css_kb": 32.2,
   "js_kb": 0.8,
   "font_sizes": 14,
@@ -20517,7 +20517,7 @@
  {
   "page": "kabinet/zaboroneno.html",
   "kind": "other",
-  "html_kb": 47.7,
+  "html_kb": 47.8,
   "gzip_kb": 13.0,
   "css_kb": 32.2,
   "js_kb": 0.8,

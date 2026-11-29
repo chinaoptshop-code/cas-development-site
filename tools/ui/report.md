@@ -428,9 +428,9 @@
 | blog/yak-vidkryty-kafe-restoran-pid-kliuch.html | article | 48.1 | 14.9 | 0.0 | 0.6 | 0 | 430 |
 | blog/komplektatsiia-hotelyu-apart-hotelyu-pid-kliuch.html | article | 48.0 | 13.8 | 0.0 | 0.6 | 0 | 448 |
 | kabinet/admin.html | other | 47.9 | 13.0 | 32.2 | 1.1 | 14 | 214 |
-| kabinet/zaboroneno.html | other | 47.7 | 13.0 | 32.2 | 0.8 | 14 | 213 |
+| kabinet/zaboroneno.html | other | 47.8 | 13.0 | 32.2 | 0.8 | 14 | 213 |
 | blog/dyzain-i-remont-penthausa-pid-kliuch.html | article | 47.4 | 13.3 | 0.0 | 0.6 | 0 | 443 |
-| kabinet/team.html | other | 47.3 | 12.8 | 32.2 | 0.8 | 14 | 212 |
+| kabinet/team.html | other | 47.4 | 12.9 | 32.2 | 0.8 | 14 | 212 |
 | ru/dizayn-interera-kiev.html | land | 47.3 | 12.0 | 0.3 | 0.6 | 1 | 567 |
 | blog/salon-krasy-pid-kliuch.html | article | 46.9 | 14.3 | 0.0 | 0.6 | 0 | 430 |
 | ru/stoimost-stroitelstva-doma-kiev.html | land | 46.8 | 11.8 | 0.0 | 0.6 | 0 | 496 |
