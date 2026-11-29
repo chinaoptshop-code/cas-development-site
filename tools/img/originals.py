@@ -11,6 +11,7 @@
 
 Похідні кадри (банери ux-wb, фото hero лендингів — tools/site/ux.py WIDE/HERO): tools/img/crops.json —
   "<нова база>": {"src": "<база з drive-ids>", "ratio": W/H, "x": 0…1, "y": 0…1, "q": якість WebP, "blur": px}  (центр кадру; найбільший кадр цієї пропорції;
+  src "bank/<серія>-<NN>" — кадр банку зображень на SSD (CAS_BANK; AI-візуалізації — alt «Візуалізація…», ux.HERO_VIS), "flip": true — дзеркально;
   hero під градієнтом — q62, щоб LCP на телефоні не важчав; "w1200": {"q": 56, "blur": 0.6…1.0} — своя якість однієї ширини: кадри телефона hxm-*-1200 ≈ 35–95 КБ)
   python3 tools/img/originals.py --widths 1200,1600,1920,2400 img/p/hx-int
 Копії ≥ 2000w (Михайло 09.11.2026, різкість на 1920@2 / 2560+): без blur, q ≤ 78 у межах 450 КБ; --force-big переписує наявні.
@@ -25,12 +26,18 @@ IDS = json.load(open(os.path.join(ROOT, 'tools/img/drive-ids.json')))
 CROPS = json.load(open(os.path.join(ROOT, 'tools/img/crops.json')))
 CACHE = os.path.expanduser('~/.cache/cas-img')
 UPSCALED = os.environ.get('CAS_IMG_UPSCALED', '')  # тека з <id>.jpg після Real-ESRGAN (лише для малих оригіналів)
+BANK = os.environ.get('CAS_BANK', '/Volumes/CAS-Mac/Media/higgsfield/bank/sets')  # банк зображень на SSD Mac mini (src "bank/…" у crops.json)
 FORCE = False
 Q = 81
 BIG_W, BIG_MAX = 2000, 450 * 1024  # копії ≥ 2000w: q ≤ 78 без згладжування, ≤ 450 КБ (Михайло 09.11.2026)
 
 
 def original(base):
+    if base.startswith('bank/'):  # кадр банку зображень (Higgsfield, AI-візуалізації): "bank/<серія>-<NN>" → <BANK>/<серія>/<NN>.png
+        s, n = base[5:].rsplit('-', 1)
+        up = os.path.join(UPSCALED, base[5:] + '.jpg')  # Real-ESRGAN ×2 того ж кадру (оригінал вужчий за великі копії hero)
+        p = up if UPSCALED and os.path.exists(up) else os.path.join(BANK, s, n + '.png')
+        return ImageOps.exif_transpose(Image.open(p)).convert('RGB')
     fid = IDS.get(base)
     if not fid:
         raise SystemExit(f'{base}: немає id у tools/img/drive-ids.json')
@@ -63,6 +70,8 @@ def make(base, widths):
     if base in CROPS:  # похідний кадр: пропорція й центр — з crops.json
         c = CROPS[base]
         im = original(c['src'])
+        if c.get('flip'):  # дзеркально (AI-візуалізація без написів): головний обʼєкт праворуч, не під H1 ліворуч
+            im = ImageOps.mirror(im)
         W, H = im.size
         ar = c['ratio']
         cw, ch = (round(H * ar), H) if W / H > ar else (W, round(W / ar))

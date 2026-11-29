@@ -90,5 +90,9 @@
 "img/p/hx-reno2": {"src": "img/p/1dHW-ciO1rn1E0", "ratio": 2, "x": 0.5, "y": 0.55, "q": 62, "blur": 0.4},
 "img/p/hxm-reno2": {"src": "img/p/1dHW-ciO1rn1E0", "ratio": 0.8, "x": 0.5, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}},
 "img/p/1ZRiEBBWt3pzrB-m": {"src": "img/p/1ZRiEBBWt3pzrB", "ratio": 1.1, "x": 0.5, "y": 0.5, "q": 56, "blur": 0.6},
-"img/1nqFOoTfr5BD-mp": {"src": "img/1nqFOoTfr5BD", "ratio": 1.2, "x": 0.5, "y": 0.5, "q": 56, "blur": 0.6}
+"img/1nqFOoTfr5BD-mp": {"src": "img/1nqFOoTfr5BD", "ratio": 1.2, "x": 0.5, "y": 0.5, "q": 56, "blur": 0.6},
+"img/p/hx-banya": {"src": "bank/home-spa-sauna-02", "ratio": 2, "x": 0.5, "y": 0.45, "q": 62, "blur": 0.4},
+"img/p/hxm-banya": {"src": "bank/home-spa-sauna-02", "ratio": 0.8, "x": 0.5, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}},
+"img/p/hx-glamp": {"src": "bank/glamping-site-05", "flip": true, "ratio": 2, "x": 0.5, "y": 0.5, "q": 62, "blur": 0.4},
+"img/p/hxm-glamp": {"src": "bank/glamping-site-05", "flip": true, "ratio": 0.8, "x": 0.76, "y": 0.5, "q": 62, "blur": 0.6, "w1200": {"q": 56, "blur": 0.6}}
 }
