@@ -703,17 +703,30 @@ for (const [path, vp] of [['/konfigurator', [852, 393]], ['/konfigurator', [932,
   await p.locator('#kfSw .sw').nth(1).tap(); await p.waitForTimeout(300);
   must(await p.locator('#kfSw .sw').nth(1).getAttribute('aria-pressed') === 'true', 'матеріал не вибрано');
 });
+// повна сцена — одна кнопка «Порахувати…» (опитування 28.11.2026): заклик панелі .bz-go відкриває вікно через сховану .lq-go під сценою
+async function sceneGo(p) {
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
+  await p.locator('section.bz[data-bz] .bz-cta').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500);
+  const go = p.locator('section.bz[data-bz] .bz-side .bz-go').first();
+  await go.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {}); // заклик зʼявляється, коли сцена доходить до останнього етапу (casDrive згладжує)
+  return go;
+}
+await test('сцена: одна кнопка «Порахувати…» (заклик панелі, .lq-go під сценою схована)', '/remont-kvartyr-kyiv', 402, async p => {
+  await wakeup(p);
+  const go = await sceneGo(p);
+  must(await go.isVisible(), 'заклик панелі сцени не видно наприкінці сцени');
+  const n = await p.evaluate(() => [...document.querySelectorAll('section.bz[data-bz] :is(a,button)')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden' && /Порахувати/.test(e.textContent)).length);
+  must(n === 1, 'у сцені кнопок «Порахувати…»: ' + n);
+});
 await test('.lq-go → вікно заявки з контекстом сцени', '/budivnytstvo-budynkiv-kyiv', 1440, async p => {
   await wakeup(p);
-  const go = p.locator('.lq-go').first();
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
-  if (!(await go.count())) throw new Error('немає .lq-go');
-  await go.scrollIntoViewIfNeeded(); await go.click(); await p.waitForTimeout(1200);
+  const go = await sceneGo(p);
+  if (!(await go.count())) throw new Error('немає заклику сцени');
+  await go.click(); await p.waitForTimeout(1200);
   const y = await p.locator('#of').evaluate(e => e.getBoundingClientRect().top);
   must(await fdOpen(p) && y > -50 && y < 900, 'вікно заявки не відкрилось після .lq-go: ' + Math.round(y));
   must(await p.evaluate(() => document.activeElement.id === 'oPhone'), 'після .lq-go фокус не на телефоні');
-  const inScene = await go.evaluate(e => !!e.closest('section.bz[data-bz]'));
-  if (inScene) must((await p.inputValue('#oMsg')).length > 5, 'конфігурація сцени не перенесена в #oMsg');
+  must((await p.inputValue('#oMsg')).length > 5, 'конфігурація сцени не перенесена в #oMsg');
 });
 await test('квіз: крок і перехід до форми', '/remont-kvartyr-kyiv', 402, async p => {
   await wakeup(p);
@@ -1114,11 +1127,10 @@ await test('калькулятор → форма: коментар з розр�
 });
 await test('.lq-go у сцені → лід: form і source …#місце, конфігурація будинку в коментарі', '/budivnytstvo-budynkiv-kyiv', 1440, async p => {
   await wakeup(p);
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
-  const go = p.locator('section.bz[data-bz] .lq-go').first();
-  if (!(await go.count())) throw new Error('немає .lq-go у сцені');
-  const place = (await go.getAttribute('data-form')).replace(/^quick-/, '');
-  await go.scrollIntoViewIfNeeded(); await go.click(); await p.waitForTimeout(1200);
+  const go = await sceneGo(p);
+  if (!(await go.count())) throw new Error('немає заклику сцени');
+  await go.click(); await p.waitForTimeout(1200);
+  const place = (await p.locator('section.bz[data-bz] .lq-go').first().getAttribute('data-form')).replace(/^quick-/, '');
   const b = await submitOf(p);
   must(b.form === 'quick-' + place && b.source.endsWith('#' + place), 'місце .lq-go не в заявці: ' + b.form + ' | ' + b.source);
   must(b.message.length > 10 && b.service, 'конфігурація/послуга не в заявці: ' + JSON.stringify(b));

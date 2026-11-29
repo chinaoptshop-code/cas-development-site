@@ -1316,8 +1316,12 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     });
     var ch3 = cta.querySelector('h3');
     var goA = el('a', 'bz-go'); goA.href = '#' + cta.id; goA.textContent = (ch3 ? ch3.textContent : '') + ' →'; goA.tabIndex = -1;
-    goA.addEventListener('click', function () { // після переходу до якоря — фокус на телефон у слоті заявки
+    goA.addEventListener('click', function (e) { // після переходу до якоря — фокус на телефон у слоті заявки
       cl('build_anim_cta');
+      // одна кнопка «Порахувати…» на сцену (опитування 28.11.2026): кнопку .lq-go під сценою сховано (site-chrome.v1.css), заклик панелі
+      // відкриває вікно заявки через неї — той самий контекст сцени (#oMsg, data-service, data-form), що й раніше
+      var s = cta.querySelector('.lq-slot'); if (s && !s.querySelector('.lq-go') && W.casLqSlots) try { W.casLqSlots(cta); } catch (er) { }
+      var g = s && s.querySelector('.lq-go'); if (g) { e.preventDefault(); g.click(); return; }
       setTimeout(function () { var i = cta.querySelector('input[type="tel"]'); if (i) try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }, rm ? 0 : 700);
     });
     // перемикачі над сценою: сцена (головна), технологія стін (будинок) або варіант квартири (новобудова / вторинка)
