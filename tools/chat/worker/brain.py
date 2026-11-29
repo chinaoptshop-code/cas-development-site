@@ -11,6 +11,7 @@ import config
 import estimate as E
 import params as P
 import prompts
+import rules as R
 import slots as SL
 from api import ApiError, TooBig
 from llm import parse_json
@@ -109,6 +110,12 @@ class Brain:
             ev_nums = [ps.get("area_m2") for ps in passports] + [a for ps in passports for a in (ps.get("numbers") or {}).get("areas", []) or []]
             P.merge_model(p, m, old_user + new_texts + [ps.get("text", "") for ps in passports], ev_nums)
         p = P.finalize(p, lang)
+        # дзвінок уже пропонували, а в нових повідомленнях клієнт про дзвінок не пише — давнє «подзвоніть» (чи здогад моделі з наших же
+        # реплік в історії) не повторює пропозицію щоразу (правило 1: один раз)
+        if p.get("wants_call") and R.said(history, *R.CALL_KEYS) and not R.has(P.CALL, new_texts):
+            p["wants_call"] = False
+        if p.get("asks_human") and conv.get("state") == "waiting" and not R.has(P.HUMAN, new_texts):
+            p["asks_human"] = False           # людину вже покликали; «менеджер» у наших репліках — не нове прохання клієнта
 
         # ---------- дзвінок ----------
         last_bot = next((m.get("text") or "" for m in reversed(history) if m.get("role") == "bot"), "")
@@ -155,13 +162,32 @@ class Brain:
             names = ", ".join(ps.get("name", "файл") for ps in (manager_files or failed))[:120]
             reason_code, reason = "complex", f"Файли для менеджера: {names}"
 
+        # ---------- правила розмови (rules.py, Михайло 28.11.2026) ----------
+        n = R.bot_answers(history) + 1                    # номер цієї відповіді помічника
+        off = not R.working(self.now())
+        day = SL.label(R.next_open(self.now()), lang)
+        phone_known = bool(conv.get("lead")) or bool(p.get("phone_given"))
+        if not reason_code:                               # правило 3: серйозний запит — людині раніше
+            why_s = R.serious(p, new_texts, est, prev_est, n)
+            if why_s:
+                reason_code, reason = "other", f"Серйозний запит ({why_s}): {self.big_reason(p, est or prev_est)}"[:200]
+        phone_asked_before = R.said(history, "leave_number", "call_offer", "call_offer_off")
+        ask_phone = bool(chosen or (reason_code == "asks_human" and not slot_list and not phone_asked_before)) and not phone_known
+        call_flow = bool(chosen or slot_list or wants_call or reason_code == "asks_human")
+        offer = R.call_offer(history, n, phone_known, call_flow, bool(question))           # правило 1
+        if off and reason_code and not phone_known and not call_flow and not R.said(history, *R.CALL_KEYS):
+            offer = True                                  # правило 4: людини зараз немає — одразу дзвінок у робочий день
+        qual = None
+        if not (question or offer or call_flow) and reason_code != "complaint":
+            qual = R.qualify(p, old_user + new_texts, history)                             # правило 2: одне уточнення
+
         # ---------- текст моделі ----------
         allowed = E.allowed_numbers(est)
-        plan = {"estimate": E.summary(est, lang) or None, "question": question, "handoff": bool(reason_code),
-                "call_slots": bool(slot_list), "file_notes": bool(manager_files or failed)}
+        plan = {"estimate": E.summary(est, lang) or None, "question": question or (T(qual, lang) if qual else None), "handoff": bool(reason_code),
+                "call_slots": bool(slot_list), "call_offer": offer, "file_notes": bool(manager_files or failed)}
         model_text, unsure, why = "", False, None
         if model_on:
-            model_text, unsure, why = self.generate(lang, lines, pp, plan, allowed)
+            model_text, unsure, why = self.generate(lang, lines, pp, plan, allowed, after_hours=day if off else None)
             if why == "checks":
                 model_text = ""
                 if not reason_code:
@@ -200,12 +226,19 @@ class Brain:
             parts.append(T("slot_free", lang))
         if reason_code == "big_project":
             parts.append(T("big", lang))
-        if reason_code and not (reason_code == "complex" and nothing and not model_on) and conv.get("state") != "waiting":
-            parts.append(T("handoff", lang))
+        handoff_said = bool(reason_code) and not (reason_code == "complex" and nothing and not model_on) and conv.get("state") != "waiting"
+        if handoff_said:
+            parts.append(T("handoff_off", lang, day=day) if off else T("handoff", lang))
         if reason_code == "complex" and nothing and not model_on:
             parts.append(T("fallback", lang))
-        if (chosen or (reason_code == "asks_human" and not slot_list)) and not conv.get("lead") and not p.get("phone_given"):
+        if ask_phone:
             parts.append(T("leave_number", lang))
+        elif offer:
+            if not (off and handoff_said):                # handoff_off уже назвав робочий день
+                parts.append(T("call_offer_off", lang, day=day) if off else T("call_offer", lang))
+            parts.append(T("leave_number", lang))
+        if qual and not (reason_code == "complex" and nothing and not model_on):
+            parts.append(T(qual, lang))
         text = "\n\n".join(x.strip() for x in parts if x and x.strip()) or T("thanks", lang)
 
         # ---------- handoff: у waiting — повторно лише з обраним часом ----------
@@ -218,7 +251,8 @@ class Brain:
                 out.handoff, out.reason = reason_code, reason
         if voice_in and self.voice and self.cfg.get("CHAT_TTS", "on") != "off" and self.voice_left(conv) > 0:
             out.audio = self.voice(text, lang)
-        out.notes = [f"lang={lang}", f"files={len(passports)}", f"model={'on' if model_on else 'off'}", f"est={'yes' if est else 'no'}"]
+        out.notes = [f"lang={lang}", f"files={len(passports)}", f"model={'on' if model_on else 'off'}", f"est={'yes' if est else 'no'}",
+                     f"n={n}", f"hours={'off' if off else 'on'}"] + (["call_offer"] if offer else []) + ([qual] if qual else [])
         return out
 
     # ---------- допоміжне ----------
@@ -235,12 +269,12 @@ class Brain:
         n, c = self.lim["CHAT_PASSPORTS"], self.lim["CHAT_PASSPORT_CHARS"]
         return [{**p, "text": (p.get("text") or "")[:c]} for p in passports[:n]]
 
-    def generate(self, lang, lines, passports, plan, allowed):
+    def generate(self, lang, lines, passports, plan, allowed, after_hours=None):
         """→ (текст, unsure, причина невдачі). Дві спроби; не пройшло — (\"\", True, \"checks\")."""
         feedback = ""
         for attempt in range(2):
             # друга спроба — єдина перегенерація; кожна (і невдала) рахується в бюджет (llm.Metered → usage.py)
-            raw = self.llm.complete(prompts.reply_system(lang, "https://cas-develop.com/" + E.CALC_PAGES.get(lang, E.CALC_PAGES["uk"])) + feedback,
+            raw = self.llm.complete(prompts.reply_system(lang, "https://cas-develop.com/" + E.CALC_PAGES.get(lang, E.CALC_PAGES["uk"]), after_hours) + feedback,
                                     prompts.reply_user(lines, passports, plan), json_mode=True, max_tokens=self.lim["CHAT_MAX_TOKENS"])
             if raw is None:
                 return "", False, "no_model"
