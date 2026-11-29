@@ -109,21 +109,6 @@
      "alt": "Visualisierung eines Wohn-Essbereichs mit Holzbalken und Panoramafenstern — Designprojekt von CAS Development"
     },
     {
-     "h": "Umsetzung von Designprojekten",
-     "href": "/de/umsetzung-designprojekt",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "Renovierung ab $550 / m² · Einrichtung ab $250 / m²",
-     "p": "Wir setzen Ihr Designprojekt um — unseres oder das eines anderen Designers — genau wie in den Visualisierungen.",
-     "links": [
-      [
-       "/de/umsetzung-designprojekt",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Umgesetztes Büro Office Chicago in Kyjiw: Großraum mit einer Insel aus lebenden Pflanzen zwischen den Arbeitsplätzen"
-    },
-    {
      "h": "Schlüsselfertige Renovierung",
      "href": "/de/renovierung-schluesselfertig",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +122,6 @@
       ]
      ],
      "alt": "Helles Wohnzimmer mit bodentiefen Fenstern — Wohnung Tetris Hall nach der Renovierung durch CAS Development"
-    },
-    {
-     "h": "Hausbau",
-     "href": "/de/hausbau",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "Rohbau ab $600 / m² · schlüsselfertig mit Ausbau ab $1 100 / m²",
-     "p": "Einfamilienhäuser vom Fundament und Dach bis zu Innenausbau und Garten.",
-     "links": [
-      [
-       "/de/hausbau",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150"
     },
     {
      "h": "Schlüsselfertige Einrichtung",
@@ -169,19 +139,34 @@
      "alt": "Wohnküche mit Polstermöbeln und hellen Fronten — Designprojekt Edelweiss von CAS Development"
     },
     {
-     "h": "Gewerberäume schlüsselfertig",
-     "href": "/de/gewerbe-schluesselfertig",
-     "img": "img/svc-commercial-600.webp",
-     "price": "Design ab $30 / m² · Ausstattung ab $10 000",
-     "p": "Cafés, Restaurants, Salons, Läden und Büros: Planung, Ausbau, Ausstattung und Eröffnung aus einer Hand.",
+     "h": "Hausbau",
+     "href": "/de/hausbau",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "Rohbau ab $600 / m² · schlüsselfertig mit Ausbau ab $1 100 / m²",
+     "p": "Einfamilienhäuser vom Fundament und Dach bis zu Innenausbau und Garten.",
      "links": [
       [
-       "/de/gewerbe-schluesselfertig",
+       "/de/hausbau",
        "Mehr erfahren →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Gastraum des Restaurants Monpark nach der Eröffnung — umgesetzt von CAS Development"
+     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150"
+    },
+    {
+     "h": "Gartengestaltung",
+     "href": "/de/gartengestaltung",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "ab $50 pro Ar",
+     "p": "Planung und Anlage von Gärten und Außenanlagen rund ums Haus.",
+     "links": [
+      [
+       "/de/gartengestaltung",
+       "Mehr erfahren →"
+      ]
+     ],
+     "alt": "Gestaltetes Grundstück: Rasen, Thujen am Zaun, Lounge-Bereich und Grill — Projekt Smart Villa"
     }
    ]
   }

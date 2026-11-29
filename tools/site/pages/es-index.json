@@ -109,21 +109,6 @@
      "alt": "Visualización de un salón-comedor con vigas de madera y ventanales panorámicos — proyecto de CAS Development"
     },
     {
-     "h": "Ejecución del proyecto de diseño",
-     "href": "/es/ejecucion-proyecto-diseno",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "reforma desde $550 / m² · amueblamiento desde $250 / m²",
-     "p": "Ejecutamos su proyecto — nuestro o de otro diseñador — tal como en las visualizaciones.",
-     "links": [
-      [
-       "/es/ejecucion-proyecto-diseno",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Office Chicago en Kiev, ya ejecutada: espacio abierto con una isla de plantas vivas entre los puestos"
-    },
-    {
      "h": "Reforma llave en mano",
      "href": "/es/reforma-llave-en-mano",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +122,6 @@
       ]
      ],
      "alt": "Salón luminoso con ventanales — piso Tetris Hall reformado por CAS Development"
-    },
-    {
-     "h": "Construcción de casas",
-     "href": "/es/construccion-de-casas",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "estructura desde $600 / m² · llave en mano desde $1 100 / m²",
-     "p": "Casas y chalés desde la cimentación y la cubierta hasta los interiores y el jardín.",
-     "links": [
-      [
-       "/es/construccion-de-casas",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Fachada de una casa de una planta con cochera — proyecto House 150"
     },
     {
      "h": "Amueblamiento llave en mano",
@@ -169,19 +139,34 @@
      "alt": "Cocina-salón con sofás y frentes claros — proyecto Edelweiss de CAS Development"
     },
     {
-     "h": "Locales comerciales llave en mano",
-     "href": "/es/negocio-llave-en-mano",
-     "img": "img/svc-commercial-600.webp",
-     "price": "diseño desde $30 / m² · equipamiento desde $10 000",
-     "p": "Cafeterías, restaurantes, salones, tiendas y oficinas: diseño, obra, equipamiento y apertura en unas solas manos.",
+     "h": "Construcción de casas",
+     "href": "/es/construccion-de-casas",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "estructura desde $600 / m² · llave en mano desde $1 100 / m²",
+     "p": "Casas y chalés desde la cimentación y la cubierta hasta los interiores y el jardín.",
      "links": [
       [
-       "/es/negocio-llave-en-mano",
+       "/es/construccion-de-casas",
        "Ver más →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Sala del restaurante Monpark tras la apertura — ejecutado por CAS Development"
+     "alt": "Fachada de una casa de una planta con cochera — proyecto House 150"
+    },
+    {
+     "h": "Paisajismo",
+     "href": "/es/paisajismo",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "desde $50 por 100 m²",
+     "p": "Proyecto y urbanización de jardines y del terreno alrededor de la casa.",
+     "links": [
+      [
+       "/es/paisajismo",
+       "Ver más →"
+      ]
+     ],
+     "alt": "Parcela urbanizada: césped, tuyas junto a la valla, zona lounge y barbacoa — proyecto Smart Villa"
     }
    ]
   }

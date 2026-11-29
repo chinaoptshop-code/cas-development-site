@@ -109,21 +109,6 @@
      "alt": "Visualização de uma sala de estar e jantar com vigas de madeira e janelas panorâmicas — projeto da CAS Development"
     },
     {
-     "h": "Execução do projeto de design",
-     "href": "/pt/execucao-projeto-design",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "remodelação a partir de $550 / m² · mobiliário a partir de $250 / m²",
-     "p": "Executamos o seu projeto — nosso ou de outro designer — tal como nas visualizações.",
-     "links": [
-      [
-       "/pt/execucao-projeto-design",
-       "Saber mais →"
-      ]
-     ],
-     "alt": "Office Chicago em Kyiv, já executado: open space com uma ilha de plantas vivas entre os postos de trabalho"
-    },
-    {
      "h": "Remodelação chave na mão",
      "href": "/pt/remodelacao-chave-na-mao",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +122,6 @@
       ]
      ],
      "alt": "Sala luminosa com janelas panorâmicas — apartamento Tetris Hall remodelado pela CAS Development"
-    },
-    {
-     "h": "Construção de moradias",
-     "href": "/pt/construcao-de-moradias",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "estrutura a partir de $600 / m² · chave na mão a partir de $1 100 / m²",
-     "p": "Casas e moradias desde as fundações e a cobertura até aos interiores e ao jardim.",
-     "links": [
-      [
-       "/pt/construcao-de-moradias",
-       "Saber mais →"
-      ]
-     ],
-     "alt": "Fachada de uma moradia térrea com telheiro para carros — projeto House 150"
     },
     {
      "h": "Mobiliário chave na mão",
@@ -169,19 +139,34 @@
      "alt": "Cozinha e sala com sofás e frentes claras — projeto Edelweiss da CAS Development"
     },
     {
-     "h": "Espaços comerciais chave na mão",
-     "href": "/pt/espacos-comerciais-chave-na-mao",
-     "img": "img/svc-commercial-600.webp",
-     "price": "design a partir de $30 / m² · equipamento a partir de $10 000",
-     "p": "Cafés, restaurantes, salões, lojas e escritórios: design, obra, equipamento e abertura nas mesmas mãos.",
+     "h": "Construção de moradias",
+     "href": "/pt/construcao-de-moradias",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "estrutura a partir de $600 / m² · chave na mão a partir de $1 100 / m²",
+     "p": "Casas e moradias desde as fundações e a cobertura até aos interiores e ao jardim.",
      "links": [
       [
-       "/pt/espacos-comerciais-chave-na-mao",
+       "/pt/construcao-de-moradias",
        "Saber mais →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Sala do restaurante Monpark depois da abertura — executado pela CAS Development"
+     "alt": "Fachada de uma moradia térrea com telheiro para carros — projeto House 150"
+    },
+    {
+     "h": "Arquitetura paisagista",
+     "href": "/pt/arquitetura-paisagista",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "a partir de $50 por 100 m²",
+     "p": "Projeto e arranjo de jardins e do terreno à volta da casa.",
+     "links": [
+      [
+       "/pt/arquitetura-paisagista",
+       "Saber mais →"
+      ]
+     ],
+     "alt": "Terreno arranjado com relva, tuias junto à vedação, zona lounge e churrasqueira — projeto Smart Villa"
     }
    ]
   }

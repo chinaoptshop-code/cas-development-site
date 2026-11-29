@@ -109,21 +109,6 @@
      "alt": "تصور ثلاثي الأبعاد لغرفة معيشة وطعام بعوارض خشبية ونوافذ بانورامية — مشروع تصميم من CAS Development"
     },
     {
-     "h": "تنفيذ مشروع التصميم",
-     "href": "/ar/design-implementation",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "التشطيب من $550 / م² · التأثيث من $250 / م²",
-     "p": "ننفّذ مشروع التصميم الخاص بك — من تصميمنا أو من مصمم آخر — مطابقًا للتصاميم ثلاثية الأبعاد.",
-     "links": [
-      [
-       "/ar/design-implementation",
-       "اعرف المزيد →"
-      ]
-     ],
-     "alt": "مكتب Office Chicago المنفَّذ في كييف: مساحة عمل مفتوحة مع جزيرة نباتات حية بين المكاتب"
-    },
-    {
      "h": "تشطيب متكامل (تسليم مفتاح)",
      "href": "/ar/turnkey-renovation",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +122,6 @@
       ]
      ],
      "alt": "غرفة معيشة مشرقة بنوافذ بانورامية — شقة Tetris Hall بعد تشطيبها من CAS Development"
-    },
-    {
-     "h": "بناء المنازل",
-     "href": "/ar/house-construction",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "الهيكل من $600 / م² · تسليم مفتاح مع التشطيب من $1 100 / م²",
-     "p": "منازل خاصة من الأساسات والسقف حتى التصميم الداخلي وتنسيق الحديقة.",
-     "links": [
-      [
-       "/ar/house-construction",
-       "اعرف المزيد →"
-      ]
-     ],
-     "alt": "واجهة منزل من طابق واحد مع مظلة للسيارة — مشروع House 150"
     },
     {
      "h": "تأثيث متكامل",
@@ -169,19 +139,34 @@
      "alt": "مطبخ مفتوح على غرفة المعيشة بأثاث مريح وواجهات فاتحة — مشروع Edelweiss من CAS Development"
     },
     {
-     "h": "تجهيز المحلات التجارية",
-     "href": "/ar/business-fit-out",
-     "img": "img/svc-commercial-600.webp",
-     "price": "التصميم من $30 / م² · التجهيز من $10 000",
-     "p": "مقاهٍ ومطاعم وصالونات ومتاجر ومكاتب: تصميم وتنفيذ وتجهيز وافتتاح عبر جهة واحدة.",
+     "h": "بناء المنازل",
+     "href": "/ar/house-construction",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "الهيكل من $600 / م² · تسليم مفتاح مع التشطيب من $1 100 / م²",
+     "p": "منازل خاصة من الأساسات والسقف حتى التصميم الداخلي وتنسيق الحديقة.",
      "links": [
       [
-       "/ar/business-fit-out",
+       "/ar/house-construction",
        "اعرف المزيد →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "صالة مطعم Monpark بعد الافتتاح — من تنفيذ CAS Development"
+     "alt": "واجهة منزل من طابق واحد مع مظلة للسيارة — مشروع House 150"
+    },
+    {
+     "h": "تنسيق الحدائق",
+     "href": "/ar/landscape-design",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "من $50 لكل 100 م²",
+     "p": "تصميم وتنسيق الحدائق والمساحات المحيطة بالمنزل.",
+     "links": [
+      [
+       "/ar/landscape-design",
+       "اعرف المزيد →"
+      ]
+     ],
+     "alt": "تنسيق قطعة أرض: عشب، أشجار الثويا على طول السياج، جلسة خارجية وشواء — مشروع Smart Villa"
     }
    ]
   }

@@ -109,21 +109,6 @@
      "alt": "Rendu d’un séjour-salle à manger avec poutres en bois et baies panoramiques — projet CAS Development"
     },
     {
-     "h": "Réalisation de projet de design",
-     "href": "/fr/realisation-projet",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "rénovation dès $550 / m² · ameublement dès $250 / m²",
-     "p": "Nous réalisons votre projet — le nôtre ou celui d’un autre designer — fidèlement aux visualisations.",
-     "links": [
-      [
-       "/fr/realisation-projet",
-       "En savoir plus →"
-      ]
-     ],
-     "alt": "Bureau Office Chicago réalisé à Kyiv : open space avec un îlot de plantes vivantes entre les postes"
-    },
-    {
      "h": "Rénovation clé en main",
      "href": "/fr/renovation-cle-en-main",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +122,6 @@
       ]
      ],
      "alt": "Séjour lumineux aux grandes baies vitrées — appartement Tetris Hall rénové par CAS Development"
-    },
-    {
-     "h": "Construction de maisons",
-     "href": "/fr/construction-maison",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "gros œuvre dès $600 / m² · clé en main avec finitions dès $1 100 / m²",
-     "p": "Maisons individuelles des fondations et de la toiture jusqu’aux intérieurs et au jardin.",
-     "links": [
-      [
-       "/fr/construction-maison",
-       "En savoir plus →"
-      ]
-     ],
-     "alt": "Façade d’une maison de plain-pied avec carport — projet House 150"
     },
     {
      "h": "Ameublement clé en main",
@@ -169,19 +139,34 @@
      "alt": "Cuisine ouverte sur le séjour, canapés et façades claires — projet Edelweiss de CAS Development"
     },
     {
-     "h": "Locaux professionnels clé en main",
-     "href": "/fr/commerce-cle-en-main",
-     "img": "img/svc-commercial-600.webp",
-     "price": "design dès $30 / m² · équipement dès $10 000",
-     "p": "Cafés, restaurants, salons, boutiques et bureaux : conception, travaux, équipement et ouverture par une seule équipe.",
+     "h": "Construction de maisons",
+     "href": "/fr/construction-maison",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "gros œuvre dès $600 / m² · clé en main avec finitions dès $1 100 / m²",
+     "p": "Maisons individuelles des fondations et de la toiture jusqu’aux intérieurs et au jardin.",
      "links": [
       [
-       "/fr/commerce-cle-en-main",
+       "/fr/construction-maison",
        "En savoir plus →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Salle du restaurant Monpark après l’ouverture — réalisé par CAS Development"
+     "alt": "Façade d’une maison de plain-pied avec carport — projet House 150"
+    },
+    {
+     "h": "Architecture paysagère",
+     "href": "/fr/architecture-paysagere",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "dès $50 les 100 m²",
+     "p": "Conception et aménagement de jardins et des abords de la maison.",
+     "links": [
+      [
+       "/fr/architecture-paysagere",
+       "En savoir plus →"
+      ]
+     ],
+     "alt": "Terrain aménagé avec pelouse, thuyas le long de la clôture, coin lounge et barbecue — projet Smart Villa"
     }
    ]
   }
