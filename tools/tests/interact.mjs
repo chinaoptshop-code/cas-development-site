@@ -64,6 +64,23 @@ async function test(name, path, w, fn, opt) {
 const must = (c, m) => { if (!c) throw new Error(m); };
 const wakeup = async p => { await p.mouse.wheel(0, 300); await p.waitForTimeout(500); await p.mouse.wheel(0, -300); await p.waitForTimeout(300); };
 
+// слухавка в шапці (28.11.2026): з 768 px (раніше лише з 1380) — видима, tel:, aria-label мовою сторінки, ≥ 44 px, меню не переноситься й не налазить
+for (const [path, w, lab] of [['/', 1100, 'Подзвонити'], ['/', 1366, 'Подзвонити'], ['/de/', 1100, 'Anrufen'], ['/de/', 1366, 'Anrufen'], ['/ru/', 1100, 'Позвонить'], ['/fr/', 1180, 'Appeler'],
+  ['/pl/', 1100, 'Zadzwoń'], ['/ar/', 1100, 'اتصل بنا'], ['/en/', 820, 'Call us'], ['/kalkuliator-remontu', 1280, 'Подзвонити']])
+  await test('шапка: слухавка видима на ноутбуках і планшетах, tel:, aria-label мовою сторінки', path, w, async p => {
+  const m = await p.evaluate(() => {
+    const t = document.querySelector('.sch .sch-tel'), r = t.getBoundingClientRect(), R = e => e.getBoundingClientRect();
+    const els = [document.querySelector('.sch-logo'), ...document.querySelectorAll('.sch-nav a'), ...[...document.querySelector('.sch-act').children]]
+      .filter(e => e.offsetParent && R(e).width > 0).map(R).sort((a, b) => a.left - b.left);
+    let ov = 0; for (let i = 1; i < els.length; i++) if (els[i].left < els[i - 1].right - .5) ov++;
+    const wrap = [...document.querySelectorAll('.sch-nav a, .sch-cta')].filter(a => a.offsetParent).some(a => { const rg = document.createRange(); rg.selectNodeContents(a); return new Set([...rg.getClientRects()].filter(x => x.width > 1).map(x => Math.round(x.top))).size > 1; });
+    return { vis: getComputedStyle(t).display !== 'none' && r.width > 0, w: r.width, h: r.height, href: t.getAttribute('href'), lab: t.getAttribute('aria-label'), ov, wrap, inside: r.left >= 0 && r.right <= innerWidth, sw: document.documentElement.scrollWidth <= innerWidth };
+  });
+  must(m.vis && m.w >= 44 && m.h >= 44 && m.inside, 'слухавки не видно або < 44 px: ' + JSON.stringify(m));
+  must(/^tel:\+380\d{9}$/.test(m.href) && m.lab === lab, 'tel: / aria-label: ' + m.href + ' | ' + m.lab);
+  must(!m.ov && !m.wrap && m.sw, 'шапка налазить або переноситься: ' + JSON.stringify(m));
+});
+
 await test('бургер: відкриття, фокус усередині, Tab по колу, Esc', '/', 402, async p => {
   await p.click('.sch-burger');
   await p.waitForSelector('#sch-menu:not([hidden])');
@@ -835,7 +852,7 @@ for (const u of ['/ar/interior-design', '/ar/interior-design-worldwide', '/ar/ap
 // калькулятор — кілька позицій одразу (Михайло 20.11.2026): плитки #cIt [data-k] (aria-pressed), уточнення #cV [data-k] [data-p], площа #cArea, сотки #cLand
 // «Отримати точний кошторис» відкриває вікно заявки (24.11.2026): перевіряємо й закриваємо (Esc), щоб далі клацати калькулятор
 const cSendEsc = async (p, ms = 300) => { await p.click('#cSend'); await p.waitForTimeout(ms); must(await fdOpen(p), 'калькулятор не відкрив вікно заявки'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); };
-const cTile = (p, k) => p.locator(`#cIt [data-k="${k}"]`);
+const cTile = (p, k) => p.locator(`#cIt [data-k="${k}"]`), cNum = s => +String(s).replace(/\D/g, '');
 const cOn = async (p, k) => (await cTile(p, k).getAttribute('aria-pressed')) === 'true';
 const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
 const cVar = async (p, k, v) => { await p.click(`#cV [data-k="${k}"] [data-p="${v}"]`); await p.waitForTimeout(100); };
@@ -859,9 +876,9 @@ await test('калькулятор: 0 → «—», дизайн для 10 м² �
   must(/±5/.test(await p.textContent('#cNote')), 'немає ±5% для ремонту');
   await cOnly(p, 'build'); must(!/±5/.test(await p.textContent('#cNote')), '±5% для будівництва');
   must(await p.locator('#cV [data-k="build"]').isVisible() && await p.locator('#cV [data-k="reno"]').isHidden(), 'уточнення не лише для вибраних позицій');
-  // ремонт і будівництво — одна площа: вибір одного знімає інше
+  // коробка + ремонт (Михайло 23.11.2026): обидва рядки на ту саму площу (20 м²: $11 000 + $12 000)
   await cTile(p, 'reno').click(); await p.waitForTimeout(150);
-  must(await cOn(p, 'reno') && !(await cOn(p, 'build')) && await p.locator('#cRows li').count() === 1, 'ремонт і будівництво вибрані разом');
+  must(await cOn(p, 'reno') && await cOn(p, 'build') && await p.locator('#cRows li').count() === 2 && cNum(await p.textContent('#cSum')) === 23000, 'коробка + ремонт: ' + await p.textContent('#cSumP'));
   // Європа: ремонт $850, дизайн мін. $4 000, меблювання $400; офіс і ландшафт — за кошторисом
   await cOnly(p, 'design', 'reno', 'furn'); await p.click('#cReg [data-r="1"]'); await cVar(p, 'design', 'dz'); await set('10');
   must(nb(await p.textContent('#cRows')).includes('$8 500') && (nb(await p.textContent('#cRows')).match(/\$4 000/g) || []).length === 2, 'ставки Європи: ' + await p.textContent('#cRows'));
@@ -917,23 +934,55 @@ for (const [path, rx] of [['/ru/kalkulyator-remonta', /Калькулятор/],
     must((await p.inputValue('#oArea')) === '81' && /\$/.test(await p.inputValue('#oMsg')), 'площа/розрахунок не в формі');
   });
 }
-// «Ремонт» і «Будівництво будинку» разом не вибираються: вибір одного знімає інше — під плитками пояснення мовою сторінки (aria-live), висота блоку та сама
-for (const [path, w, reno, build] of [['/kalkuliator-remontu', 402, 'Ремонт', 'Будівництво будинку'], ['/kalkuliator-remontu', 1440, 'Ремонт', 'Будівництво будинку'], ['/en/renovation-cost-calculator', 402, 'Renovation', 'House construction'],
-  ['/de/renovierungskosten-rechner', 344, 'Renovierung', 'Hausbau'], ['/ar/renovation-calculator', 402, 'التجديد', 'بناء منزل']]) await test('калькулятор, кілька позицій: пояснення, коли ремонт знімає будівництво (і навпаки), без стрибка висоти', path, w, async p => {
+// «Коробка + ремонт» разом, «під ключ» + ремонт — ні (Михайло 23.11.2026): увімкнули ремонт — будівництво стає «коробкою», обрали «Під ключ» — ремонт знімається;
+// під плитками — пояснення мовою сторінки (aria-live), висота блоку та сама
+for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu', 1440], ['/en/renovation-cost-calculator', 402], ['/de/renovierungskosten-rechner', 344], ['/ar/renovation-calculator', 402]])
+  await test('калькулятор: коробка + ремонт разом (сума = обидва рядки), «під ключ» ↔ ремонт — пояснення, без стрибка висоти', path, w, async p => {
   const st = () => p.evaluate(() => { const c = document.getElementById('calc'), on = c.querySelector('.cx>.on'), r = on && on.getBoundingClientRect(), nx = document.getElementById('cV').getBoundingClientRect(), it = document.getElementById('cIt').getBoundingClientRect();
     return { vis: on ? on.textContent : '', x: on ? on.getAttribute('data-x') : '', live: document.getElementById('cEx').textContent, top: Math.round(document.getElementById('cSend').getBoundingClientRect().top + scrollY), fs: on ? parseFloat(getComputedStyle(on).fontSize) : 0,
-      fit: !on || (r.top >= it.bottom - 1 && (document.getElementById('cV').hidden || r.bottom <= nx.top + 1) && r.left >= 0 && r.right <= innerWidth), sw: document.documentElement.scrollWidth <= innerWidth }; });
+      fit: !on || (r.top >= it.bottom - 1 && (document.getElementById('cV').hidden || r.bottom <= nx.top + 1) && r.left >= 0 && r.right <= innerWidth), sw: document.documentElement.scrollWidth <= innerWidth,
+      rows: document.querySelectorAll('#cRows li').length, sum: +document.getElementById('cSum').textContent.replace(/\D/g, ''),
+      bv: (document.querySelector('#cV [data-k="build"] [aria-pressed="true"]') || {}).getAttribute?.('data-p') || '' }; });
   const press = k => p.click(`#cIt button[data-k="${k}"]`);
+  await p.fill('#cArea', '100'); await p.waitForTimeout(150);
   let a = await st(); must(!a.vis && !a.live, 'пояснення видно до дії: ' + a.vis);
-  await press('build'); let b = await st(); // типово вибрано ремонт → будівництво його знімає
-  must(await p.getAttribute('#cIt button[data-k="reno"]', 'aria-pressed') === 'false', 'ремонт не знято');
-  must(b.x === 'build' && b.vis.includes(build) && b.live === b.vis, `немає пояснення про «${build}»: «${b.vis}» / aria-live «${b.live}»`);
-  must(b.fs >= 13 && b.fit && b.sw, `пояснення не вміщується під плитками або дрібне: ${b.fs}px, fit=${b.fit}`);
-  await press('reno'); let c = await st();
-  must(c.x === 'reno' && c.vis.includes(reno) && c.vis !== b.vis && c.live === c.vis, `немає пояснення про «${reno}»: «${c.vis}»`);
-  must(c.top === a.top, `висота блоку стрибнула: кнопка ${a.top} → ${c.top}`); // той самий вибір, що на старті (лише ремонт) — та сама висота
-  await press('design'); const d = await st(); must(!d.vis && !d.live, 'пояснення не зникло після наступної дії');
-  await press('design'); await press('reno'); await press('reno'); const e = await st(); must(!e.vis, 'пояснення зʼявилось без зняття іншої позиції');
+  await press('build'); let b = await st(); // типово вибрано ремонт → + будівництво (коробка): обидва, 100 м²: $55 000 + $60 000
+  must(await cOn(p, 'reno') && await cOn(p, 'build') && b.bv === 'box' && b.rows === 2 && b.sum === 115000 && !b.vis, `коробка + ремонт: ${JSON.stringify(b)}`);
+  must(await p.locator('#cRows li .ci').count() === 2 && await p.locator('#cPay').evaluate(e => getComputedStyle(e).visibility) === 'visible', 'коробка + ремонт: немає «що входить» або схем оплати');
+  await cVar(p, 'build', 'key'); let c = await st(); // явно «Під ключ» — ремонт знімається, пояснення
+  must(!(await cOn(p, 'reno')) && c.rows === 1 && c.sum === 110000, 'під ключ + ремонт рахуються разом: ' + JSON.stringify(c));
+  must(c.x === 'reno' && c.vis.length > 10 && c.live === c.vis && c.fs >= 13 && c.fit && c.sw, `немає пояснення «ремонт зняли»: ${JSON.stringify(c)}`);
+  await press('reno'); let d = await st(); // увімкнули ремонт при «під ключ» — будівництво стає «коробкою»
+  must(await cOn(p, 'reno') && d.bv === 'box' && d.rows === 2 && d.sum === 115000, 'ремонт при «під ключ»: ' + JSON.stringify(d));
+  must(d.x === 'build' && d.vis.length > 10 && d.vis !== c.vis && d.live === d.vis && d.fit, `немає пояснення «перемкнули на коробку»: ${JSON.stringify(d)}`);
+  must(d.top === b.top, `висота блоку стрибнула: кнопка ${b.top} → ${d.top}`); // той самий вибір (ремонт + коробка) — та сама висота
+  await press('design'); const e = await st(); must(!e.vis && !e.live, 'пояснення не зникло після наступної дії');
+});
+// комерція (Михайло 23.11.2026): ресторан / кафе, готель, магазин / салон — ставок немає → рядок «за кошторисом», без суми й без речення про нижню межу
+for (const [path, w, rx] of [['/kalkuliator-remontu', 402, /Ремонт ресторану \/ кафе/], ['/kalkuliator-remontu', 1440, /Ремонт ресторану \/ кафе/], ['/en/renovation-cost-calculator', 402, /Restaurant \/ café renovation/], ['/ar/renovation-calculator', 402, /تجديد مطعم/]])
+  await test('калькулятор: комерція — ресторан «за кошторисом», дизайн за ставкою; тип обʼєкта — у заявці', path, w, async p => {
+  must(await p.locator('#cV [data-k="reno"] [data-p]').count() === 5, 'варіантів ремонту не 5');
+  const g = await p.evaluate(() => [...document.querySelectorAll('#cV [data-k="reno"] [data-p]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), r.right <= innerWidth + 1 && r.left >= -1]; }));
+  must(g.every(([h, ok]) => h >= 44 && ok), 'варіанти ремонту < 44 px або за краєм: ' + JSON.stringify(g));
+  await cVar(p, 'reno', 'rest');
+  const nb0 = await p.evaluate(() => JSON.parse(document.getElementById('cCfg').textContent).nb);
+  must(await p.locator('#cSumL').isHidden() && (await p.textContent('#cSum')).trim() === (await p.evaluate(() => JSON.parse(document.getElementById('cCfg').textContent).est)), 'ресторан — не «за кошторисом»: ' + await p.textContent('#cSumP'));
+  must(rx.test(await p.textContent('#cRows')) && await p.locator('#cRows li').count() === 1, 'рядок ремонту ресторану: ' + await p.textContent('#cRows'));
+  const vis = await p.evaluate(() => [...document.getElementById('cNote').childNodes].filter(n => !(n.classList && n.classList.contains('gh'))).map(n => n.textContent).join(''));
+  must(!vis.includes(nb0), 'речення «нижня межа» при сумі лише за кошторисом: ' + vis);
+  await cTile(p, 'design').click(); await p.waitForTimeout(150); // + дизайн за ставкою: 60 м² — мінімум $2 500
+  must(cNum(await p.textContent('#cSum')) === 2500 && await p.locator('#cPlus').isVisible(), 'дизайн + ресторан: ' + await p.textContent('#cSumP'));
+  // «що входить» (28.11.2026): підпис лише в рядка зі ставкою (дизайн), у ресторану — ні; схеми оплати — з ремонтом видно, без ремонту й будівництва — невидимі, висота та сама
+  const ci = await p.evaluate(() => [...document.querySelectorAll('#cRows li')].map(li => !!li.querySelector('.ci')));
+  must(JSON.stringify(ci) === '[true,false]', 'підписи «що входить»: ' + JSON.stringify(ci));
+  const pay = () => p.evaluate(() => { const e = document.getElementById('cPay'); return e ? { v: getComputedStyle(e).visibility, t: e.textContent, top: Math.round(document.getElementById('cSend').getBoundingClientRect().top + scrollY) } : null; });
+  const p1 = await pay(); must(p1 && p1.v === 'visible' && /50\/30\/20/.test(p1.t), 'немає схем оплати з ремонтом: ' + JSON.stringify(p1));
+  await cTile(p, 'reno').click(); await p.waitForTimeout(150);
+  const p2 = await pay(); must(p2.v === 'hidden' && (await p.getAttribute('#cPay', 'aria-hidden')) === 'true', 'схеми оплати без ремонту й будівництва: ' + JSON.stringify(p2));
+  await cTile(p, 'reno').click(); await p.waitForTimeout(150);
+  await p.click('#cSend'); await p.waitForTimeout(600);
+  const sv = await p.getAttribute('#of', 'data-service'); must(rx.test(sv) && sv.length <= 200, 'тип обʼєкта не в data-service: ' + sv);
+  must(rx.test(await p.inputValue('#oMsg')), 'тип обʼєкта не в коментарі');
 });
 // ar (RTL): ціна в рядку результату й примітці — «$» ліворуч від числа (як на плитках і в сумі), не «2 500$»
 await test('калькулятор (ar, RTL): мінімум дизайну — «$2 500», знак $ ліворуч від числа', '/ar/renovation-calculator?k=design', 402, async p => {
@@ -1297,8 +1346,8 @@ for (const w of [402, 1440]) {
     // → форма: усі позиції, площа, сума; основна позиція — перша вибрана (ремонт); успіх лише після 2xx
     await p.click('#cSend'); await p.waitForTimeout(1200);
     const sv = await p.getAttribute('#of', 'data-service'), ms = nb(await p.inputValue('#oMsg'));
-    must(/^Калькулятор: Ремонт квартири під ключ \+ Дизайн-проєкт інтерʼєру \+ Меблювання й комплектація · Україна$/.test(sv) && sv.length <= 200, 'data-service: ' + sv);
-    must(/Дизайн-проєкт інтерʼєру: мінімум \$2 500/.test(ms) && /Ремонт квартири під ключ · 60 м² × \$550\/м²: \$33 000/.test(ms) && /Меблювання й комплектація · 60 м² × \$250\/м²: \$15 000/.test(ms) && /= від \$50 500/.test(ms) && /Україна/.test(ms), 'коментар: ' + ms);
+    must(/^Калькулятор: Ремонт квартири \/ будинку \+ Дизайн-проєкт інтерʼєру \+ Меблювання й комплектація · Україна$/.test(sv) && sv.length <= 200, 'data-service: ' + sv);
+    must(/Дизайн-проєкт інтерʼєру: мінімум \$2 500/.test(ms) && /Ремонт квартири \/ будинку · 60 м² × \$550\/м²: \$33 000/.test(ms) && /Меблювання й комплектація · 60 м² × \$250\/м²: \$15 000/.test(ms) && /= від \$50 500/.test(ms) && /Україна/.test(ms), 'коментар: ' + ms);
     must((await p.inputValue('#oArea')) === '60' && (await p.getAttribute('#of', 'data-form')) === 'calc', 'площа/місце не в формі');
     posts = []; apiStatus = 500;
     await p.fill('#oPhone', '0671234567'); await p.click('#oBtn'); await p.waitForTimeout(1500);
@@ -1355,7 +1404,7 @@ await test('калькулятор, тип будинку зі ставкою: �
   must((await cDigits(p)) === String(60 * 600 + 60 * 12), 'без типу: ' + await p.textContent('#cSum'));
   await cType(p, 'frame');
   let rows = cNb(await p.locator('#cRows li').allTextContents().then(a => a.join(' | ')));
-  must(/Будівництво будинку \(коробка\) · Каркасний деревʼяний · 60 м² × \$350\/м²\s*\$21 000/.test(rows) && /Архітектурний проєкт будинку · 60 м² × \$12\/м²\s*\$720/.test(rows), 'рядки: ' + rows);
+  must(/Будівництво будинку \(коробка\) · Каркасний деревʼяний · 60 м² × \$350\/м²[^$]*\$21 000/.test(rows) && /Архітектурний проєкт будинку · 60 м² × \$12\/м²[^$]*\$720/.test(rows), 'рядки: ' + rows);
   must((await cDigits(p)) === String(60 * 350 + 720) && await p.locator('#cPlus').isHidden(), 'сума з типом: ' + await p.textContent('#cSum'));
   must(cNb(await cTile(p, 'build').locator('small').textContent()) === 'від $350/м²', 'плитка будівництва: ' + await cTile(p, 'build').textContent());
   must(cNb(await p.locator('#cHt [data-t="frame"] small').textContent()) === 'від $350/м²' && cNb(await p.locator('#cHt [data-t="sandwich"] small').textContent()) === 'від $250/м²' && /\$600/.test(await p.locator('#cHt [data-t=""] small').textContent()), 'підписи кнопок типів');
@@ -1373,8 +1422,8 @@ await test('калькулятор, тип будинку зі ставкою: �
   must(/Каркасний деревʼяний: за кошторисом/.test(msg) && /= від \$720 \+ позиції за кошторисом/.test(msg), '#oMsg (без ставки): ' + msg);
   await p.evaluate(() => document.getElementById('calc').scrollIntoView()); await cType(p, '');
   must((await cDigits(p)) === String(60 * 600 + 60 * 12) && !/Каркасний/.test(await p.textContent('#cRows')), '«ще не визначились» не повернув базову суму');
-  await cTile(p, 'reno').click(); await p.waitForTimeout(150); // ремонт знімає будівництво — тип більше ні на що не діє
-  must(!(await cOn(p, 'build')) && (await cDigits(p)) === String(60 * 550 + 60 * 12) && /\$600/.test(await cTile(p, 'build').locator('small').textContent()), 'тип діє без будівництва');
+  await cTile(p, 'build').click(); await p.waitForTimeout(150); // будівництво зняли — тип більше ні на що не діє (ремонт з 28.11.2026 будівництва не знімає: коробка + ремонт)
+  must(!(await cOn(p, 'build')) && (await cDigits(p)) === String(60 * 12) && /\$600/.test(await cTile(p, 'build').locator('small').textContent()), 'тип діє без будівництва');
 });
 await test('калькулятор, тип будинку і посилання ?k=house&t=<тип>: рахує за ставкою типу, «від $…/м²» на кнопці, Європа, під ключ', '/kalkuliator-remontu?k=house&t=frame#calc', 1440, async p => {
   must(await cOn(p, 'build') && JSON.stringify(await cTypeOn(p)) === '["frame"]' && await p.locator('#cV [data-k="build"] [data-p="box"][aria-pressed="true"]').count() === 1, '?k=house&t=frame не вибрав коробку каркасного');
@@ -1383,7 +1432,7 @@ await test('калькулятор, тип будинку і посилання 
   must((await cDigits(p)) === String(60 * 950), 'під ключ за ставкою типу: ' + await p.textContent('#cSum'));
   must(cNb(await p.locator('#cHt [data-t="frame"] small').textContent()) === 'від $950/м²' && cNb(await cTile(p, 'build').locator('small').textContent()) === 'від $950/м²', 'підпис ставки типу: ' + await p.locator('#cHt [data-t="frame"]').textContent());
   must(cNb(await p.locator('#cHt [data-t=""] small').textContent()) === 'від $1 100/м²' && cNb(await p.locator('#cHt [data-t="lstk"] small').textContent()) === 'від $1 150/м²', 'підписи інших типів');
-  must(/Будинок під ключ з оздобленням · Каркасний деревʼяний · 60 м² × \$950\/м²\s*\$57 000/.test(cNb(await p.textContent('#cRows'))), 'рядок: ' + await p.textContent('#cRows'));
+  must(/Будинок під ключ з оздобленням · Каркасний деревʼяний · 60 м² × \$950\/м²[^$]*\$57 000/.test(cNb(await p.textContent('#cRows'))), 'рядок: ' + await p.textContent('#cRows'));
   await cVar(p, 'build', 'box');
   must((await cDigits(p)) === String(60 * 350) && cNb(await p.locator('#cV [data-k="build"] [data-p="box"] small').textContent()) === '$350/м²', 'коробка за ставкою типу: ' + await p.textContent('#cSum'));
   await p.click('#cReg [data-r="1"]'); await p.waitForTimeout(120);

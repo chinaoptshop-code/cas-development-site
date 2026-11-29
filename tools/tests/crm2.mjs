@@ -228,7 +228,8 @@ await it('власник: стадія трьом; «Не цікаво» зая�
   r = await patch({ bulk: { ids: [b, c], not_interested: 'не наш регіон' } });
   eq(r.data.done, 2);
   eq((await q1('SELECT status FROM orders WHERE id = ?', c)).status, 'cancelled');
-  ok(await q1("SELECT 1 FROM order_events WHERE order_id = ? AND note = 'Не цікаво: не наш регіон'", c));
+  ok(await q1("SELECT 1 FROM order_events WHERE order_id = ? AND note LIKE 'Не цікаво: не наш регіон%'", c));
+  eq(await q1('SELECT lost_reason, lost_note FROM orders WHERE id = ?', c), { lost_reason: 'other', lost_note: 'не наш регіон' }, '«Не цікаво» — причина «Інше» з текстом (migrations/0023)');
   eq((await q1("SELECT reason FROM bot_feedback WHERE lead_hash = 'bulk-hash-1'")).reason, 'не наш регіон');
   r = await patch({ bulk: { ids: [a], assignee_staff_id: DES_ID } });
   eq((await q1('SELECT assignee_staff_id FROM orders WHERE id = ?', a)).assignee_staff_id, DES_ID);

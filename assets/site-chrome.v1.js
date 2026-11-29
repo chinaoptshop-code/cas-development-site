@@ -542,18 +542,33 @@
     b.type = 'button'; b.className = 'ux-h'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', id);
     while (h2.firstChild) b.appendChild(h2.firstChild);
     h2.appendChild(b);
+    // тап (INP, 28.11.2026): перемикання .c-o перераховує стилі ~2 300 вузлів (селектори плиток з :has() і сусідами в сітці main) — на телефоні CPU ×4
+    // це 60–90 мс у самому обробнику, і разом з малюванням кадр виходив 208–296 мс. Тому: одразу — лише aria-expanded (шеврон повертається, стан для
+    // читача екрана), а розгортання — наступною задачею після цього кадру (як в енкодері сцен); вимір «до», перемикання й утримання заголовка під
+    // пальцем — у тій самій задачі, тож сторінка не стрибає. Повторний тап до розгортання лише міняє ціль (c.uxW). Якір / друк — одразу, як і було.
     c.uxSet = function (open, tap) {
-      if (open === c.classList.contains('c-o')) return;
+      if (tap) {
+        if (c.uxW == null && open === c.classList.contains('c-o')) return;
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (c.uxW != null) { c.uxW = open; return; }
+        c.uxW = open;
+        requestAnimationFrame(function () { setTimeout(function () { var o = c.uxW; c.uxW = null; set(o, true); }, 0); });
+        return;
+      }
+      c.uxW = null; set(open, false);
+    };
+    function set(open, tap) {
+      if (open === c.classList.contains('c-o')) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
       var h0 = sec.offsetHeight, y0 = b.getBoundingClientRect().top;
-      c.classList.toggle('c-o', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      c.classList.toggle('c-o', open); if (sec !== c) sec.classList.toggle('ux-o', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
       // тап: плитка на всю ширину сітки переїжджає в інший ряд — тримаємо її заголовок там, де був палець (без стрибка)
       if (tap) { var dy = b.getBoundingClientRect().top - y0; if (Math.abs(dy) > 2) W.scrollTo({ top: W.scrollY + dy, behavior: 'instant' }); }
       anim(sec, h0);
       var r = sec.getBoundingClientRect();
       if (!tap && (r.top < 0 || (open && r.top > W.innerHeight * 0.75))) sec.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
       else if (tap && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start', behavior: 'instant' });
-    };
-    b.addEventListener('click', function () { c.uxSet(!c.classList.contains('c-o'), true); });
+    }
+    b.addEventListener('click', function () { c.uxSet(!(c.uxW != null ? c.uxW : c.classList.contains('c-o')), true); });
   }
   // компактні картки [data-c=k]: назва + перший рядок; кнопка-шеврон (aria-expanded) або тап по картці — деталі
   function cards(g) {
@@ -586,7 +601,7 @@
   d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) reveal(a.getAttribute('href')); }, true);
   W.addEventListener('hashchange', function () { reveal(location.hash); });
   if (location.hash) reveal(location.hash);
-  W.addEventListener('beforeprint', function () { $$('[data-c]').forEach(function (c) { c.classList.add('c-o'); }); });
+  W.addEventListener('beforeprint', function () { $$('[data-c]').forEach(function (c) { c.classList.add('c-o'); if (c.getAttribute('data-c') === 'x' && c.classList.contains('w')) c.parentNode.classList.add('ux-o'); }); });
 })();
 
 /* Сцени: спільне керування (Михайло 03.11.2026 — «менш чутливі до колеса» + «самі потрішки прокручуються»).

@@ -74,19 +74,45 @@ const ctxOf = (client, staff, role, extra = {}) => {
   };
 };
 
-// Запрошення (staff без client_id) → привʼязати до акаунта, яким людина увійшла: Telegram id, пошта Google або телефон.
-// Лише підтверджені контакти (functions/_lib.js verifiedEmail / verifiedPhone): телефон чи пошта, вписані в профіль або взяті
-// із заявки, запрошення не відкривають.
+// Рядок staff для акаунта входу c:
+//   1) рядок, привʼязаний саме до цього акаунта (staff.client_id = c.id);
+//   2) запрошення (client_id IS NULL) з тим самим Telegram id / поштою Google / номером → привʼязуємо до цього акаунта (перший вхід);
+//   3) кілька акаунтів однієї людини (29.11.2026, tools/admin/README.md, розділ 12б): АКТИВНИЙ рядок уже привʼязаний до іншого акаунта,
+//      а цей акаунт має підтверджений контакт, вписаний у рядок (tg_id / email / phone), — це той самий працівник. Розвʼязуємо на льоту,
+//      без перепривʼязки: права, row-level (assignee_staff_id, project_staff), деактивація й роль — від того самого staff.id; прибрали контакт
+//      із рядка — доступ цього акаунта зникає з наступного запиту. Сесії всіх акаунтів анулює staff.js (staffAccounts).
+// Лише підтверджені контакти (functions/_lib.js verifiedEmail / verifiedPhone; Telegram id — з входу через Telegram або від бота): телефон
+// чи пошта, вписані в профіль або взяті із заявки, доступу не дають. Вимкнений рядок другого акаунта не «впізнає» — той лишається клієнтом.
 async function findStaff(env, c) {
   const row = await env.DB.prepare('SELECT * FROM staff WHERE client_id = ?').bind(c.id).first();
   if (row) return row;
   const tg = tgOf(c), email = verifiedEmail(c), phone = verifiedPhone(c);
   if (!tg && !email && !phone) return null;
-  const inv = await env.DB.prepare(`SELECT * FROM staff WHERE client_id IS NULL AND ((tg_id IS NOT NULL AND tg_id = ?1) OR (email IS NOT NULL AND email = ?2)
-      OR (phone IS NOT NULL AND phone = ?3)) ORDER BY id LIMIT 1`).bind(tg, email, phone).first();
+  const inv = await env.DB.prepare(`SELECT * FROM staff WHERE (client_id IS NULL OR active = 1) AND ((tg_id IS NOT NULL AND tg_id = ?1) OR (email IS NOT NULL AND email = ?2)
+      OR (phone IS NOT NULL AND phone = ?3)) ORDER BY CASE WHEN client_id IS NULL THEN 1 ELSE 0 END, id LIMIT 1`).bind(tg, email, phone).first();
   if (!inv) return null;
+  if (inv.client_id) return { ...inv, via_account: c.id }; // другий акаунт того самого працівника — без перепривʼязки
   const u = await env.DB.prepare("UPDATE staff SET client_id = ?, updated_at = datetime('now') WHERE id = ? AND client_id IS NULL").bind(c.id, inv.id).run();
   return u.meta.changes ? { ...inv, client_id: c.id } : env.DB.prepare('SELECT * FROM staff WHERE client_id = ?').bind(c.id).first();
+}
+
+// Усі акаунти входу працівника s: привʼязаний (client_id) і ті, чий підтверджений контакт збігається з tg_id / email / phone рядка
+// (крім акаунтів, привʼязаних до ІНШОГО рядка staff — вони належать тому працівнику). how — спосіб входу: telegram | google | phone.
+// Для «Персоналу» (хто й коли входив) і для анулювання сесій усіх акаунтів (деактивація, роль, контакти, «Вийти скрізь»).
+export async function staffAccounts(env, s) {
+  if (!s) return [];
+  const tg = s.tg_id ? String(s.tg_id) : null, email = s.email ? String(s.email).toLowerCase() : null, phone = s.phone || null;
+  const base = `SELECT id, provider, provider_id, name, username, email, last_login FROM clients WHERE (id = ?1
+      OR (?2 IS NOT NULL AND ((provider = 'telegram' AND provider_id = ?2) OR tg_id = ?2))
+      OR (?3 IS NOT NULL AND provider = 'google' AND lower(email) = ?3)
+      OR (?4 IS NOT NULL AND ((provider = 'phone' AND provider_id = ?4)PV)))
+      AND id NOT IN (SELECT client_id FROM staff WHERE client_id IS NOT NULL AND id <> ?5) ORDER BY CASE WHEN id = ?1 THEN 0 ELSE 1 END, last_login DESC, id LIMIT 20`;
+  const args = [s.client_id || 0, tg, email, phone, s.id];
+  let rows;
+  try { rows = (await env.DB.prepare(base.replace('PV', ' OR phone_verified = ?4')).bind(...args).all()).results; }
+  catch (e) { if (!noTable(e)) throw e; rows = (await env.DB.prepare(base.replace('PV', '')).bind(...args).all()).results; } // до 0017 — без phone_verified
+  return rows.map(c => ({ id: c.id, how: c.provider === 'google' ? 'google' : c.provider === 'phone' ? 'phone' : 'telegram', primary: c.id === s.client_id,
+    name: c.name || (c.username ? '@' + c.username : null) || (c.provider === 'google' ? c.email : null) || `#${c.id}`, last_login: c.last_login || null }));
 }
 
 // Хто робить запит: {client, staff, role, perms, can(p), owner, home}. role = null — клієнт (або гість, client = null).

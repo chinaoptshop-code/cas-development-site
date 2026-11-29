@@ -268,7 +268,7 @@
 ".js :is([data-c=x]:not(.w),section:has(>.w[data-c=x]))+:not([data-c=x],section:has(>.w[data-c=x]),script,style)",
 ".js .w[data-c=x]",
 ".js section:has(>.w[data-c=x])",
-".js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,:has(>.c-o)):hover",
+".js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,.ux-o):hover",
 ".js .w[data-c=x]:not(.c-o)>:not(h2,.ux-wb,.ux-tp),.js [data-c=x]:not(.w):not(.c-o) :not(h2,h2 *,:has(h2),.ux-wb,.ux-tp)",
 ".js [data-c=x] h2",
 ".js [data-c=x]:not(.c-o) h2",

@@ -89,7 +89,9 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1080px) and (max-width:1239px){.sch--tools .sch-nav{gap:16px}.sch--tools .sch-nav a{letter-spacing:.12em}.sch--tools .sch-lang{display:none}
   .sch-in{gap:14px}.sch-nav{gap:14px}.sch-nav a{letter-spacing:.08em}.sch-act{gap:6px}.sch-cta{padding:0 12px;letter-spacing:.1em}}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}.sch--tools .sch-nav a{letter-spacing:.08em}.sch--tools .sch-act{gap:6px}}
-@media(min-width:1380px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+/* слухавка в шапці (28.11.2026): з 768 px — і на планшетах / ноутбуках (раніше лише з 1380 px; на 768…1379 подзвонити з шапки не було як — кружечки лише ≤ 767 px);
+   виміряно 768…1380 px × 10 мов — меню не переноситься й не налазить. Тап-ціль ≥ 44 px і на широких (2.5rem < 44 px до ~1400 px) */
+@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
 
 /* ── повноекранне меню */
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
@@ -343,7 +345,8 @@ article .gd-slot{margin:32px 0 0;padding:0}
 .sch-in>.sch-logo{view-transition-name:vt-logo}
 .mbar{view-transition-name:vt-bar}
 /* відкрите мобільне меню не «перетікає» в шапку нової сторінки */
-.sch:has(.sch-burger[aria-expanded="true"]),.sch:has(.sch-burger[aria-expanded="true"]) .sch-in>.sch-logo{view-transition-name:none}
+/* клас html.sch-lock (ставить бургер), не :has(.sch-burger[aria-expanded]) — та перевірка перераховувала стилі всього документа на будь-яку зміну aria-expanded (плитки, FAQ, «Читати далі»), 28.11.2026 */
+html.sch-lock .sch,html.sch-lock .sch-in>.sch-logo{view-transition-name:none}
 ::view-transition-group(vt-head),::view-transition-group(vt-logo),::view-transition-group(vt-bar){animation-duration:0s}
 ::view-transition-old(vt-head),::view-transition-new(vt-head),::view-transition-old(vt-logo),::view-transition-new(vt-logo),::view-transition-old(vt-bar),::view-transition-new(vt-bar){animation:none}
 ::view-transition-old(vt-head),::view-transition-old(vt-logo),::view-transition-old(vt-bar){display:none}
@@ -659,19 +662,21 @@ html body .hx-home~.bz h2{margin-bottom:10px}
 @media(min-width:1100px){.js :is(main,main>div[id^="p-"])[data-xg][data-xg]:is(main,div){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])){grid-column:auto;margin:0 0 10px!important;position:relative;border:1px solid var(--ln,rgba(191,145,72,.22))!important;border-radius:14px;
   background:var(--bg2,rgba(255,255,255,.03))!important;transition:border-color .3s ease,background-color .3s ease;min-width:0}
-.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):is(.c-o,:has(>.c-o)){grid-column:1/-1!important}
+/* розгорнута плитка: секція-обгортка .w[data-c=x] отримує .ux-o від site-chrome.v1.js (не :has(>.c-o) — разом із :has(.c-o) нижче це перераховувало стилі
+   ~2 300 вузлів, усього документа, на кожен тап по плитці: INP 208–296 мс на телефоні, 28.11.2026) */
+.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):is(.c-o,.ux-o){grid-column:1/-1!important}
 .js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(:is([data-c=x]:not(.w),section:has(>.w[data-c=x]))+:is([data-c=x]:not(.w),section:has(>.w[data-c=x]))):not(:has(+[data-c=x]:not(.w),+section>.w[data-c=x])){grid-column:1/-1!important}
 .js section:not([data-c=x],:has(>.w[data-c=x]))+:is([data-c=x]:not(.w),section:has(>.w[data-c=x])),.js :is(.hero,.crumbs)+:is([data-c=x]:not(.w),section:has(>.w[data-c=x])){margin-top:0!important}
 .js :is([data-c=x]:not(.w),section:has(>.w[data-c=x]))+:not([data-c=x],section:has(>.w[data-c=x]),script,style){margin-top:32px!important}
 .js .w[data-c=x]{margin:0;max-width:none;padding:16px 16px 18px}
 .js section:has(>.w[data-c=x]){padding:0!important}.js [data-c=x]:not(.w){padding:16px 16px 18px!important;height:auto!important;aspect-ratio:auto!important}.js [data-c=x]:not(.w):not(.c-o){min-height:0!important}
-@media(hover:hover){.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,:has(>.c-o)):hover{border-color:var(--ac,#BF9148)!important;background:rgba(191,145,72,.07)!important}}
+@media(hover:hover){.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,.ux-o):hover{border-color:var(--ac,#BF9148)!important;background:rgba(191,145,72,.07)!important}}
 .js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):has(.ux-h:focus-visible){outline:2px solid var(--ac,#BF9148);outline-offset:3px}
 /* згорнута плитка: лише H2 (і ланцюжок обгорток до нього в ручних секціях) */
 .js .w[data-c=x]:not(.c-o)>:not(h2,.ux-wb,.ux-tp),.js [data-c=x]:not(.w):not(.c-o) :not(h2,h2 *,:has(h2),.ux-wb,.ux-tp){display:none!important}
 .js [data-c=x]:not(.w):not(.c-o) :has(h2){display:block!important;position:static!important;padding:0!important;margin:0!important;border:0!important;min-height:0!important;max-width:none!important;background:none!important;transform:none!important}
 .js [data-c=x] h2{position:static!important;margin:0!important;padding:48px 0 0!important;font-size:clamp(1.18rem,1.02rem + .55vw,1.5rem)!important;line-height:1.2!important;text-align:start!important;letter-spacing:0!important}
-.js [data-c=x].c-o h2,.js [data-c=x]:has(.c-o) h2{margin-bottom:16px!important}
+.js [data-c=x].c-o h2{margin-bottom:16px!important}
 @media(max-width:479px){.js [data-c=x]:not(.c-o) h2{font-size:1.06rem!important;hyphens:auto;-webkit-hyphens:auto}}/* дві плитки в ряд на 360–402 px: довгі назви без розриву посеред слова (QA 03.11.2026) */
 .js [data-c=x] h2::before,.js [data-c=x] h2::after{content:none!important}
 .ux-h{display:block;width:100%;margin:0;padding:0 26px 0 0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -835,6 +840,9 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
 #calc .sum li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
 #calc .sum li span{color:var(--mu)}
 #calc .sum li em{font-style:normal;color:var(--tx);white-space:nowrap}
+/* «що входить у ціну» під назвою рядка і схеми оплати під сумою (опитування 28.11.2026; тексти — CAS_CI у calc.v1.js); рядок оплати стоїть завжди — без ремонту / будівництва невидимий (висота та сама) */
+#calc .sum li span{flex:1 1 14rem;min-width:0}#calc .sum li .ci{display:block;margin-top:2px;font-size:var(--fs-small);line-height:1.35;opacity:.8}
+#calc .sum #cPay{color:var(--tx)}#calc .sum #cPay.gh{visibility:hidden}
 
 /* ── Широкі екрани (Михайло 03.11.2026: «щоб усе читабельно було на різних девайсах»). Флюїдний масштаб:
    до 1366 px — як було (корінь 16 px); далі корінь росте до ~19 px на 1920, ~22 px на 2560 (стеля 24 px) → усі rem/em
@@ -857,6 +865,7 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
   .sch-tel svg,.sch-mtel svg{width:1rem;height:1rem}
   .sch-kab::after{width:1.25rem;height:1.25rem}
   .sch-cta,.sch-tel,.sch-lang a,.sch-lang span{min-height:2.5rem}
+  .sch-tel{min-width:max(44px,2.5rem);min-height:max(44px,2.5rem)}
   .sch-cta{padding:0 1.15rem}
   /* форми, квіз, гід, стаття — у rem замість px */
   html body form{max-width:34rem}

@@ -85,9 +85,10 @@ export async function isStaffClient(env, c) {
   if (isAdmin(env, c)) return true;
   try {
     if (await env.DB.prepare('SELECT 1 FROM staff WHERE client_id = ? AND active = 1').bind(c.id).first()) return true;
-    // запрошення, яке привʼяжеться при першому запиті (functions/_roles.js findStaff) — одразу видаємо сесію працівника
+    // запрошення, яке привʼяжеться при першому запиті, або другий акаунт того самого працівника (functions/_roles.js findStaff) —
+    // одразу видаємо сесію працівника (7 днів)
     const tg = tgOf(c), email = verifiedEmail(c), phone = verifiedPhone(c);
-    return !!(tg || email || phone) && !!await env.DB.prepare(`SELECT 1 FROM staff WHERE client_id IS NULL AND active = 1
+    return !!(tg || email || phone) && !!await env.DB.prepare(`SELECT 1 FROM staff WHERE active = 1
         AND ((tg_id IS NOT NULL AND tg_id = ?1) OR (email IS NOT NULL AND email = ?2) OR (phone IS NOT NULL AND phone = ?3))`).bind(tg, email, phone).first();
   } catch { return false; }
 }

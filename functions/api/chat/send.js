@@ -7,7 +7,7 @@
 // Закрита розмова від нового повідомлення знову відкривається для бота; у стані staff (відповідає людина) лишається staff.
 import { idsArg, IN_IDS, json, readJSON } from '../../_lib.js';
 import { limited } from '../../_rate.js';
-import { ChatError, FILE_RE, L, addMessage, botCounts, capConversation, clean, isCapped, lim, notifyNewChat, session, workHours, wrap } from '../../_chat.js';
+import { ChatError, FILE_RE, L, addMessage, botCounts, capConversation, clean, isCapped, lim, notifyNewChat, session, wrap } from '../../_chat.js';
 
 export const onRequestPost = ({ request, env, waitUntil }) => wrap(async () => {
   let d;
@@ -43,8 +43,9 @@ export const onRequestPost = ({ request, env, waitUntil }) => wrap(async () => {
       limit = 'conv';
     }
   }
-  // перше повідомлення розмови → «нова розмова» адмінам у Telegram: 10:00–20:00 Київ — одразу, інакше — черга розкладу (functions/_chat.js)
-  if (!s.notified_at && workHours(new Date())) {
+  // перше повідомлення розмови → «нова розмова» власнику й менеджерам у Telegram одразу, у будь-який час (29.11.2026: «вечір і вихідні —
+  // сповіщати одразу»; зранку ще й зведення «За ніч / вихідні» — functions/_leads.js runOffhours). Збій — підбере черга розкладу.
+  if (!s.notified_at) {
     const p = notifyNewChat(env, s.id).catch(e => console.log('chat notify', e && e.message));
     if (typeof waitUntil === 'function') waitUntil(p); else await p;
   }

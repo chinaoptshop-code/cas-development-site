@@ -316,20 +316,17 @@ await it('воркер мовчить > 3 хв → online: false у start і pol
 });
 
 describe('Чат: «нова розмова» адмінам у Telegram');
-await it('перше повідомлення: 10:00–20:00 Київ — одразу, поза вікном — черга; одне повідомлення на розмову', async () => {
-  const { runChatNotices, workHours } = await import('../../functions/_chat.js');
+await it('перше повідомлення — одразу в будь-який час (29.11.2026: вечір і вихідні теж); черга — запасна; одне повідомлення на розмову', async () => {
+  const { runChatNotices } = await import('../../functions/_chat.js');
   bot.reset();
   const C = await start(env, { lang: 'de', page: '/de/' });
   await send(C, { text: 'Hallo <script>alert(1)</script> ' + 'x'.repeat(300) });
   const row = () => q1('SELECT * FROM chat_sessions WHERE sid = ?', C.sid);
   const sent = () => bot.calls.filter(c => c.method === 'sendMessage' && /Нова розмова/.test(c.text));
-  if (workHours(new Date())) { ok((await row()).notified_at, 'у робочий час — одразу'); eq(sent().length, 2); }
-  else { eq((await row()).notified_at, null, 'поза вікном — у черзі'); eq(sent().length, 0); }
-  await DB.prepare('UPDATE chat_sessions SET notified_at = NULL WHERE sid = ?').bind(C.sid).run();
+  ok((await row()).notified_at, 'одразу, незалежно від години'); eq(sent().length, 2);
+  await DB.prepare('UPDATE chat_sessions SET notified_at = NULL WHERE sid = ?').bind(C.sid).run(); // ніби надіслати не вдалося
   bot.reset();
-  eq((await runChatNotices(env, new Date('2026-11-23T21:00:00Z'))).quiet, true, '23:00 Київ — тиша');
-  eq(sent().length, 0);
-  const r = await runChatNotices(env, new Date('2026-11-23T10:00:00Z'));
+  const r = await runChatNotices(env, new Date('2026-11-23T21:00:00Z')); // 23:00 Київ — черга теж розбирається одразу
   ok(r.sent >= 1, JSON.stringify(r));
   const cid = (await row()).id;
   const m = sent().find(c => c.text.includes('#' + cid));
