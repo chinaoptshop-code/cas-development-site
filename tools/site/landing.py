@@ -714,7 +714,7 @@ def hero_html(p):
     if p.get('hero_img'):  # перший екран з фото (rich.hero_bg): .hx — фон, текст поверх
         hx = 'hx hx-home' if p['slug'] == 'index' else 'hx'  # головні: нижчий hero без рядка довіри (Михайло 05.11.2026)
         o = [crumbs, f'<div class="{hx}">' + richsec.hero_bg(p['hero_img'], full=p['slug'] == 'index'), '<div class="w hero">']
-        if p['slug'] == 'index':  # головна (9 мов): лише H1 + рядок; .btns після обробки ліду прибирає ux._light_hero (Михайло 08.11.2026 — hero без кнопок)
+        if p['slug'] == 'index':  # головна (10 мов): H1 + рядок + «Подзвонити»; «Порахувати» (вікно заявки) додає ux._light_hero (Михайло 30.11.2026; до того — hero без кнопок, 08.11.2026)
             o += [f'  <h1>{e(p["h1"])}</h1>'] + ([f'  <div class="price">{e(p["price"])}</div>'] if p.get('price') else []) + [_lead_p(p), '  <div class="btns">',
                   f'    <a class="btn" href="tel:+380978667755">{e(leadform._call(p["lang"])[0])}</a>', '  </div>']
             return o + ['</div></div>\n']
