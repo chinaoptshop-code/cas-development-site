@@ -39,7 +39,7 @@
      "srcset": "/img/p/1N5oaUn_7eYM7i-400.webp 400w, /img/p/1N5oaUn_7eYM7i-900.webp 900w",
      "alt": "غرفة معيشة مع مدفأة — Petrivtsi House, مشروع CAS Development",
      "name": "Petrivtsi House",
-     "loc": "بيتريفتسي · 320 م²"
+     "loc": "منزل خاص"
     },
     {
      "href": "/proekty/hoda-estate",
@@ -47,7 +47,7 @@
      "srcset": "/img/p/1f3m1_qf4mDosh-400.webp 400w, /img/p/1f3m1_qf4mDosh-900.webp 900w",
      "alt": "غرفة المعيشة — Hoda Estate, مشروع CAS Development",
      "name": "Hoda Estate",
-     "loc": "الكاربات · 180 م²"
+     "loc": "منزل ريفي"
     },
     {
      "href": "/proekty/usa-house",
@@ -55,7 +55,7 @@
      "srcset": "/img/p/1vWmbYVTmViGgW-400.webp 400w, /img/p/1vWmbYVTmViGgW-900.webp 900w",
      "alt": "غرفة المعيشة — USA House, مشروع CAS Development",
      "name": "USA House",
-     "loc": "الولايات المتحدة · 420 م²"
+     "loc": "منزل خاص"
     },
     {
      "href": "/proekty/pidgirland",
@@ -63,7 +63,7 @@
      "srcset": "/img/p/1IPpJjg5VkUVC8-400.webp 400w, /img/p/1IPpJjg5VkUVC8-900.webp 900w",
      "alt": "غرفة المعيشة — Pidgirland, مشروع CAS Development",
      "name": "Pidgirland",
-     "loc": "منطقة كييف · 260 م²"
+     "loc": "منزل خاص"
     },
     {
      "href": "/proekty/hodos-villa",
@@ -71,7 +71,7 @@
      "srcset": "/img/p/1xskjqBvCXgXuL-400.webp 400w, /img/p/1xskjqBvCXgXuL-900.webp 900w",
      "alt": "غرفة الطعام — Hodos Villa, مشروع CAS Development",
      "name": "Hodos Villa",
-     "loc": "كييف · 500 م²"
+     "loc": "فيلا"
     },
     {
      "href": "/proekty/linden-penthouse",
@@ -79,7 +79,55 @@
      "srcset": "/img/p/1WCwE-qMQJujwW-400.webp 400w, /img/p/1WCwE-qMQJujwW-900.webp 900w",
      "alt": "غرفة المعيشة — Linden Penthouse, مشروع CAS Development",
      "name": "Linden Penthouse",
-     "loc": "كييف · 210 م²"
+     "loc": "بنتهاوس"
+    },
+    {
+     "href": "/proekty/tetris-hall",
+     "img": "img/p/1xqY1KZo2JY5xq-900.webp",
+     "srcset": "/img/p/1xqY1KZo2JY5xq-400.webp 400w, /img/p/1xqY1KZo2JY5xq-900.webp 900w",
+     "alt": "Tetris Hall — شقة نفّذتها CAS Development",
+     "name": "Tetris Hall",
+     "loc": "شقة"
+    },
+    {
+     "href": "/proekty/monpark",
+     "img": "img/p/1jKOiN3xyCjZCL-900.webp",
+     "srcset": "/img/p/1jKOiN3xyCjZCL-400.webp 400w, /img/p/1jKOiN3xyCjZCL-900.webp 900w",
+     "alt": "Monpark — مطعم Monpark",
+     "name": "Monpark",
+     "loc": "مطعم وتراس"
+    },
+    {
+     "href": "/proekty/office-chicago",
+     "img": "img/p/16fKqdFifd2emf-900.webp",
+     "srcset": "/img/p/16fKqdFifd2emf-400.webp 400w, /img/p/16fKqdFifd2emf-900.webp 900w",
+     "alt": "Office Chicago، مجمع شيكاغو السكني، كييف — مكتب بجدران خضراء وتوزيع للمناطق دون جدران صمّاء",
+     "name": "Office Chicago",
+     "loc": "مكتب"
+    },
+    {
+     "href": "/proekty/smart-villa",
+     "img": "img/p/1kHF6cjS291puf-900.webp",
+     "srcset": "/img/p/1kHF6cjS291puf-400.webp 400w, /img/p/1kHF6cjS291puf-900.webp 900w",
+     "alt": "Smart Villa — فيلا بمساحة 170 م² مع مسبح ومنطقة استرخاء",
+     "name": "Smart Villa",
+     "loc": "فيلا"
+    },
+    {
+     "href": "/proekty/dubai-villa",
+     "img": "img/p/1uBxYPk7W36Rp0-900.webp",
+     "srcset": "/img/p/1uBxYPk7W36Rp0-400.webp 400w, /img/p/1uBxYPk7W36Rp0-900.webp 900w",
+     "alt": "Dubai Villa، دبي، الإمارات — فيلا في دبي",
+     "name": "Dubai Villa",
+     "loc": "فيلا"
+    },
+    {
+     "href": "/proekty/kitana-beach",
+     "img": "img/p/1A9yy4nI-gf9h3-900.webp",
+     "srcset": "/img/p/1A9yy4nI-gf9h3-400.webp 400w, /img/p/1A9yy4nI-gf9h3-900.webp 900w",
+     "alt": "Kitana Beach، بودروم، تركيا — منتجع شاطئي",
+     "name": "Kitana Beach",
+     "loc": "منتجع شاطئي"
     }
    ],
    "spacious": true
