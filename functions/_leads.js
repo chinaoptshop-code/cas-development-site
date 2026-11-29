@@ -8,6 +8,7 @@ import { delReady, dict, notDel } from './_lib.js';
 import { CRM_URL, SLA_MIN, alertIds, escHtml as esc, fmtMin, kyiv, kyivMidnight, notifyStaff, ownerIds, parseUtc, sqlTime, tg } from './_alerts.js';
 import { noTable } from './_roles.js';
 import { touchText } from './_client_msgs.js';
+import { pickChats } from './_tgprefs.js';
 import { refHostLabel } from './_refhost.js';
 
 // ===== робочий час: Пн–Пт 10:00–20:00 за Києвом =====
@@ -72,8 +73,10 @@ const noCol = e => /no such column|has no column/i.test(String(e && e.message ||
 const dm = date => date.slice(8, 10) + '.' + date.slice(5, 7);
 const count = (list, key) => { const m = new Map(); for (const o of list) { const k = key(o); m.set(k, (m.get(k) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1]); };
 const lines = (pairs, n = 10) => pairs.slice(0, n).map(([k, v]) => `• ${esc(k)}: ${v}`);
-async function sendChats(env, chats, text, kb) {
+// pref — вид для особистих налаштувань (functions/_tgprefs.js: remind | digest), null — усім
+async function sendChats(env, chats, text, kb, pref = null) {
   let n = 0;
+  if (pref) chats = await pickChats(env, chats.map(String), pref);
   for (const chat of chats) if (await tg(env, 'sendMessage', { chat_id: String(chat), text, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...(kb ? { reply_markup: kb } : {}) })) n++;
   return n;
 }
@@ -127,9 +130,9 @@ export async function runIdle(env, now = new Date()) {
     const s = await env.DB.prepare('SELECT s.role, s.tg_id, c.provider, c.provider_id, c.tg_id AS ctg FROM staff s LEFT JOIN clients c ON c.id = s.client_id WHERE s.id = ?').bind(sid).first().catch(() => null);
     const chats = s ? [s.tg_id, s.provider === 'telegram' ? s.provider_id : null, s.ctg].filter(Boolean).map(String) : [];
     if (s && (s.role === 'owner' || chats.some(c => ownSet.has(c)))) continue; // власник отримає загальний список
-    sent += await notifyStaff(env, sid, text(list), leadBtns(list));
+    sent += await notifyStaff(env, sid, text(list), leadBtns(list), 'remind');
   }
-  sent += await sendChats(env, own, text(due), leadBtns(due));
+  sent += await sendChats(env, own, text(due), leadBtns(due), 'remind');
   return { due: due.length, sent, numbers: due.map(o => o.number) };
 }
 const ST_UK = { new: 'Нова', in_work: 'В роботі', quote_sent: 'Розрахунок' };
@@ -198,7 +201,7 @@ export async function runMonthly(env, now = new Date(), force = false) {
   const name = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'][+pm.slice(5) - 1] + ' ' + pm.slice(0, 4);
   const text = !s.total ? `📉 <b>Чому втрачаємо — ${name}</b>\n\nВідмов із причиною не було.`
     : [`📉 <b>Чому втрачаємо — ${name}</b>`, '', `Відмов: <b>${s.total}</b>`, '', '<b>Причини</b>', ...lines(s.by_reason), '', '<b>Канал</b>', ...lines(s.by_channel), '', '<b>Звідки прийшли</b>', ...lines(s.by_host)].join('\n');
-  return { due: true, month: pm, sent: await sendChats(env, ownerIds(env), text, crmKb), stats: s };
+  return { due: true, month: pm, sent: await sendChats(env, ownerIds(env), text, crmKb, 'digest'), stats: s };
 }
 
 // ===== тижневий звіт власнику =====
@@ -248,7 +251,7 @@ export async function runWeekly(env, now = new Date(), force = false) {
   }
   const fromDate = addDays(monday, -7), toDate = addDays(monday, -1);
   const s = await weekStats(env, kyivMidnight(fromDate), kyivMidnight(monday), now);
-  return { due: true, from: fromDate, to: toDate, sent: await sendChats(env, ownerIds(env), weekText(s, fromDate, toDate), crmKb), stats: s };
+  return { due: true, from: fromDate, to: toDate, sent: await sendChats(env, ownerIds(env), weekText(s, fromDate, toDate), crmKb, 'digest'), stats: s };
 }
 
 // ===== вечір і вихідні: о 10:00 найближчого робочого дня — одне зведення «За ніч / вихідні» =====
@@ -274,5 +277,5 @@ export async function runOffhours(env, now = new Date()) {
     C.length ? '' : null, ...C.slice(0, 20).map(c => `• 💬 #${c.id} · ${esc((c.lang || 'uk').toUpperCase())} · ${esc(cut(c.page || '/', 60))}${c.order_id ? ' · є заявка' : ''}`),
     C.length > 20 ? `…і ще ${C.length - 20}` : null].filter(v => v != null).join('\n');
   const kb = { inline_keyboard: [...L.filter(o => o.kind === 'lead').slice(0, 6).map(o => [{ text: `📋 ${o.number}`, callback_data: `l:${o.id}:v` }]), [{ text: '📋 Відкрити CRM', url: CRM_URL }]] };
-  return { due: true, leads: L.length, chats: C.length, sent: await sendChats(env, await alertIds(env), text, kb) };
+  return { due: true, leads: L.length, chats: C.length, sent: await sendChats(env, await alertIds(env), text, kb, 'digest') };
 }

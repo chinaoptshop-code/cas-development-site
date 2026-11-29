@@ -346,7 +346,9 @@ await it('handoff → стан waiting і сповіщення власнику 
   const msgs = bot.calls.filter(c => c.method === 'sendMessage');
   eq(msgs.length, 2); ok(/потрібна людина/.test(msgs[0].text)); ok(msgs[0].text.includes('&lt;b&gt;'), 'текст у Telegram екранується');
   ok(/Великий обʼєкт/.test(msgs[0].text)); eq((await q1('SELECT handoff_reason FROM chat_sessions WHERE sid = ?', Q.sid)).handoff_reason, 'big_project');
-  ok(msgs[0].reply_markup.inline_keyboard[0][0].url.endsWith(`/kabinet/admin?cs=${last.id}#chat`)); eq(msgs[0].reply_markup.inline_keyboard[0][0].text, '💬 Відкрити розмову');
+  const open = msgs[0].reply_markup.inline_keyboard.flat().find(b => b.url); // 29.11.2026: ще й кнопки «Повернути боту», «Закрити», «Створити заявку» (c:<id>:…)
+  ok(open.url.endsWith(`/kabinet/admin?cs=${last.id}#chat`)); eq(open.text, '💬 Відкрити розмову');
+  ok(msgs[0].reply_markup.inline_keyboard.flat().some(b => b.callback_data === `c:${last.id}:b`) && /reply/.test(msgs[0].text), 'кнопки й підказка «reply»');
   eq((await poll(Q)).data.state, 'waiting');
   // повторний handoff не дублює сповіщення
   await send(Q, { text: 'Ще питання' });
@@ -390,7 +392,7 @@ await it('перше повідомлення — одразу в будь-як�
   const cid = (await row()).id;
   const m = sent().find(c => c.text.includes('#' + cid));
   ok(m, 'повідомлення про цю розмову'); ok(m.text.includes('&lt;script&gt;') && !m.text.includes('<script>'), 'екранується'); ok(/DE · \/de\//.test(m.text));
-  ok(m.text.length < 600, 'лише перші ~200 знаків'); ok(m.reply_markup.inline_keyboard[0][0].url.includes('/kabinet/admin?cs='));
+  ok(m.text.length < 600, 'лише перші ~200 знаків'); ok(m.reply_markup.inline_keyboard.flat().some(b => b.url && b.url.includes('/kabinet/admin?cs=')));
   bot.reset();
   await send(C, { text: 'Ще' });
   eq((await runChatNotices(env, new Date('2026-11-23T10:05:00Z'))).sent, 0, 'друге повідомлення — без нового сповіщення');

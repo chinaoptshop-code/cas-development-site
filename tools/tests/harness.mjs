@@ -38,14 +38,23 @@ export function freshDB(upTo) {
 }
 
 // ===== мок fetch: Telegram Bot API, каталог Оздоби, n8n =====
-export const bot = { calls: [], reset() { this.calls = []; } };
+// bot.files: file_id → {path, bytes, size?} — для getFile і завантаження /file/bot<token>/<path> (файли з Telegram, functions/_botx.js)
+export const bot = { calls: [], files: {}, downloads: 0, reset() { this.calls = []; } };
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (url.startsWith('https://tg.test/file/')) {
+    bot.downloads++;
+    const path = url.split('/').slice(5).join('/'), f = Object.values(bot.files).find(v => v.path === path);
+    return f ? new Response(f.bytes, { headers: { 'content-length': String(f.bytes.length) } }) : new Response('not found', { status: 404 });
+  }
   if (url.startsWith('https://tg.test/')) {
     const method = url.split('/').pop(), body = JSON.parse(init.body || '{}');
     bot.calls.push({ method, ...body });
-    const result = method === 'sendMessage' ? { message_id: bot.calls.length } : method === 'getWebhookInfo' ? { url: '' } : true;
+    const gf = method === 'getFile' ? bot.files[body.file_id] : null;
+    if (method === 'getFile' && !gf) return new Response(JSON.stringify({ ok: false, description: 'file not found' }), { status: 400 });
+    const result = method === 'sendMessage' ? { message_id: bot.calls.length } : method === 'getWebhookInfo' ? { url: '' }
+      : gf ? { file_id: body.file_id, file_size: gf.size ?? gf.bytes.length, file_path: gf.path } : true;
     return new Response(JSON.stringify({ ok: true, result }), { headers: { 'content-type': 'application/json' } });
   }
   if (url.includes('/assets/ozdoba/catalog.json')) return new Response(readFileSync(join(ROOT, 'assets/ozdoba/catalog.json')));

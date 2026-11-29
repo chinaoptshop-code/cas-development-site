@@ -10,7 +10,7 @@
 import { json } from '../../_lib.js';
 import { need } from '../../_roles.js';
 import { TOO_MANY, staffLimited } from '../../_rate.js';
-import { ChatError, L, fileName, limits, putFile, readCapped, storage, typeOf, wrap } from '../../_chat.js';
+import { ChatError, readCapped, staffFile, wrap } from '../../_chat.js';
 
 export const onRequestPost = ({ request, env }) => wrap(async () => {
   const { x, error } = await need(request, env, 'chat.reply');
@@ -20,30 +20,9 @@ export const onRequestPost = ({ request, env }) => wrap(async () => {
   if (!s) throw new ChatError('Розмову не знайдено', 404);
   if (await staffLimited(env, request, x, 'chat')) return json({ error: TOO_MANY }, 429);
   const len0 = Number(request.headers.get('content-length') || 0);
-  const st = await storage(env, len0);
-  const lim = limits(env, st.full);
   let raw = request.headers.get('x-file-name') || '';
   try { raw = decodeURIComponent(raw); } catch { /* як є */ }
-  const name = fileName(raw);
-  if (!name) throw new ChatError('Немає імені файлу');
-  const t = typeOf(name, request.headers.get('content-type'));
-  if (!t) throw new ChatError('Такий тип файлу не надсилаємо (HTML, SVG, скрипти — ні)', 415, { unsupported: true });
-  const big = { r2: lim.r2, max: lim.file, ...(st.full ? { store_full: true } : {}) };
-  const tooBig = () => new ChatError(lim.r2 ? 'Файл завеликий: до 10 МБ' : 'Файл завеликий: без сховища — до 1,5 МБ. Надішліть посиланням або через месенджер', 413, { too_big: true, ...big });
-  if (len0 > lim.file) throw tooBig();
-  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_files WHERE session_id = ? AND role = 'staff'").bind(s.id).first();
-  if ((cnt && cnt.n) >= L.filesSess) throw new ChatError(`У розмові вже ${L.filesSess} файлів від вас — більше надішліть посиланням`, 413, { too_many: true });
-  let bytes;
-  try { bytes = await readCapped(request, lim.file); } catch (e) { if (e instanceof ChatError && e.status === 413) throw tooBig(); throw e; }
-  if (!bytes.length) throw new ChatError('Порожній файл');
-  if (!t.sig(bytes)) throw new ChatError('Вміст файлу не відповідає його типу', 415, { mismatch: true });
-  const u = await env.DB.prepare("UPDATE chat_sessions SET bytes = bytes + ?1, last_at = datetime('now') WHERE id = ?2 AND bytes + ?1 <= ?3").bind(bytes.length, s.id, lim.session).run();
-  if (!u.meta.changes) throw new ChatError('Ліміт файлів у цій розмові вичерпано — надішліть посиланням або через месенджер', 413, { session_full: true, max: lim.session });
-  const toR2 = st.r2 && st.used + bytes.length <= st.cap;
-  if (lim.r2 && !toR2 && bytes.length > L.fileD1) {
-    await env.DB.prepare('UPDATE chat_sessions SET bytes = bytes - ? WHERE id = ?').bind(bytes.length, s.id).run();
-    throw tooBig();
-  }
-  const id = await putFile(env, s, { name, mime: t.mime, kind: t.kind, role: 'staff' }, bytes, toR2);
-  return json({ ok: true, file_id: id, name, mime: t.mime, kind: t.kind, size: bytes.length });
+  // типи, сигнатури, ліміти й бюджет розмови — staffFile (functions/_chat.js; той самий шлях — файл із Telegram, functions/_botx.js)
+  const f = await staffFile(env, s, raw, request.headers.get('content-type'), len0, max => readCapped(request, max));
+  return json({ ok: true, file_id: f.id, name: f.name, mime: f.mime, kind: f.kind, size: f.size });
 });

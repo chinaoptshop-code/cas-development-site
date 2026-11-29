@@ -7,7 +7,7 @@
 // Закрита розмова від нового повідомлення знову відкривається для бота; у стані staff (відповідає людина) лишається staff.
 import { idsArg, IN_IDS, json, readJSON } from '../../_lib.js';
 import { limited } from '../../_rate.js';
-import { ChatError, FILE_RE, L, addMessage, botCounts, capConversation, clean, isCapped, lim, notifyNewChat, session, wrap } from '../../_chat.js';
+import { ChatError, FILE_RE, L, addMessage, botCounts, capConversation, clean, isCapped, lim, notifyNewChat, session, tgFollow, wrap } from '../../_chat.js';
 
 export const onRequestPost = ({ request, env, waitUntil }) => wrap(async () => {
   let d;
@@ -47,6 +47,11 @@ export const onRequestPost = ({ request, env, waitUntil }) => wrap(async () => {
   // сповіщати одразу»; зранку ще й зведення «За ніч / вихідні» — functions/_leads.js runOffhours). Збій — підбере черга розкладу.
   if (!s.notified_at) {
     const p = notifyNewChat(env, s.id).catch(e => console.log('chat notify', e && e.message));
+    if (typeof waitUntil === 'function') waitUntil(p); else await p;
+  }
+  // розмову веде людина з Telegram (відповіла reply на сповіщення, migrations/0025): нове від клієнта — їй туди ж, не частіше ніж раз на 20 с
+  if (s.tg_follow) {
+    const p = tgFollow(env, s.id).catch(e => console.log('chat follow', e && e.message));
     if (typeof waitUntil === 'function') waitUntil(p); else await p;
   }
   return json({ ok: true, id, state: limit ? (state === 'staff' ? 'staff' : 'waiting') : state, limit });

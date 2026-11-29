@@ -9,9 +9,10 @@
 // Вміст повідомлень і файлів — недовірені дані: ніде не стає розміткою (віконце й адмінка — textContent / esc), воркер — лише як дані.
 import { bad, dict, hexOf, json, nextLeadNumber, normalizePhone, same, sha256, str } from './_lib.js';
 import { alertIds, kyiv, notifyNew, tg, escHtml } from './_alerts.js';
+import { pickChats } from './_tgprefs.js';
 import { refHost } from './_refhost.js';
 import { IN_IDS, idsArg } from './_lib.js';
-import { noTable } from './_roles.js';
+import { audit, noTable } from './_roles.js';
 import { ipKey } from './_rate.js';
 
 export const LANGS = ['uk', 'ru', 'en', 'es', 'zh', 'pl', 'de', 'fr', 'pt', 'ar'];
@@ -434,12 +435,22 @@ export async function leadFromChat(env, s, { phone, name, by, waitUntil } = {}) 
   return { id, number };
 }
 
-// Сповіщення про чат власнику й менеджерам (ті самі адресати, що й заявки — alertIds) з URL-кнопкою «Відкрити розмову» в адмінці
-export async function notifyChat(env, text, id) {
+// Сповіщення про чат власнику й менеджерам (ті самі адресати, що й заявки — alertIds) з кнопками (29.11.2026, README адмінки, розділ 27):
+// відповісти клієнту — reply на це повідомлення в Telegram (functions/_botx.js), «🤖 Повернути боту», «✖️ Закрити розмову», «📝 Створити заявку»,
+// «🔕 Менше сповіщень» і URL «Відкрити розмову». callback_data — лише номер розмови й код дії (c:<id>:<b|x|l|v>).
+// kind: 'chat' — «нова розмова» (працівник може вимкнути в /settings), 'human' — «потрібна людина» / ліміт (не вимикається).
+export const REPLY_HINT = '↩️ Відповісти клієнту — reply на це повідомлення';
+export const chatKb = (id, human = true) => ({ inline_keyboard: [
+  ...(human ? [[{ text: '🤖 Повернути боту', callback_data: `c:${id}:b` }, { text: '✖️ Закрити розмову', callback_data: `c:${id}:x` }]] : []),
+  [{ text: '📝 Створити заявку', callback_data: `c:${id}:l` }, { text: '🔕 Менше сповіщень', callback_data: 's:m' }],
+  [{ text: '💬 Відкрити розмову', url: ADMIN_URL(id) }],
+] });
+export async function notifyChat(env, text, id, kind = 'human') {
   try {
     let n = 0;
-    for (const chat of await alertIds(env)) if (await tg(env, 'sendMessage', { chat_id: chat, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
-      reply_markup: { inline_keyboard: [[{ text: '💬 Відкрити розмову', url: ADMIN_URL(id) }]] } })) n++;
+    const chats = await pickChats(env, await alertIds(env), kind);
+    for (const chat of chats) if (await tg(env, 'sendMessage', { chat_id: chat, text: text + '\n\n' + REPLY_HINT, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
+      reply_markup: chatKb(id, kind === 'human') })) n++;
     return n;
   } catch (e) { console.log('notifyChat', e && e.message); return 0; }
 }
@@ -554,20 +565,117 @@ export async function notifyNewChat(env, id) {
   const t = first && first.text ? str(first.text, 200) : '';
   const text = [`💬 <b>Нова розмова в чаті на сайті</b> #${s.id}`, `${escHtml((s.lang || 'uk').toUpperCase())} · ${escHtml(s.page || '/')}${s.ref_host ? ' · з ' + escHtml(s.ref_host) : ''}`,
     t ? `«${escHtml(t)}${first.text.length > 200 ? '…' : ''}»` : null, files && files.n ? `📎 файлів: ${files.n}` : null].filter(Boolean).join('\n');
-  return notifyChat(env, text, s.id);
+  return notifyChat(env, text, s.id, 'chat');
 }
 // черга «нових розмов» (до 20 за запуск, найстаріші спершу); розмови старші за 3 доби — лише позначаємо, без повідомлення
 export async function runChatNotices(env, at = new Date()) {
+  let out;
   try {
     await env.DB.prepare("UPDATE chat_sessions SET notified_at = datetime('now') WHERE notified_at IS NULL AND last_user_id > 0 AND created_at < datetime('now', '-3 days')").run();
     const { results } = await env.DB.prepare('SELECT id FROM chat_sessions WHERE notified_at IS NULL AND last_user_id > 0 ORDER BY id LIMIT 20').all();
     let sent = 0;
     for (const r of results) sent += (await notifyNewChat(env, r.id)) ? 1 : 0;
-    return { quiet: false, due: results.length, sent };
+    out = { quiet: false, due: results.length, sent };
   } catch (e) {
     if (noTable(e)) return { skipped: 'no_migration' };
     throw e;
   }
+  // запасний прохід (migrations/0025): нове від клієнта в розмові, яку веде людина з Telegram, не переслане через ліміт частоти
+  try {
+    const { results } = await env.DB.prepare('SELECT id FROM chat_sessions WHERE tg_follow IS NOT NULL AND last_user_id > tg_follow_upto ORDER BY id LIMIT 20').all();
+    let n = 0;
+    for (const r of results) n += await tgFollow(env, r.id, at.getTime());
+    out.follow = n;
+  } catch (e) { if (!noTable(e)) throw e; }
+  return out;
+}
+
+// ===== людина відповідає (адмінка «Чат» і Telegram — functions/_botx.js) =====
+// Відповідь людини: текст і / або файли, завантажені staffFile (role staff, ще без повідомлення). Стан staff: бот у розмові більше не відповідає,
+// доки не повернуть «боту». Кидає ChatError з текстом для людини. via — 'admin' | 'telegram' (у журнал аудиту).
+export async function staffReply(env, request, x, s, text, fileIds = [], via = 'admin') {
+  const fids = [...new Set((fileIds || []).map(String).filter(v => FILE_RE.test(v)))];
+  if (fids.length > L.filesMsg) throw new ChatError(`В одному повідомленні — до ${L.filesMsg} файлів`, 422);
+  text = clean(text || '', L.botText);
+  let mine = [];
+  if (fids.length) mine = (await env.DB.prepare(`SELECT id FROM chat_files WHERE session_id = ? AND role = 'staff' AND message_id IS NULL AND id ${IN_IDS}`).bind(s.id, idsArg(fids)).all()).results.map(r => r.id);
+  if (fids.length && mine.length !== fids.length) throw new ChatError('Файл не знайдено — завантажте ще раз', 404);
+  if (!text && !mine.length) throw new ChatError('Порожня відповідь', 422);
+  const id = await addMessage(env, s, 'staff', text, { author: str(x.name, 80) });
+  if (mine.length) await env.DB.prepare(`UPDATE chat_files SET message_id = ? WHERE session_id = ? AND role = 'staff' AND message_id IS NULL AND id ${IN_IDS}`).bind(id, s.id, idsArg(mine)).run();
+  await env.DB.prepare(`UPDATE chat_sessions SET state = 'staff', answered_upto = last_user_id, lock_until = NULL, typing_until = NULL, staff_seen_id = ?,
+      last_at = datetime('now') WHERE id = ?`).bind(id, s.id).run();
+  await audit(env, request, x, 'chat.reply', 'chat', s.id, null, { message: id, ...(mine.length ? { files: mine.length } : {}), ...(via !== 'admin' ? { via } : {}) });
+  return { id, files: mine.length };
+}
+
+// Файл від людини: ті самі типи, сигнатури, ліміти й бюджет розмови, що й у POST /api/admin/chat-upload (функцію кличуть обидва).
+// len — заявлений розмір (content-length / file_size з Telegram) — перевіряємо ДО завантаження; read(max) — байти, не більше max.
+export async function staffFile(env, s, rawName, mimeHint, len, read) {
+  const st = await storage(env, len || 0);
+  const lim = limits(env, st.full);
+  const name = fileName(rawName);
+  if (!name) throw new ChatError('Немає імені файлу');
+  const t = typeOf(name, mimeHint);
+  if (!t) throw new ChatError('Такий тип файлу не надсилаємо (HTML, SVG, скрипти — ні)', 415, { unsupported: true });
+  const big = { r2: lim.r2, max: lim.file, ...(st.full ? { store_full: true } : {}) };
+  const tooBig = () => new ChatError(lim.r2 ? 'Файл завеликий: до 10 МБ' : 'Файл завеликий: без сховища — до 1,5 МБ. Надішліть посиланням або через месенджер', 413, { too_big: true, ...big });
+  if (len > lim.file) throw tooBig();
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_files WHERE session_id = ? AND role = 'staff'").bind(s.id).first();
+  if ((cnt && cnt.n) >= L.filesSess) throw new ChatError(`У розмові вже ${L.filesSess} файлів від вас — більше надішліть посиланням`, 413, { too_many: true });
+  let bytes;
+  try { bytes = await read(lim.file); } catch (e) { if (e instanceof ChatError && e.status === 413) throw tooBig(); throw e; }
+  if (!bytes || !bytes.length) throw new ChatError('Порожній файл');
+  if (bytes.length > lim.file) throw tooBig();
+  if (!t.sig(bytes)) throw new ChatError('Вміст файлу не відповідає його типу', 415, { mismatch: true });
+  const u = await env.DB.prepare("UPDATE chat_sessions SET bytes = bytes + ?1, last_at = datetime('now') WHERE id = ?2 AND bytes + ?1 <= ?3").bind(bytes.length, s.id, lim.session).run();
+  if (!u.meta.changes) throw new ChatError('Ліміт файлів у цій розмові вичерпано — надішліть посиланням або через месенджер', 413, { session_full: true, max: lim.session });
+  const toR2 = st.r2 && st.used + bytes.length <= st.cap;
+  if (lim.r2 && !toR2 && bytes.length > L.fileD1) {
+    await env.DB.prepare('UPDATE chat_sessions SET bytes = bytes - ? WHERE id = ?').bind(bytes.length, s.id).run();
+    throw tooBig();
+  }
+  const id = await putFile(env, s, { name, mime: t.mime, kind: t.kind, role: 'staff' }, bytes, toR2);
+  return { id, name, mime: t.mime, kind: t.kind, size: bytes.length };
+}
+
+// Стан розмови («Повернути боту», «Закрити»): з розмови, яку вела людина, бот не перепитує сказане людині — відповідає лише на нове.
+// Повернули боту або закрили — пересилання в Telegram (tg_follow) припиняється.
+export async function setChatState(env, request, x, s, state, via = 'admin') {
+  if (!STATES.includes(state)) throw new ChatError('state: ' + STATES.join(' | '));
+  const handled = s.state === 'staff' && state === 'bot' ? ', answered_upto = last_user_id' : '';
+  await env.DB.prepare(`UPDATE chat_sessions SET state = ?, lock_until = NULL${handled}, last_at = datetime('now') WHERE id = ?`).bind(state, s.id).run();
+  if (state === 'bot' || state === 'closed') {
+    try { await env.DB.prepare('UPDATE chat_sessions SET tg_follow = NULL WHERE id = ?').bind(s.id).run(); } catch (e) { if (!noTable(e)) throw e; } // до 0025
+  }
+  await audit(env, request, x, 'chat.state', 'chat', s.id, { state: s.state }, { state, ...(via !== 'admin' ? { via } : {}) });
+}
+
+// ===== людина відповіла з Telegram: нове від клієнта — їй у Telegram (migrations/0025) =====
+// Не частіше ніж раз на FOLLOW_GAP с: що прийшло в паузі — наступним разом або запасним проходом розкладу (runChatNotices, кожні 5 хв).
+// «Порівняй і заміни» по tg_follow_upto: два запити поспіль не перешлють те саме двічі. Розмова повернулась боту / закрита — нічого.
+export const FOLLOW_GAP = 20;
+export async function tgFollow(env, sid, at = Date.now()) {
+  let s;
+  try { s = await env.DB.prepare('SELECT id, state, lang, page, tg_follow, tg_follow_at, tg_follow_upto, last_user_id FROM chat_sessions WHERE id = ?').bind(sid).first(); }
+  catch (e) { if (noTable(e)) return 0; throw e; }
+  if (!s || !s.tg_follow || !(s.last_user_id > s.tg_follow_upto)) return 0;
+  if (s.state === 'bot' || s.state === 'closed') {
+    await env.DB.prepare('UPDATE chat_sessions SET tg_follow = NULL WHERE id = ?').bind(s.id).run();
+    return 0;
+  }
+  const t = Math.floor(at / 1000);
+  const u = await env.DB.prepare('UPDATE chat_sessions SET tg_follow_at = ?1, tg_follow_upto = ?2 WHERE id = ?3 AND tg_follow_upto = ?4 AND (tg_follow_at IS NULL OR tg_follow_at <= ?5)')
+    .bind(t, s.last_user_id, s.id, s.tg_follow_upto, t - FOLLOW_GAP).run();
+  if (!u.meta.changes) return 0;
+  const { results } = await env.DB.prepare("SELECT id, text FROM chat_messages WHERE session_id = ? AND role = 'user' AND id > ? AND id <= ? ORDER BY id LIMIT 10")
+    .bind(s.id, s.tg_follow_upto, s.last_user_id).all();
+  if (!results.length) return 0;
+  const f = await env.DB.prepare(`SELECT COUNT(*) AS n FROM chat_files WHERE session_id = ? AND role = 'user' AND message_id ${IN_IDS}`).bind(s.id, idsArg(results.map(m => m.id))).first();
+  const text = [`💬 <b>Чат #${s.id}: нове від клієнта</b>`, ...results.filter(m => m.text).map(m => `«${escHtml(str(m.text, 700))}»`),
+    f && f.n ? `📎 файлів: ${f.n} — у розмові в адмінці` : null, '', REPLY_HINT].filter(v => v != null).join('\n');
+  const m = await tg(env, 'sendMessage', { chat_id: String(s.tg_follow), text: text.slice(0, 3900), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: chatKb(s.id, true) });
+  return m ? 1 : 0;
 }
 
 // ===== очищення за терміном (розклад /api/admin/lead-sla) =====
