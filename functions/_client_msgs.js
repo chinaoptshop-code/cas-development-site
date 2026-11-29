@@ -71,3 +71,33 @@ export function remindText(stage, project, projectId, lang, name) {
 export function reviewText(project, lang, name) {
   return `${hi(name, lang)}${t('review', lang).replace('{p}', project)}\n${GREVIEW}`;
 }
+
+// Ланцюжок касань (29.11.2026, functions/_leads.js, README адмінки — розділ 22): текст, який менеджер сам надсилає клієнту зі свого
+// месенджера через 3 і 7 днів після останнього контакту (сайт клієнту нічого не шле). Нейтрально: нагадати про себе, запропонувати
+// дзвінок або попередній розрахунок — без нових фактів, цін і обіцянок.
+const TOUCH = {
+  1: ['нагадуємо про себе щодо вашого звернення в CAS Development. Якщо питання ще актуальне — підкажіть, коли вам зручно коротко поговорити телефоном, або надішліть площу й побажання, і ми підготуємо попередній розрахунок.',
+    'напоминаем о себе по вашему обращению в CAS Development. Если вопрос ещё актуален — подскажите, когда вам удобно коротко поговорить по телефону, или пришлите площадь и пожелания, и мы подготовим предварительный расчёт.',
+    'just a quick follow-up on your enquiry to CAS Development. If it is still relevant, let us know a convenient time for a short call, or send us the area and your wishes and we will prepare a preliminary estimate.',
+    'le escribimos para dar seguimiento a su consulta a CAS Development. Si sigue interesado, díganos cuándo le viene bien una llamada breve, o envíenos la superficie y sus preferencias y le prepararemos una estimación preliminar.',
+    '关于您向 CAS Development 的咨询，我们跟进一下。如果您仍有需要，请告诉我们方便通话的时间，或发送面积和需求，我们将为您准备初步估算。',
+    'przypominamy się w sprawie Twojego zapytania do CAS Development. Jeśli temat jest nadal aktualny, daj znać, kiedy pasuje Ci krótka rozmowa telefoniczna, albo prześlij metraż i oczekiwania — przygotujemy wstępną wycenę.',
+    'wir melden uns kurz zu Ihrer Anfrage bei CAS Development. Wenn das Thema noch aktuell ist, sagen Sie uns gern, wann ein kurzes Telefonat passt, oder senden Sie uns Fläche und Wünsche – wir erstellen eine vorläufige Kalkulation.',
+    'nous revenons vers vous au sujet de votre demande à CAS Development. Si votre projet est toujours d’actualité, indiquez-nous quand un court appel vous convient, ou envoyez-nous la surface et vos souhaits : nous préparerons une estimation préliminaire.',
+    'voltamos a contactá-lo sobre o seu pedido à CAS Development. Se o assunto ainda for atual, diga-nos quando lhe dá jeito uma chamada breve, ou envie a área e as suas preferências e preparamos uma estimativa preliminar.',
+    'نتابع معك بخصوص استفسارك لدى CAS Development. إذا كان الموضوع لا يزال قائمًا، أخبرنا بالوقت المناسب لمكالمة قصيرة، أو أرسل لنا المساحة ورغباتك وسنُعدّ تقديرًا مبدئيًا.'],
+  2: ['хотіли уточнити, чи ще актуальне ваше звернення в CAS Development. Якщо так — із радістю зателефонуємо в зручний для вас час або порахуємо попередню вартість. Якщо плани змінилися — просто напишіть, і ми не турбуватимемо.',
+    'хотели уточнить, актуально ли ещё ваше обращение в CAS Development. Если да — с радостью позвоним в удобное для вас время или посчитаем предварительную стоимость. Если планы изменились — просто напишите, и мы не будем беспокоить.',
+    'we wanted to check whether your enquiry to CAS Development is still relevant. If so, we will gladly call you at a convenient time or prepare a preliminary cost estimate. If your plans have changed, just let us know and we will not disturb you.',
+    'queríamos saber si su consulta a CAS Development sigue vigente. Si es así, le llamaremos con gusto cuando le venga bien o le prepararemos un coste preliminar. Si sus planes han cambiado, díganoslo y no le molestaremos más.',
+    '想确认一下您向 CAS Development 的咨询是否仍有需要。如有需要，我们很乐意在您方便的时间致电，或为您计算初步费用。如果计划有变，请告诉我们，我们将不再打扰。',
+    'chcieliśmy upewnić się, czy Twoje zapytanie do CAS Development jest nadal aktualne. Jeśli tak — chętnie zadzwonimy w dogodnym terminie albo policzymy wstępny koszt. Jeśli plany się zmieniły, po prostu napisz, a nie będziemy przeszkadzać.',
+    'wir wollten nachfragen, ob Ihre Anfrage bei CAS Development noch aktuell ist. Wenn ja, rufen wir Sie gern zu einer passenden Zeit an oder berechnen die vorläufigen Kosten. Falls sich Ihre Pläne geändert haben, schreiben Sie uns einfach – dann melden wir uns nicht mehr.',
+    'nous souhaitions savoir si votre demande à CAS Development est toujours d’actualité. Si oui, nous vous appellerons volontiers au moment qui vous convient ou préparerons un coût préliminaire. Si vos projets ont changé, dites-le-nous simplement et nous ne vous dérangerons plus.',
+    'queríamos confirmar se o seu pedido à CAS Development ainda está atual. Se sim, teremos todo o gosto em ligar-lhe à hora que preferir ou em calcular um custo preliminar. Se os seus planos mudaram, basta dizer-nos e não voltaremos a incomodar.',
+    'أردنا التأكد مما إذا كان استفسارك لدى CAS Development لا يزال قائمًا. إذا كان كذلك، يسعدنا الاتصال بك في الوقت المناسب لك أو حساب تكلفة مبدئية. وإذا تغيّرت خططك، فقط أخبرنا ولن نزعجك.'],
+};
+export function touchText(step, lang, name) {
+  const L = langOf(lang);
+  return `${hi(name, L)}${(TOUCH[step === 2 ? 2 : 1])[LANGS.indexOf(L)]}\nCAS Development · cas-develop.com`;
+}

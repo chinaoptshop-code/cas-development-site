@@ -86,7 +86,7 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}
 .sch--tools .sch-nav a{letter-spacing:.08em}
 .sch--tools .sch-act{gap:6px}}
-@media(min-width:1380px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
 .sch-menu[hidden]{display:none!important}
 .sch-menu-in{max-width:640px;min-height:100%;margin:0 auto;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
@@ -369,7 +369,7 @@ main figcaption a{display:inline-block;padding-block:12px;margin-block:-12px}}
 .js :is([data-c=x]:not(.w),section:has(>.w[data-c=x]))+:not([data-c=x],section:has(>.w[data-c=x]),script,style){margin-top:32px!important}
 .js .w[data-c=x]{margin:0;max-width:none;padding:16px 16px 18px}
 .js section:has(>.w[data-c=x]){padding:0!important}
-@media(hover:hover){.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,:has(>.c-o)):hover{border-color:var(--ac,#BF9148)!important;background:rgba(191,145,72,.07)!important}}
+@media(hover:hover){.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])):not(.c-o,.ux-o):hover{border-color:var(--ac,#BF9148)!important;background:rgba(191,145,72,.07)!important}}
 .js .w[data-c=x]:not(.c-o)>:not(h2,.ux-wb,.ux-tp),.js [data-c=x]:not(.w):not(.c-o) :not(h2,h2 *,:has(h2),.ux-wb,.ux-tp){display:none!important}
 .js [data-c=x] h2{position:static!important;margin:0!important;padding:48px 0 0!important;font-size:clamp(1.18rem,1.02rem + .55vw,1.5rem)!important;line-height:1.2!important;text-align:start!important;letter-spacing:0!important}
 @media(max-width:479px){.js [data-c=x]:not(.c-o) h2{font-size:1.06rem!important;hyphens:auto;-webkit-hyphens:auto}}
@@ -514,6 +514,7 @@ html body .scf-svc-g{max-width:calc(var(--cw) - 4rem)}
 .sch-tel svg,.sch-mtel svg{width:1rem;height:1rem}
 .sch-kab::after{width:1.25rem;height:1.25rem}
 .sch-cta,.sch-tel,.sch-lang a,.sch-lang span{min-height:2.5rem}
+.sch-tel{min-width:max(44px,2.5rem);min-height:max(44px,2.5rem)}
 .sch-cta{padding:0 1.15rem}
 html body form{max-width:34rem}
 html body article:not(.pp){max-width:48rem}
