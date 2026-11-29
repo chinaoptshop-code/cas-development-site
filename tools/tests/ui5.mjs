@@ -148,7 +148,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('канбан: Alt+→ на «Скасовано» → вікно причини; Esc — без змін; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     const card = p.locator(`.kn-card[data-id="${I.kb}"]`);
     await card.waitFor({ timeout: 8000 }); await card.focus(); await p.keyboard.press('Alt+ArrowRight');
     await lostDlg(p, `kanban-${k}`);
@@ -167,7 +167,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('список: вибір «Скасовано» → вікно; «Скасувати» — вибір повертається; причина → закрито', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'table'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     const sel = w < 600 ? `.kn-card[data-id="${I.list}"] [data-st]` : `tr[data-id="${I.list}"] [data-st]`;
     await p.waitForSelector(sel, { timeout: 8000 });
     await p.selectOption(sel, 'cancelled');
@@ -181,7 +181,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('масові дії: «Скасовано» з однією причиною на всі; «Не цікаво» — через те саме вікно', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     await p.click('[data-pick]');
     for (const id of [I.b1, I.b2]) await p.click(`[data-sel="${id}"]`);
     await p.selectOption('[data-bs]', 'cancelled');
@@ -200,7 +200,7 @@ for (const w of [402, 1440]) for (const th of ['dark', 'light']) {
   });
   await check('картка: поля причини лише при «Скасовано», без причини — не зберігається', 'MGR', '/kabinet/admin#crm', w, th, async p => {
     await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
-    await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(1200); // плавний перехід списку (View Transitions) — до кінця
+    await p.reload({ waitUntil: 'networkidle' }); // без очікування: вікно причини саме чекає кінця переходу списку (View Transitions)
     await p.locator(`.kn-card[data-id="${I.card}"] b`).first().click();
     await p.waitForSelector('dialog[open] [name=status]');
     if (await p.isVisible('dialog[open] [name=lost_reason]')) throw new Error('поле причини видно до «Скасовано»');

@@ -251,3 +251,5 @@
 .adm .lost-dlg .lost-r .pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;cursor:pointer}
 .adm .lost-dlg .lost-r input{accent-color:var(--brass)}
 .adm .lost-dlg .btn{min-height:44px}
+/* Канбан на сенсорних екранах (29.11.2026): підказка про клавіатуру (Alt + ←/→, «/», N) зайва — ховаємо; на ПК лишається */
+@media (pointer:coarse){.adm .kn-help.kn-kbd{display:none}}

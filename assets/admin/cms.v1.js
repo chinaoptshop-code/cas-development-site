@@ -12,7 +12,11 @@
     if (!document.startViewTransition || reduced()) { fn(); return; }
     var t = document.startViewTransition(fn); // перерваний перехід (поворот екрана, зміна розміру) — не помилка
     [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () { /* noop */ }); });
+    VT = t; t.finished.then(function () { if (VT === t) VT = null; }, function () { if (VT === t) VT = null; });
   };
+  // модальне вікно — лише після кінця переходу: знімки View Transitions малюються поверх top layer (вікно «Причина відмови» було б перекрите ~300 мс)
+  var VT = null;
+  var afterVT = function (fn) { if (VT && VT.finished) VT.finished.then(fn, fn); else fn(); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var money = function (n, cur) { return n == null ? 'за запитом' : new Intl.NumberFormat('uk-UA').format(n) + ' ' + ({ USD: '$', EUR: '€' }[cur] || '₴'); };
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -596,8 +600,10 @@
           fin({ lost_reason: r, lost_note: n });
         };
         d.oncancel = function (e) { e.preventDefault(); fin(null); };
-        d.showModal();
-        var first = $('input[type=radio]', d); if (first) first.focus();
+        afterVT(function () {
+          d.showModal();
+          var first = $('input[type=radio]', d); if (first) first.focus();
+        });
       });
     }
     // зміна стадії з канбану / списку: для «Скасовано» — спершу причина (відмова у вікні → нічого не змінюємо)
@@ -779,7 +785,7 @@
       var canBulk = can(S.board === 'lead' ? 'leads.edit' : 'orders.edit');
       // масові дії на канбані: «Вибрати кілька» → прапорці на картках і «вся колонка»; далі — та сама панель, що в таблиці
       list.innerHTML = '<div class="row kn-top">' + (canBulk ? '<button type="button" class="pill kn-pick" data-pick aria-pressed="' + PICK + '">' + (PICK ? 'Готово' : 'Вибрати кілька') + '</button>' : '') +
-        '<p class="kn-help muted">' + (PICK ? 'Торкніться карток, які треба змінити разом, — унизу зʼявляться дії: стадія, відповідальний, «Не цікаво».'
+        '<p class="kn-help muted' + (PICK ? '' : ' kn-kbd') + '">' + (PICK ? 'Торкніться карток, які треба змінити разом, — унизу зʼявляться дії: стадія, відповідальний, «Не цікаво».'
           : 'Перетягніть картку або виберіть її й натисніть <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>, щоб змінити стадію. <kbd>/</kbd> — пошук, <kbd>N</kbd> — нова заявка.') + '</p></div><p class="sr" data-live aria-live="polite"></p>' +
         '<div class="kn kn-' + S.board + (PICK ? ' pick' : '') + '">' + cols.map(function (k) {
         var rs = br.filter(function (r) { return r.status === k || (!BT[r.status] && k === 'new'); });

@@ -278,6 +278,19 @@ await it('typing і release; порожня відповідь — 422; нева
   eq((await botCall('POST', '/api/bot/chat', { sid: 'z', reply_to: it3, text: 'x' })).status, 400);
   eq((await botCall('POST', '/api/bot/chat', { sid: 'a'.repeat(32), reply_to: it3, text: 'x' })).status, 404);
 });
+await it('handoff small_job (29.11.2026): простий запит — стан waiting, сповіщення з підписом «зорієнтуйте по ціні» і reason воркера', async () => {
+  const S = await start(env, { lang: 'uk', page: '/remont-vannoi' });
+  await send(S, { text: 'Скільки коштує ремонт ванної 6 м²?' });
+  bot.reset();
+  const l = (await q1('SELECT last_user_id FROM chat_sessions WHERE sid = ?', S.sid)).last_user_id;
+  const r = await botCall('POST', '/api/bot/chat', { sid: S.sid, reply_to: l, text: 'Менеджер зорієнтує по ціні', handoff: true, handoff_reason: 'small_job', reason: 'санвузол 6 м², лише ремонт' });
+  eq([r.status, r.data.state], [200, 'waiting']);
+  const m = bot.calls.filter(c => c.method === 'sendMessage');
+  ok(m.length >= 1 && m.every(x => /потрібна людина/.test(x.text) && /Простий запит — зорієнтуйте клієнта по ціні/.test(x.text) && /санвузол 6 м²/.test(x.text)), m[0] && m[0].text);
+  eq((await q1('SELECT handoff_reason FROM chat_sessions WHERE sid = ?', S.sid)).handoff_reason, 'small_job');
+  const { HANDOFF } = await import('../../functions/_chat.js');
+  ok(HANDOFF.small_job && !HANDOFF.vip, 'код у переліку, невідомий — ні');
+});
 await it('handoff → стан waiting і сповіщення власнику й менеджерам у Telegram з посиланням на розмову', async () => {
   bot.reset();
   const last = (await q1('SELECT last_user_id, id FROM chat_sessions WHERE sid = ?', Q.sid));
