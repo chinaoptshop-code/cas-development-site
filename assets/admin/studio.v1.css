@@ -115,3 +115,10 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
   .st-skel i,.skel-kn i{animation:none}
   ::view-transition-old(admview),::view-transition-new(admview){animation:none}
 }
+/* «Акаунти, що входили на сайт» і підказка «входила іншим способом» (29.11.2026; studio.v1.js accFind): кнопки ≥ 44 px */
+.adm .acc-find{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.adm .acc-find .row{gap:8px;flex-wrap:wrap}.adm .acc-find input[type=search]{flex:1;min-width:12rem}
+.adm .acc-res{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.adm .acc-res li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.adm .acc-find .btn,.adm .st-hint .btn{min-height:44px}
+.adm .st-hint{margin-top:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-size:var(--fs-small)}

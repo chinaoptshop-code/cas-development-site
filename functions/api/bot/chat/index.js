@@ -11,7 +11,7 @@
 //   reply_to — id ОСТАННЬОГО повідомлення відвідувача з pending: якщо відтоді прийшло нове — 409 {conflict, last_user_id} (перечитати чергу).
 //   Стан staff або closed — 409 {state} (людина вже веде розмову). Стеля: розмова (L.convAnswers) — 409 {limit: 'conv'} і розмова переходить до людини;
 //   доба (L.dayAnswers) — 409 {limit: 'day'}. Голос понад L.voiceConv на розмову — аудіо не зберігаємо, текст лишається ({audio_dropped: true}).
-//   handoff: true — стан waiting і сповіщення (handoff_reason: asks_human | big_project | complaint | complex | other; reason — коротко своїми словами) власнику й менеджерам у Telegram.
+//   handoff: true — стан waiting і сповіщення (handoff_reason: asks_human | big_project | complaint | complex | small_job | other; reason — коротко своїми словами) власнику й менеджерам у Telegram.
 // POST {sid, typing: true} — «друкує…» ще 30 с і продовжити блокування; POST {sid, release: true} — зняти блокування без відповіді.
 import { bad, json, readJSON, str } from '../../../_lib.js';
 import { ChatError, HANDOFF, L, addMessage, botCounts, capConversation, clean, dayCount, dayFull, dayInc, estimateOf, handoff, isCapped, lim, messages, now, putFile, setPing, wrap } from '../../../_chat.js';

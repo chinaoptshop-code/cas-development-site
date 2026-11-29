@@ -189,3 +189,9 @@ dialog.tm-sheet::backdrop{background:rgba(10,8,6,.5)}
 .tm-sh p{margin:0;overflow-wrap:anywhere}
 .tm-f{display:grid;gap:4px}
 .tm-f textarea{width:100%;min-height:88px;font:inherit;font-size:1rem;padding:10px 12px;border-radius:12px}
+/* Поля входу (Telegram / за номером) на світлій «польовій» темі (29.11.2026): шаблон кабінету малює поля темними (var(--ink)) — тут
+   кольори з змінних цієї теми, щоб «Номер телефону» не був чорною плямою на світлій картці */
+.tm-page .field label,.tm-page .acc-ph label{color:var(--tm-ink)}
+.tm-page .field input,.tm-page .field select,.tm-page .field textarea,.tm-page .acc .field input{background:var(--tm-card);color:var(--tm-ink);border:1px solid var(--tm-line)}
+.tm-page .field input::placeholder{color:var(--tm-mut)}
+.tm-page .field input:focus{outline:2px solid var(--tm-acc);outline-offset:-1px;border-color:transparent}

@@ -391,4 +391,14 @@ await it('контакти: імпорт, масові дії, архів і т�
   eq(r.data.created, 1); const row = await q1("SELECT type, status FROM partners WHERE name = 'Тип-пастка'"); eq([row.type, row.status], ['other', 'new'], 'невідомі тип і статус → типові');
 });
 
+describe('Безпека: видалення заявок (29.11.2026)');
+await it('право leads.delete — лише власник і менеджер; решта ролей — ні; клієнт і вимкнений — 401/403', async () => {
+  const { ROLES } = await import('../../functions/_roles.js');
+  eq(Object.keys(ROLES).filter(r => ROLES[r].perms.includes('leads.delete')).sort(), ['manager', 'owner']);
+  const id = (await call(env, 'POST', '/api/admin/crm', { cookie: ck.OWNER, body: { name: 'Тест видалення', phone: '0670001010' } })).data.id;
+  for (const c of [ck.DES, ck.EVE]) ok([401, 403].includes((await call(env, 'PATCH', '/api/admin/crm', { cookie: c, body: { id, delete: { reason: 'test' } } })).status));
+  eq((await call(env, 'PATCH', '/api/admin/crm', { body: { id, delete: { reason: 'test' } } })).status, 401);
+  eq((await call(env, 'PATCH', '/api/admin/crm', { cookie: ck.OWNER, body: { id, delete: { reason: 'test' } } })).status, 200);
+});
+
 if (process.argv[1] && process.argv[1].endsWith('sec.mjs')) process.exit(report() ? 1 : 0);

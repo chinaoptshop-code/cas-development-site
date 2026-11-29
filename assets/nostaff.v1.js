@@ -23,7 +23,10 @@
     }
     sec.appendChild(el('h2', null, area === 'admin' ? 'Панель CRM — для власника й менеджерів студії' : 'Кабінет — для працівників студії'));
     sec.appendChild(el('p', null, 'Ви увійшли як ' + who(c) + '. Для цього акаунта доступу працівника немає.'));
-    sec.appendChild(el('p', 'acc-wait', 'Попросіть власника додати цей спосіб входу у «Персонал» (Telegram id, пошту Google або номер) — або увійдіть тим способом, який ви йому дали.'));
+    var w = el('p', 'acc-wait', 'Попросіть власника додати цей спосіб входу у «Персонал» (Telegram id або номер) — або увійдіть тим способом, який ви йому дали.');
+    sec.appendChild(w);
+    // Google згадуємо лише коли вхід через нього увімкнено (GOOGLE_CLIENT_ID, /api/config)
+    if (window.CASAccount && window.CASAccount.config) window.CASAccount.config().then(function (cfg) { if (cfg && cfg.googleClientId) w.textContent = 'Попросіть власника додати цей спосіб входу у «Персонал» (Telegram id, пошту Google або номер) — або увійдіть тим способом, який ви йому дали.'; });
     var row = el('p', 'row'), b = el('button', 'btn', 'Увійти іншим способом'), a = el('a', 'btn ghost', 'До кабінету клієнта');
     b.type = 'button'; a.href = '/kabinet';
     b.onclick = function () { b.disabled = true; window.CASAccount.logout().then(function () { location.reload(); }, function () { b.disabled = false; }); };

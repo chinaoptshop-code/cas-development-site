@@ -3,7 +3,7 @@
 // Кожен адмін має хоч раз натиснути «Start» у боті, інакше Telegram не дозволить йому писати.
 // Таблиці й поля — migrations/0006_lead_alerts.sql; інструкція — tools/admin/README.md, «Сповіщення про заявки».
 // TELEGRAM_API_BASE — лише для локальних тестів (мок Bot API); у продакшні не задається.
-import { hmac, sha256 } from './_lib.js';
+import { hmac, notDel, sha256 } from './_lib.js';
 import { refHost, refHostLabel } from './_refhost.js';
 
 export const CRM_URL = 'https://cas-develop.com/kabinet/admin#crm';
@@ -198,7 +198,7 @@ export async function staffIdByTg(env, tgId) {
 // (позначка «власнику»), друге — лише менеджерам і адмінам (якщо крім власника нікого немає — нікому).
 export async function runSla(env, now = new Date()) {
   const { results } = await env.DB.prepare(`SELECT * FROM orders o WHERE o.status = 'new' AND o.taken_at IS NULL AND o.reminders < ?
-      AND o.created_at <= ? AND o.created_at >= ? AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new')
+      AND o.created_at <= ? AND o.created_at >= ?${await notDel(env)} AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new')
       ORDER BY o.id LIMIT 50`)
     .bind(MAX_REMINDERS, sqlTime(new Date(now - SLA_MIN * 60000)), sqlTime(new Date(now - 7 * 86400000))).all();
   const due = results.filter(o => o.reminders === 0 || (o.reminded_at && now - parseUtc(o.reminded_at) >= REPEAT_MIN * 60000));
@@ -221,7 +221,7 @@ export async function runSla(env, now = new Date()) {
 export async function dayStats(env, date) {
   const from = kyivMidnight(date), to = new Date(from.getTime() + 36 * 3600000);
   const end = kyivMidnight(kyiv(to).date); // наступна київська північ (враховує перехід на літній/зимовий час)
-  const { results } = await env.DB.prepare(`SELECT o.* FROM orders o WHERE o.created_at >= ? AND o.created_at < ?
+  const { results } = await env.DB.prepare(`SELECT o.* FROM orders o WHERE o.created_at >= ? AND o.created_at < ?${await notDel(env)}
       AND EXISTS (SELECT 1 FROM tg_alerts a WHERE a.order_id = o.id AND a.kind = 'new') ORDER BY o.id`)
     .bind(sqlTime(from), sqlTime(end)).all();
   const taken = results.filter(o => o.taken_at && o.reaction_min != null);

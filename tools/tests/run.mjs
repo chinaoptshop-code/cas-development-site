@@ -965,5 +965,7 @@ await import('./chat.mjs');
 await import('./staffacc.mjs');
 // CRM v5 «після заявки» (29.11.2026, migrations/0023): причина відмови, нагадування, ланцюжок касань, звіти, вечір і вихідні — спільний звіт
 await import('./crm5.mjs');
+// CRM v6 (29.11.2026, migrations/0024): видалення заявок, кошик 30 днів, очищення, бот — спільний звіт
+await import('./crm6.mjs');
 
 process.exit(report() ? 1 : 0);
