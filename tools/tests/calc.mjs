@@ -111,8 +111,9 @@ it('головний сценарій: дизайн + ремонт + меблю�
 });
 it('10 мов: калькулятор на сторінці, конфіг однаковий за структурою; плитки, уточнення й поля — у розмітці', () => {
   PAGES.forEach(f => { const c = cfg(f), h = html(f);
-    eq([c.it, c.df, c.x, c.rn, c.mx], [C.it, C.df, C.x, C.rn, C.mx], f);
-    eq(Object.keys(c.rl).sort(), ['arch', 'box', 'dz', 'full', 'furn', 'key', 'land', 'office', 'plan', 'reno'], f + ': назви рядків');
+    eq([c.it, c.df, c.xk, c.rn, c.mx], [C.it, C.df, C.xk, C.rn, C.mx], f);
+    eq(Object.keys(c.rl).sort(), ['arch', 'box', 'dz', 'full', 'furn', 'hotel', 'key', 'land', 'office', 'plan', 'reno', 'rest', 'shop'], f + ': назви рядків');
+    if (new Set(Object.values(c.rl)).size !== Object.keys(c.rl).length) throw new Error(f + ': однакові назви рядків');
     ['bad', 'mxn', 'mn', 'est', 'frm', 'msg', 'sv', 'pl', 'nb', 'nm', 'hn'].forEach(k => { if (!c[k]) throw new Error(f + ': немає ' + k); });
     // тип будинку: ключі = rates.HOUSE у тому ж порядку, назва в кожної мови; у розмітці — підпис ряду й порожній #cHt (кнопки будує JS з конфігу)
     eq([c.hi, c.ht.map(h => h[0])], ['build', HT_KEYS], f + ': типи будинку');
@@ -120,7 +121,8 @@ it('10 мов: калькулятор на сторінці, конфіг одн
     if (f !== 'kalkuliator-remontu' && f !== 'ru/kalkulyator-remonta' && /[А-Яа-яІіЇїЄєҐґ]/.test(c.hn + c.ht.map(h => h[1]).join(''))) throw new Error(f + ': кирилиця в назвах типів');
     if (!/<div role="group" aria-labelledby="cHtL" data-h="build" hidden><span class="cl" id="cHtL">[^<]{3,}<\/span><div class="seg g2 g3" id="cHt"><\/div><\/div>/.test(h)) throw new Error(f + ': немає ряду «Тип будинку»');
     eq((h.match(/<button type="button" data-k="/g) || []).length, 6, f + ': плитки');
-    eq((h.match(/<button type="button" data-p="/g) || []).length, 7, f + ': варіанти (3 пакети + 2 ремонти + 2 будівництва)');
+    eq((h.match(/<button type="button" data-p="/g) || []).length, 10, f + ': варіанти (3 пакети + 5 ремонтів + 2 будівництва)');
+    eq((h.match(/<span data-x="(build|reno)" aria-hidden="true">[^<]{10,}<\/span>/g) || []).length, 2, f + ': обидва пояснення p.cx у розмітці');
     eq((h.match(/data-k="reno" aria-pressed="true"/g) || []).length, 1, f + ': типовий вибір — ремонт');
     if (/<select|id="cFurn"|id="cKind"/.test(h.slice(h.indexOf('<section id="calc"'), h.indexOf('id="cCfg"')))) throw new Error(f + ': лишився список/прапорець');
     ['id="cArea"', 'id="cLand"', 'id="cPick"', 'id="cIt"', 'id="cV"'].forEach(x => { if (!h.includes(x)) throw new Error(f + ': немає ' + x); });
@@ -128,7 +130,10 @@ it('10 мов: калькулятор на сторінці, конфіг одн
     if (/≈/.test(tiles) || (tiles.match(/<small data-nofx>/g) || []).length !== 6) throw new Error(f + ': на плитках друга валюта (JS показує лише $ — текст стрибне) або немає data-nofx');
   });
   eq(C.it.map(t => t[0]), ['design', 'reno', 'furn', 'build', 'arch', 'land']);
-  eq(C.it.flatMap(t => t[1]).sort(), Object.keys(R).sort(), 'позиції покривають рівно ставки rates.py — нічого зайвого');
+  // варіанти = ставки rates.py + комерція без ставки (Михайло 23.11.2026: «ставки — лише наявні, решта за кошторисом»): нових сум немає
+  eq(C.it.flatMap(t => t[1]).sort(), [...Object.keys(R), 'rest', 'hotel', 'shop'].sort(), 'позиції — ставки rates.py + комерція без ставки');
+  ['rest', 'hotel', 'shop'].forEach(k => eq([ctx.casRate(k, 0), ctx.casRate(k, 1), casCost(k, 0, 100)], [null, null, null], k + ': без ставки'));
+  eq(JSON.parse(JSON.stringify(C.xk)), [['reno', 'build', 'key', 'box']], 'несумісне — лише ремонт ↔ під ключ');
 });
 it('Європа: ремонт $850, дизайн мін. $4 000, меблювання $400; офіс, планувальний, повний, ландшафт — за кошторисом', () => {
   const r = rows({ R: 1, sel: { design: 'dz', reno: 'reno', furn: 'furn' }, a: 10, s: 0 });
@@ -144,9 +149,32 @@ it('варіанти — у межах однієї позиції: один п�
   eq(brief(rows({ R: 0, sel: { build: 'box' }, a: 150, s: 0 })), [['box', 90000, false]]);
   eq(brief(rows({ R: 0, sel: { reno: 'nope', design: 'reno' }, a: 100, s: 0 })), [], 'чужий ключ варіанта — рядка немає');
 });
-it('ремонт і будівництво разом не рахуються (одна площа): із групи — лише перша позиція', () => {
+// «Коробка + ремонт» разом і комерція (Михайло 23.11.2026, опитування: «ставки — лише наявні, решта за кошторисом»)
+it('коробка + ремонт: обидва рядки на ту саму площу, сума = коробка + ремонт (100 м²: $60 000 + $55 000 = $115 000)', () => {
+  const r = rows({ R: 0, sel: { reno: 'reno', build: 'box' }, a: 100, s: 0 });
+  eq([brief(r), r.s, r.est, r.n], [[['reno', 55000, false], ['box', 60000, false]], 115000, false, 2]); eq(r.s, r.rows.reduce((t, x) => t + x.v, 0), 'сума рядків');
+  const e = rows({ R: 1, sel: { reno: 'reno', build: 'box', design: 'dz' }, a: 100, s: 0 }); // Європа: дизайн $4 500 + ремонт $85 000 + коробка $90 000
+  eq([brief(e), e.s], [[['dz', 4500, false], ['reno', 85000, false], ['box', 90000, false]], 179500]);
+  const t = rows({ R: 0, sel: { reno: 'reno', build: 'box' }, a: 100, s: 0, t: 'frame' }); // тип будинку діє лише на коробку
+  eq([t.rows.map(x => [x.key, x.v, x.t || '']), t.s], [[['reno', 55000, ''], ['box', 35000, 'frame']], 90000]);
+});
+it('під ключ + ремонт: оздоблення вже в «під ключ» — рядок ремонту не рахується (одна площа)', () => {
   const r = rows({ R: 0, sel: { reno: 'reno', build: 'key', furn: 'furn' }, a: 100, s: 0 });
-  eq([brief(r), r.s, r.n], [[['reno', 55000, false], ['furn', 25000, false]], 80000, 2]);
+  eq([brief(r), r.s, r.n], [[['furn', 25000, false], ['key', 110000, false]], 135000, 2]);
+  eq(JSON.parse(JSON.stringify(ctx.casCalcOff(C, { reno: 'office', build: 'key' }))), { reno: 1 }); eq(JSON.parse(JSON.stringify(ctx.casCalcOff(C, { reno: 'rest', build: 'box' }))), {});
+});
+it('комерція: ресторан / кафе, готель, магазин / салон — рядок «за кошторисом», без суми; дизайн і меблювання — за своїми ставками', () => {
+  ['rest', 'hotel', 'shop'].forEach(k => { for (const Rg of [0, 1]) {
+    const r = rows({ R: Rg, sel: { reno: k }, a: 100, s: 0 });
+    eq([brief(r), r.s, r.est, r.n], [[[k, null, false]], 0, true, 1], k + '/' + Rg); // лише «за кошторисом» → без суми й без речення «Це нижня межа…» (note() у calc.v1.js, перевірка — interact.mjs)
+  } });
+  const d = rows({ R: 0, sel: { design: 'dz', reno: 'rest', furn: 'furn' }, a: 200, s: 0 }); // 200 м²: дизайн $6 000 + меблювання $50 000, ремонт ресторану — за кошторисом
+  eq([brief(d), d.s, d.est], [[['dz', 6000, false], ['rest', null, false], ['furn', 50000, false]], 56000, true]);
+  const eu = rows({ R: 1, sel: { design: 'dz', reno: 'hotel' }, a: 50, s: 0 }); eq([brief(eu), eu.s, eu.est], [[['dz', 4000, true], ['hotel', null, false]], 4000, true], 'Європа: мінімум дизайну $4 000');
+  eq([rows({ R: 0, sel: { reno: 'office' }, a: 100, s: 0 }).s, rows({ R: 1, sel: { reno: 'office' }, a: 100, s: 0 }).est], [35000, true], 'офіс: $350, Європа — за кошторисом');
+  eq([ctx.casCalcName(C, 'rest', ''), ctx.casCalcName(C, 'hotel', ''), ctx.casCalcName(C, 'shop', ''), ctx.casCalcName(C, 'reno', '')], ['Ремонт ресторану / кафе', 'Ремонт готелю', 'Ремонт магазину / салону', 'Ремонт квартири / будинку']);
+  PAGES.forEach(f => { const c = cfg(f), sv = ctx.casCalcSvc(c, [c.rl.full, c.rl.shop, ctx.casCalcName(c, 'box', 'lstk'), c.rl.furn, c.rl.arch, c.rl.land], c.eu);
+    if (sv.length > 200) throw new Error(f + ': data-service ' + sv.length); });
 });
 it('ландшафт у сотках разом із позиціями за м²: своя площа, сума — разом', () => {
   const r = rows({ R: 0, sel: { build: 'key', arch: 'arch', design: 'dz', furn: 'furn', land: 'land' }, a: 120, s: 12.5 });
@@ -171,7 +199,9 @@ it('посилання ?k=…: старі значення списку виби
   eq(pick('remont'), { reno: 'reno' }); eq(pick('office'), { reno: 'office' }); eq(pick('house'), { build: 'box' }); eq(pick('housekey'), { build: 'key' });
   eq(pick('design'), { design: 'dz' }); eq(pick('arch'), { arch: 'arch' }); eq(pick('land'), { land: 'land' });
   eq(pick('design,remont,furn'), { design: 'dz', reno: 'reno', furn: 'furn' }); eq(pick(' Full , office '), { design: 'full', reno: 'office' });
-  eq(pick('plan,design'), { design: 'plan' }, 'варіант важливіший за назву позиції'); eq(pick('remont,housekey'), { reno: 'reno' }, 'несумісні — лишається перша');
+  eq(pick('plan,design'), { design: 'plan' }, 'варіант важливіший за назву позиції');
+  eq(pick('remont,house'), { reno: 'reno', build: 'box' }, 'коробка + ремонт'); eq(pick('remont,housekey'), { build: 'key' }, 'під ключ + ремонт — лише під ключ');
+  eq(pick('rest'), { reno: 'rest' }); eq(pick('design,hotel'), { design: 'dz', reno: 'hotel' }); eq(pick('shop,box'), { reno: 'shop', build: 'box' });
   eq(pick(''), {}); eq(pick(null), {}); eq(pick('<script>,__proto__,constructor'), {});
 });
 
@@ -236,7 +266,7 @@ it('посилання ?k=house&t=<тип>: тип — лише зі списк�
 it('заявка містить тип: назва позиції «… · тип» (10 мов) і data-service ≤ 200 знаків', () => {
   eq(fx.casCalcName(C, 'box', 'frame'), 'Будівництво будинку (коробка) · Каркасний деревʼяний');
   eq(fx.casCalcName(C, 'key', 'sip'), 'Будинок під ключ з оздобленням · СІП-панелі');
-  eq([fx.casCalcName(C, 'box', ''), fx.casCalcName(C, 'box', 'nope'), fx.casCalcName(C, 'reno', undefined)], ['Будівництво будинку (коробка)', 'Будівництво будинку (коробка)', 'Ремонт квартири під ключ']);
+  eq([fx.casCalcName(C, 'box', ''), fx.casCalcName(C, 'box', 'nope'), fx.casCalcName(C, 'reno', undefined)], ['Будівництво будинку (коробка)', 'Будівництво будинку (коробка)', 'Ремонт квартири / будинку']);
   eq(fx.casCalcSvc(C, [fx.casCalcName(C, 'key', 'lstk'), C.rl.arch], 'Україна'), 'Калькулятор: Будинок під ключ з оздобленням · Каркасний металевий (ЛСТК) + Архітектурний проєкт будинку · Україна');
   eq(fx.casCalcSvc(C, [], 'Європа'), 'Калькулятор: Європа');
   PAGES.forEach(f => { const c = cfg(f);
@@ -246,6 +276,25 @@ it('заявка містить тип: назва позиції «… · ти�
       if (sv.length > 200 || !sv.includes(h[1])) throw new Error(f + ': data-service ' + sv.length + ' — ' + sv);
     }));
   });
+});
+// «Що входить у ціну» і схеми оплати (Михайло, опитування 28.11.2026): тексти — CAS_CI (блок calc-i18n, пише calc.py), лише факти CLAUDE.md
+it('«що входить»: підпис є в позицій зі складом (ремонт, офіс, меблювання, пакети дизайну, коробка, під ключ, архпроєкт) і немає в ландшафту й комерції; 10 мов', () => {
+  const CI = JSON.parse(JSON.stringify(ctx.CAS_CI)), LG = ['uk', 'ru', 'en', 'es', 'zh', 'pl', 'de', 'fr', 'pt', 'ar'];
+  eq(Object.keys(CI).sort(), [...LG].sort());
+  const WITH = ['reno', 'office', 'furn', 'plan', 'dz', 'full', 'box', 'key', 'arch'];
+  LG.forEach(l => {
+    eq(Object.keys(CI[l]).sort(), [...WITH, 'pay'].sort(), l + ': ключі');
+    WITH.forEach(k => { if (!CI[l][k] || CI[l][k].length < 8 || CI[l][k].length > 170) throw new Error(l + '/' + k + ': ' + CI[l][k]); if (/\$\d/.test(CI[l][k])) throw new Error(l + '/' + k + ': ціна в підписі'); });
+    ['land', 'rest', 'hotel', 'shop'].forEach(k => { if (CI[l][k]) throw new Error(l + '/' + k + ': підпис без складу'); });
+    if (!/50\/50.*50\/30\/20.*50\/40\/10.*10\s?%/.test(CI[l].pay)) throw new Error(l + ': схеми оплати ' + CI[l].pay);
+    if (l !== 'uk' && l !== 'ru' && /[А-Яа-яІіЇїЄєҐґ]/.test(JSON.stringify(CI[l]))) throw new Error(l + ': кирилиця');
+  });
+  eq(CI.uk.reno, 'роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом'); eq(CI.uk.furn, 'меблі й комплектація; побутова техніка входить');
+  eq(CI.uk.arch, 'ескізний + робочий АР і КР; ОВ, ВК, ЕО, генплан — за завданням');
+  const js = read('assets/calc.v1.js');
+  if (!/ci = x\.v != null && CI\[x\.key\]/.test(js)) throw new Error('підпис — лише для рядка зі ставкою (x.v != null)');
+  if (!/pv = !!\(S\.reno \|\| S\.build\)/.test(js)) throw new Error('рядок оплати — лише з ремонтом або будівництвом');
+  execFileSync('python3', [join(ROOT, 'tools/site/calc.py'), '--check'], { stdio: 'pipe', cwd: join(ROOT, 'tools/site') });
 });
 const SRV = await import(join(ROOT, 'functions/_rates.js'));
 it('сервер (functions/_rates.js): HOUSE = rates-блок; rateOf / cost з типом = casRate / casCost; без типу — як раніше', () => {
@@ -277,7 +326,7 @@ it('Python (rates.cost, calc.py) = JS (casCost) на сітці послуг × 
   const py = JSON.parse(execFileSync('python3', ['-c', `
 import sys, json; sys.path.insert(0, ${JSON.stringify(join(ROOT, 'tools/site'))})
 import rates, calc
-assert calc.RATE == rates.RATES and calc.PKG['dz'][:2] == rates.RATES['dz'] and calc.FURN == rates.RATES['furn']
+assert {k: v for k, v in calc.RATE.items() if v} == rates.RATES and all(calc.RATE[k] is None for k in calc.COMM) and calc.PKG['dz'][:2] == rates.RATES['dz'] and calc.FURN == rates.RATES['furn']
 print(json.dumps({k: [[rates.cost(k, R, a) for a in ${JSON.stringify(areas)}] for R in (0, 1)] for k in rates.RATES}))`]).toString());
   for (const k of Object.keys(R)) for (const Rg of [0, 1]) eq(areas.map(a => casCost(k, Rg, a)), py[k][Rg], `${k}/${Rg}`);
 });

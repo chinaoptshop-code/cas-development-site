@@ -1,5 +1,6 @@
 /* Калькулятор вартості (10 мов) — логіка; розмітку й конфіг (підписи, позиції, ключі ставок) генерує tools/site/calc.py, конфіг — <script type="application/json" id="cCfg">.
    Кілька позицій одразу (Михайло 20.11.2026): плитки #cIt (aria-pressed, можна кілька) → уточнення вибраних #cV → площа (м²) і сотки для ландшафту → сума й рядки.
+   «Коробка + ремонт» разом і комерція (ресторан / кафе, готель, магазин / салон — без ставки, «за кошторисом») — Михайло 23.11.2026; несумісне — C.xk (casCalcOff).
    Тип будинку (Михайло 21.11.2026): ряд #cHt [data-t] під «Коробка / Під ключ» (кнопки — з C.ht = [[ключ, назва], …] і C.hn, C.hi — позиція будівництва); ставки типів — CAS_HT
    у rates-блоці (null — «за кошторисом»); без типу («ще не визначились») — базові ставки, суми як раніше. Посилання: ?k=house&t=<ключ типу>.
    Ставки й математика рядка — rates-блок нижче (ЗГЕНЕРОВАНО tools/site/rates.py, той самий у квізі й сценах). Тести — node tools/tests/calc.mjs, interact.mjs.
@@ -14,16 +15,23 @@ function casCost(k, R, a, t) { var i = R ? 1 : 0, v = casRate(k, R, t); if (v ==
 /* число з поля вводу: кома або крапка, пробіли між тисячами; NaN — не число */
 function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'); return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; }
 /*/rates*/
+/*calc-i18n*/ /* ЗГЕНЕРОВАНО tools/site/calc.py (INC, PACKAGES у landing.py) — «що входить у ціну» під назвою рядка й схеми оплати, 10 мов; руками не правити */
+var CAS_CI = {"uk":{"reno":"роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом","office":"роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом","furn":"меблі й комплектація; побутова техніка входить","box":"фундамент, несучі стіни й перегородки, перекриття, покрівля, закладні під мережі","key":"коробка й тепловий контур, внутрішні інженерні мережі, чорнове й чистове оздоблення; меблі й техніка — окремо","arch":"ескізний + робочий АР і КР; ОВ, ВК, ЕО, генплан — за завданням","plan":"обмірний план приміщення, 2–3 варіанти планування, план розстановки меблів, експлікація приміщень","dz":"+ 3D-візуалізації всіх приміщень, робочі креслення для ремонту, специфікації матеріалів і меблів","full":"+ розгортки стін, креслення меблів, авторський нагляд під час ремонту, підбір меблів, світла й декору","pay":"Оплата частинами: 50/50, 50/30/20, 50/40/10 або свій графік; старт — від 10% авансу."},"ru":{"reno":"работы + черновые материалы; чистовые материалы, мебель и техника — отдельно, по смете","office":"работы + черновые материалы; чистовые материалы, мебель и техника — отдельно, по смете","furn":"мебель и комплектация; бытовая техника входит","box":"фундамент, несущие стены и перегородки, перекрытия, кровля, закладные под сети","key":"коробка и тепловой контур, внутренние инженерные сети, черновая и чистовая отделка; мебель и техника — отдельно","arch":"эскизный + рабочий АР и КР; ОВ, ВК, ЭО, генплан — по заданию","plan":"обмерный план помещения, 2–3 варианта планировки, план расстановки мебели, экспликация помещений","dz":"+ 3D-визуализации всех помещений, рабочие чертежи для ремонта, спецификации материалов и мебели","full":"+ развёртки стен, чертежи мебели, авторский надзор во время ремонта, подбор мебели, света и декора","pay":"Оплата частями: 50/50, 50/30/20, 50/40/10 или свой график; старт — от 10% аванса."},"en":{"reno":"works + rough materials; finishing materials, furniture and appliances priced separately","office":"works + rough materials; finishing materials, furniture and appliances priced separately","furn":"furniture and procurement; household appliances included","box":"foundation, load-bearing walls and partitions, floor slabs, roof, sleeves for utilities","key":"shell and thermal envelope, internal utilities, rough and fine finishing; furniture and appliances separately","arch":"concept + working drawings (architecture, structure); engineering sections and site plan as specified","plan":"measured survey plan, 2–3 layout options, furniture arrangement plan, room schedule","dz":"+ 3D visualisations of every room, working drawings for the renovation, material and furniture specifications","full":"+ wall elevations, furniture drawings, designer supervision during renovation, selection of furniture, lighting and decor","pay":"Pay in stages: 50/50, 50/30/20, 50/40/10 or your own schedule; start from a 10% advance."},"es":{"reno":"mano de obra + materiales básicos; acabados, muebles y electrodomésticos aparte, según presupuesto","office":"mano de obra + materiales básicos; acabados, muebles y electrodomésticos aparte, según presupuesto","furn":"muebles y equipamiento; electrodomésticos incluidos","box":"cimentación, muros de carga y tabiques, forjados, cubierta, pasos para instalaciones","key":"estructura y envolvente térmica, instalaciones interiores, acabados básicos y finales; muebles y electrodomésticos aparte","arch":"básico + de ejecución (arquitectura, estructura); instalaciones y plano de parcela según encargo","plan":"plano de medición del espacio, 2–3 opciones de distribución, plano de mobiliario, cuadro de superficies","dz":"+ visualizaciones 3D de todas las estancias, planos de ejecución para la reforma, especificaciones de materiales y mobiliario","full":"+ alzados de paredes, planos de muebles, supervisión del diseñador durante la reforma, selección de muebles, iluminación y decoración","pay":"Pago por fases: 50/50, 50/30/20, 50/40/10 o su propio calendario; inicio desde un 10% de anticipo."},"zh":{"reno":"施工 + 基础辅材；饰面主材、家具和家电另计，以预算为准","office":"施工 + 基础辅材；饰面主材、家具和家电另计，以预算为准","furn":"家具与配套；含家用电器","box":"基础、承重墙和隔墙、楼板、屋面、管线预埋","key":"主体结构与保温外壳、室内机电管线、基础装修和精装修；家具和家电另计","arch":"方案 + 施工图（建筑、结构）；机电专业和总平面按任务书","plan":"现场测量图、2–3 种布局方案、家具布置图、房间面积表","dz":"+ 所有房间的 3D 效果图、装修施工图、材料与家具清单","full":"+ 墙面立面图、家具图纸、装修期间的设计师现场监督、家具、灯具与软装选配","pay":"分期付款：50/50、50/30/20、50/40/10 或自定计划；预付 10% 即可开工。"},"pl":{"reno":"prace + materiały podstawowe; materiały wykończeniowe, meble i AGD — osobno, według kosztorysu","office":"prace + materiały podstawowe; materiały wykończeniowe, meble i AGD — osobno, według kosztorysu","furn":"meble i kompletacja; AGD w cenie","box":"fundament, ściany nośne i działowe, stropy, dach, przepusty pod instalacje","key":"stan surowy i izolacja termiczna, instalacje wewnętrzne, wykończenie podstawowe i końcowe; meble i AGD — osobno","arch":"koncepcja + projekt wykonawczy (architektura, konstrukcja); branże instalacyjne i plan działki — według zadania","plan":"inwentaryzacja pomieszczenia, 2–3 warianty układu, plan rozmieszczenia mebli, zestawienie pomieszczeń","dz":"+ wizualizacje 3D wszystkich pomieszczeń, rysunki wykonawcze do remontu, specyfikacje materiałów i mebli","full":"+ rozwinięcia ścian, rysunki mebli, nadzór autorski w trakcie remontu, dobór mebli, oświetlenia i dekoracji","pay":"Płatność w ratach: 50/50, 50/30/20, 50/40/10 lub własny harmonogram; start od 10% zaliczki."},"de":{"reno":"Arbeiten + Grundmaterialien; Endoberflächen, Möbel und Geräte separat, nach Kostenvoranschlag","office":"Arbeiten + Grundmaterialien; Endoberflächen, Möbel und Geräte separat, nach Kostenvoranschlag","furn":"Möbel und Ausstattung; Haushaltsgeräte inklusive","box":"Fundament, tragende Wände und Trennwände, Decken, Dach, Leerrohre für die Haustechnik","key":"Rohbau und Wärmedämmhülle, Haustechnik innen, Grund- und Endausbau; Möbel und Geräte separat","arch":"Entwurfs- + Ausführungsplanung (Architektur, Tragwerk); Haustechnik und Lageplan nach Aufgabenstellung","plan":"Aufmaßplan der Räume, 2–3 Grundrissvarianten, Möblierungsplan, Raumliste","dz":"+ 3D-Visualisierungen aller Räume, Ausführungszeichnungen für die Renovierung, Material- und Möbelspezifikationen","full":"+ Wandabwicklungen, Möbelzeichnungen, Künstlerische Oberleitung während der Renovierung, Auswahl von Möbeln, Licht und Dekor","pay":"Zahlung in Raten: 50/50, 50/30/20, 50/40/10 oder eigener Plan; Start ab 10 % Anzahlung."},"fr":{"reno":"travaux + matériaux de base ; finitions, mobilier et électroménager à part, sur devis","office":"travaux + matériaux de base ; finitions, mobilier et électroménager à part, sur devis","furn":"mobilier et équipement ; électroménager inclus","box":"fondations, murs porteurs et cloisons, planchers, toiture, réservations pour les réseaux","key":"gros œuvre et enveloppe thermique, réseaux intérieurs, finitions de base et finales ; mobilier et électroménager à part","arch":"esquisse + plans d’exécution (architecture, structure) ; lots techniques et plan de masse selon la mission","plan":"relevé des lieux, 2–3 variantes d’aménagement, plan d’implantation du mobilier, tableau des surfaces","dz":"+ visualisations 3D de toutes les pièces, plans d’exécution pour la rénovation, spécifications des matériaux et du mobilier","full":"+ élévations des murs, plans de meubles, suivi de l’auteur pendant la rénovation, sélection du mobilier, de l’éclairage et de la décoration","pay":"Paiement échelonné : 50/50, 50/30/20, 50/40/10 ou votre calendrier ; démarrage dès 10 % d’acompte."},"pt":{"reno":"trabalhos + materiais de obra bruta; acabamentos, móveis e eletrodomésticos à parte, segundo orçamento","office":"trabalhos + materiais de obra bruta; acabamentos, móveis e eletrodomésticos à parte, segundo orçamento","furn":"mobiliário e equipamento; eletrodomésticos incluídos","box":"fundações, paredes resistentes e divisórias, lajes, cobertura, negativos para as redes","key":"estrutura e envolvente térmica, redes interiores, acabamentos base e finais; móveis e eletrodomésticos à parte","arch":"estudo prévio + projeto de execução (arquitetura, estruturas); especialidades e planta de implantação segundo o caderno de encargos","plan":"levantamento do espaço, 2–3 opções de planta, planta de disposição do mobiliário, quadro de áreas","dz":"+ visualizações 3D de todas as divisões, desenhos de execução para a remodelação, especificações de materiais e mobiliário","full":"+ alçados das paredes, desenhos de móveis, acompanhamento do designer durante a remodelação, seleção de móveis, iluminação e decoração","pay":"Pagamento faseado: 50/50, 50/30/20, 50/40/10 ou o seu calendário; início a partir de 10% de adiantamento."},"ar":{"reno":"الأعمال + المواد الأساسية؛ مواد التشطيب والأثاث والأجهزة بشكل منفصل وفق التقدير","office":"الأعمال + المواد الأساسية؛ مواد التشطيب والأثاث والأجهزة بشكل منفصل وفق التقدير","furn":"الأثاث والتجهيز؛ الأجهزة المنزلية مشمولة","box":"الأساسات والجدران الحاملة والفواصل والأسقف والسطح وتمديدات الشبكات","key":"الهيكل والعزل الحراري والشبكات الداخلية والتشطيب الأساسي والنهائي؛ الأثاث والأجهزة بشكل منفصل","arch":"مخطط أولي + مخططات تنفيذية (معماري وإنشائي)؛ الأقسام الهندسية والمخطط العام حسب المهمة","plan":"مخطط الرفع المساحي للمكان، 2–3 خيارات للتخطيط، مخطط توزيع الأثاث، جدول المساحات","dz":"+ تصورات ثلاثية الأبعاد لجميع الغرف، رسومات تنفيذية للتشطيب، مواصفات المواد والأثاث","full":"+ مساقط الجدران ورسومات الأثاث، إشراف المصمم أثناء التشطيب، اختيار الأثاث والإضاءة والديكور","pay":"الدفع على مراحل: 50/50 أو 50/30/20 أو 50/40/10 أو جدولك الخاص؛ البدء من دفعة مقدمة 10%."}};
+/*/calc-i18n*/
 
-/* Чиста функція розрахунку (без DOM). C — конфіг cCfg: it = [[позиція, [ключі ставок-варіанти], типовий], …], x — групи позицій, що не поєднуються.
+/* Несумісні варіанти C.xk = [[позиція, інша позиція, її варіант, запасний варіант], …] (Михайло 23.11.2026): ремонт не поєднується лише з «під ключ»
+   (оздоблення вже в ньому), «коробка + ремонт» — разом. У виборі sel з обома — позиція [0] (ремонт) не рахується. → {позиція: 1} */
+function casCalcOff(C, sel) {
+  var off = {}; (C.xk || []).forEach(function (x) { if (sel[x[0]] && sel[x[1]] === x[2]) off[x[0]] = 1; }); return off;
+}
+/* Чиста функція розрахунку (без DOM). C — конфіг cCfg: it = [[позиція, [ключі ставок-варіанти], типовий], …], xk — несумісні варіанти (casCalcOff).
    o = {R: 0 Україна | 1 Європа, sel: {позиція: ключ ставки вибраного варіанта}, a: площа м² (усі позиції, крім ландшафту), s: сотки (ландшафт),
         t: ключ типу будинку (C.ht) або '' — діє лише на позицію C.hi (будівництво): ставка типу замість базової, null — «за кошторисом»}.
-   Кожна позиція — один рядок (варіанти взаємовиключні); із групи x рахується лише перша (одна площа — не два ремонти/будівництва); мінімум дизайну — лише на його рядок.
+   Кожна позиція — один рядок (варіанти взаємовиключні); коробка + ремонт — два рядки на ту саму площу, під ключ + ремонт — лише під ключ; мінімум дизайну — лише на його рядок.
    → {rows: [{id, key, u: 'm'|'s', r: ставка|null, a, v: сума|null, min: діє мінімум, t: тип будинку — лише коли вибрано}], s: сума відомих рядків,
       est: є рядки «за кошторисом», n: вибрано позицій} */
 function casCalcRows(C, o) {
-  var rows = [], i = o.R ? 1 : 0, sel = o.sel || {}, n = 0, s = 0, est = false, off = {}, ht = casCalcType(C, o.t);
-  (C.x || []).forEach(function (g) { var got = false; g.forEach(function (id) { if (sel[id]) { if (got) off[id] = 1; got = true; } }); });
+  var rows = [], i = o.R ? 1 : 0, sel = o.sel || {}, n = 0, s = 0, est = false, off = casCalcOff(C, sel), ht = casCalcType(C, o.t);
   C.it.forEach(function (t) {
     var id = t[0], key = sel[id]; if (!key || off[id] || t[1].indexOf(key) < 0) return;
     n++;
@@ -46,14 +54,15 @@ function casCalcArea(raw, sot, max) {
   return v > max ? { a: max, bad: false, cut: true } : { a: v, bad: false, cut: false };
 }
 /* Параметр посилання ?k=…: старі значення списку (remont, office, house, housekey, design, arch, land) або кілька через кому
-   (позиції design, reno, furn, build, arch, land чи варіанти plan, dz, full, box, key). → {позиція: ключ ставки} у порядку параметра; сміття ігнорується */
+   (позиції design, reno, furn, build, arch, land чи варіанти plan, dz, full, box, key, rest, hotel, shop). → {позиція: ключ ставки} у порядку параметра;
+   сміття ігнорується; ?k=remont,house — коробка + ремонт, ?k=remont,housekey — лише під ключ (casCalcOff) */
 function casCalcPick(C, q) {
   var OLD = { remont: 'reno', house: 'box', housekey: 'key' }, sel = {};
   String(q == null ? '' : q).split(',').forEach(function (t) {
     t = t.trim().toLowerCase(); t = OLD[t] || t; if (!t) return;
     C.it.forEach(function (it) { if (it[1].indexOf(t) >= 0) sel[it[0]] = t; else if (it[0] === t && !sel[t]) sel[t] = it[1][it[2]]; });
   });
-  (C.x || []).forEach(function (g) { var got = false; g.forEach(function (id) { if (sel[id]) { if (got) delete sel[id]; got = true; } }); });
+  var off = casCalcOff(C, sel); for (var id in off) delete sel[id];
   return sel;
 }
 /* Тип будинку з параметра ?t=… або кнопки: ключ зі списку C.ht ([[ключ, назва], …]) або '' (не вибрано / невідомий — базові ставки) */
@@ -80,11 +89,21 @@ function casCalcInit() {
   /* RTL (ar): «$2 500» одразу після арабських літер bidi показує як «2 500$» (цифри стають «арабським числом», «$» — нейтральний).
      У видимих рядках результату й примітці ціна йде в ізоляті LTR (U+2066…U+2069) — «$» ліворуч від числа, як у casUsd і на плитках; у заявку — без них. */
   var RTL = (document.documentElement.getAttribute('dir') || '') === 'rtl';
+  /* «що входить у ціну» й схеми оплати (Михайло, опитування 28.11.2026): тексти мови — CAS_CI (блок calc-i18n вище, пише calc.py); рядок оплати під сумою
+     будується один раз і стоїть завжди (без ремонту / будівництва — невидимий): висота блоку не змінюється від вибору */
+  var CI = (typeof CAS_CI !== 'undefined' && CAS_CI[C.lg]) || {}, PAY = null;
+  if (CI.pay) { PAY = document.createElement('p'); PAY.id = 'cPay'; PAY.textContent = CI.pay; $('cNote').parentNode.insertBefore(PAY, $('cNote')); }
   function iso(s) { return RTL ? String(s).replace(/\$\d[\d\u202f\u00a0,.]*\d|\$\d/g, function (m) { return '\u2066' + m + '\u2069'; }) : s; }
   C.it.forEach(function (t) { V[t[0]] = t[1][t[2]]; });
-  function on(id, key) { /* вибрати позицію; несумісні з нею (C.x) — зняти */
+  function on(id, key) { /* вибрати позицію (key — явно обраний варіант); несумісне (C.xk) виправити → позиція, яку змінили ('' — нічого) */
     if (key) V[id] = key; S[id] = V[id]; if (ord.indexOf(id) < 0) ord.push(id);
-    C.x.forEach(function (g) { if (g.indexOf(id) >= 0) g.forEach(function (o) { if (o !== id) off(o); }); });
+    var ch = '';
+    (C.xk || []).forEach(function (x) {
+      if (!S[x[0]] || S[x[1]] !== x[2]) return;
+      if (id === x[1] && key) { off(x[0]); ch = x[0]; } /* явно обрали «Під ключ» — ремонт знімаємо (оздоблення вже в ньому) */
+      else { V[x[1]] = S[x[1]] = x[3]; ch = x[1]; } /* увімкнули ремонт (чи будівництво з памʼяттю «під ключ») — будівництво стає «коробкою» */
+    });
+    return ch;
   }
   function off(id) { delete S[id]; var i = ord.indexOf(id); if (i >= 0) ord.splice(i, 1); }
   var q = '', pk; try { q = new URLSearchParams(location.search).get('k') || ''; } catch (e) {}
@@ -146,19 +165,22 @@ function casCalcInit() {
     var a = area($('cArea'), $('cAreaE'), false, !$('cAreaW').hidden), sq = area($('cLand'), $('cLandE'), true, !!S.land), notes = [C.nb];
     var res = casCalcRows(C, { R: R, sel: S, a: a, s: sq, t: H }), labs = res.rows.map(line), has = res.rows.length > 0;
     res.rows.forEach(function (x) { if (x.id === 'design' && x.v != null) notes.push(C.nm.replace('{m}', f(CAS_DMIN[R]))); });
-    if (S.reno) { notes.push(C.nr); notes.push(C.n5); } if (S.arch) notes.push(C.na); if (R) notes.push(C.ne);
+    if (S.reno) notes.push(C.n5); if (R) notes.push(C.ne); /* склад ставок ремонту й архпроєкту — підписи «що входить» у рядках (CI) */
+    if (PAY) { var pv = !!(S.reno || S.build); PAY.className = pv ? '' : 'gh'; if (pv) PAY.removeAttribute('aria-hidden'); else PAY.setAttribute('aria-hidden', 'true'); } /* схеми оплати — лише з ремонтом / будівництвом; місце зарезервоване */
     var s = res.s, ok = !!s, st = !has ? '—' : s ? f(s) : C.est;
     $('cSumL').hidden = !ok; $('cSum').hidden = !res.n; $('cPick').hidden = !!res.n; $('cSum').textContent = st;
     var X = $('cSumX'); if (!X) { X = document.createElement('span'); X.id = 'cSumX'; $('cSum').parentNode.insertBefore(X, $('cSum').nextSibling); } X.textContent = ok && window.casFx ? casFx(s) : ''; /* ≈ €/₴ — fx.py */ $('cPlus').hidden = !(ok && res.est);
     var ul = $('cRows'); ul.textContent = '';
-    labs.forEach(function (l) { var li = document.createElement('li'), sp = document.createElement('span'), em = document.createElement('em'); sp.textContent = iso(l[0]); em.textContent = iso(l[1]); li.appendChild(sp); li.appendChild(em); ul.appendChild(li); });
+    labs.forEach(function (l, i) { var li = document.createElement('li'), sp = document.createElement('span'), em = document.createElement('em'), x = res.rows[i], ci = x.v != null && CI[x.key]; sp.textContent = iso(l[0]); em.textContent = iso(l[1]);
+      if (ci) { var sm = document.createElement('small'); sm.className = 'ci'; sm.textContent = ci; sp.appendChild(sm); } /* що входить — лише для рядка зі ставкою */
+      li.appendChild(sp); li.appendChild(em); ul.appendChild(li); });
     ul.hidden = !has; note(notes, !ok && res.est);
     var main = null; ord.forEach(function (id) { if (!main && S[id]) main = id; });
     return { a: a, sq: sq, rows: res.rows, t: labs.map(function (l) { return l[0] + ': ' + l[1]; }).join(' · '), s: st, ok: ok, est: res.est, has: has, n: res.n, main: main };
   }
   $('cReg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { R = +b.getAttribute('data-r'); calc(); } });
-  /* пояснення під плитками: вибір однієї з несумісних позицій (C.x) зняв іншу — «… рахуємо окремо — лишили “…”» (місце в розмітці зарезервоване,
-     висота блоку не змінюється; #cEx — aria-live для читача екрана). Наступна дія з плитками чи варіантами його прибирає. */
+  /* пояснення під плитками: несумісний вибір (C.xk) змінив іншу позицію — data-x = яку: build — «перемкнули на коробку», reno — «ремонт зняли»
+     (місце в розмітці зарезервоване, висота блоку не змінюється; #cEx — aria-live для читача екрана). Наступна дія з плитками чи варіантами його прибирає. */
   function excl(id) {
     var ps = document.querySelectorAll('#calc .cx>[data-x]'), L = $('cEx'), i, t = '';
     for (i = 0; i < ps.length; i++) { var hit = ps[i].getAttribute('data-x') === id; ps[i].classList.toggle('on', hit); if (hit) t = ps[i].textContent; }
@@ -167,14 +189,13 @@ function casCalcInit() {
   IT.addEventListener('click', function (e) {
     var b = e.target.closest('button'), id, ex = ''; if (!b) return;
     id = b.getAttribute('data-k');
-    if (S[id]) off(id);
-    else { C.x.forEach(function (g) { if (g.indexOf(id) >= 0) g.forEach(function (o) { if (o !== id && S[o]) ex = id; }); }); on(id); }
+    if (S[id]) off(id); else ex = on(id);
     excl(ex); calc();
   });
   VV.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-t')) H = casCalcType(C, b.getAttribute('data-t')); /* тип будинку — один вибір */
-    else on(b.closest('[data-k]').getAttribute('data-k'), b.getAttribute('data-p'));
+    else { excl(on(b.closest('[data-k]').getAttribute('data-k'), b.getAttribute('data-p'))); calc(); return; }
     excl(''); calc();
   });
   ['cArea', 'cLand'].forEach(function (i) {
