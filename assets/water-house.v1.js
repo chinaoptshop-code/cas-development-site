@@ -371,7 +371,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     pb.addEventListener('click', function () { go(shown - 1); }); nb.addEventListener('click', function () { go(shown + 1); });
     cnt = el('span', 'la-cnt');
     // повна сцена: замість лічильника «3 з 16» — енкодер етапів (casEnc, Михайло 24.11.2026); компактна — енкодер у casSide
-    if (!RM && !d.querySelector('.hx-home') && W.casEnc) { enc = W.casEnc({ n: N, go: function (i) { go(i); }, title: function (i) { return i < 0 ? sec.querySelector('h2').textContent : (ST[i] || [''])[0]; }, label: sec.querySelector('h2').textContent }); cnt = enc.el; } cap = el('p', 'la-cap'); live = el('span', 'la-live'); live.setAttribute('aria-live', 'polite');
+    if (!RM && !d.querySelector('.hx-home') && W.casEnc) { enc = W.casEnc({ n: N, go: function (i) { go(i); }, title: function (i) { return i < 0 ? sec.querySelector('h2').textContent : (ST[i] || [''])[0]; }, label: sec.querySelector('h2').textContent }); cnt = enc.el; } cap = el('p', 'la-cap'); cap.setAttribute('aria-hidden', 'true'); /* текст етапу вже є в списку .la-sr і в .la-live — без дубля для читача екрана (аудит 29.11.2026) */ live = el('span', 'la-live'); live.setAttribute('aria-live', 'polite');
     nav.appendChild(pb); nav.appendChild(cnt); nav.appendChild(nb);
     stick.appendChild(svg); stick.appendChild(cap); stick.appendChild(nav); stick.appendChild(live);
     estEl.textContent = est();
