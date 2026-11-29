@@ -84,9 +84,38 @@
   // «Вхід»: якими акаунтами людина входила (спосіб · імʼя · коли востаннє) — видно, чому вхід не збігся
   function accList(s) {
     var a = s.accounts || [];
-    if (!a.length) return 'чекає першого входу';
+    if (!a.length) return 'чекає першого входу' + (s.hint ? '<div class="st-hint" data-hint="' + s.hint.id + '">Схоже, ця людина входила іншим способом: <b>' + esc(s.hint.name) + '</b> · ' + esc(HOW[s.hint.how] || s.hint.how) +
+      (s.hint.last_login ? ' · ' + when(s.hint.last_login) : '') + '. <button type="button" class="btn sm" data-hlink>Дати доступ цьому акаунту</button></div>' : '');
     return a.map(function (x) { return esc(HOW[x.how] || x.how) + ': ' + esc(x.name || '') + (x.last_login ? ' · ' + when(x.last_login) : ''); }).join('<br>');
   }
+  // «Акаунти, що входили на сайт» (29.11.2026, лише власник): пошук за імʼям / @username / поштою входу Google / підтвердженим номером;
+  // кнопка «Дати доступ цьому акаунту» — у рядок працівника записується підтверджений контакт акаунта (сервер). Текст — лише textContent.
+  var ACC_BLOCK = '<div class="full acc-find" data-accf><b>Акаунти, що входили на сайт</b>' +
+    '<span class="row"><input type="search" data-accq placeholder="Імʼя, @username, пошта Google або номер" aria-label="Пошук акаунта"><button type="button" class="btn ghost sm" data-accs>Знайти</button></span>' +
+    '<ul class="acc-res" data-accr aria-live="polite"></ul></div>';
+  function accFind(root, pick) {
+    var q = $('[data-accq]', root), res = $('[data-accr]', root), off = 0;
+    var run = function (more) {
+      if (!more) off = 0;
+      K().api('/api/admin/staff?accounts=' + encodeURIComponent(q.value.trim()) + '&offset=' + off).then(function (d) {
+        if (!more) res.textContent = '';
+        if (!d.accounts.length && !more) { var li0 = document.createElement('li'); li0.className = 'muted'; li0.textContent = 'Нічого не знайдено'; res.appendChild(li0); }
+        d.accounts.forEach(function (a) {
+          var li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
+          t.textContent = a.name + ' · ' + (HOW[a.how] || a.how) + (a.login ? ' (' + a.login + ')' : '') + (a.last_login ? ' · вхід ' + whenT(a.last_login) : '') + (a.staff_name ? ' · уже працівник: ' + a.staff_name : '');
+          b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Дати доступ цьому акаунту'; b.disabled = !!a.staff_name;
+          b.onclick = function () { pick(a, b); };
+          li.appendChild(t); li.appendChild(b); res.appendChild(li);
+        });
+        off += d.accounts.length;
+        var old = $('[data-accm]', root); if (old) old.remove();
+        if (d.more) { var m = document.createElement('button'); m.type = 'button'; m.className = 'btn ghost sm'; m.setAttribute('data-accm', ''); m.textContent = 'Показати ще'; m.onclick = function () { run(true); }; res.parentNode.appendChild(m); }
+      }, function (e) { K().toast(e.message, true); });
+    };
+    $('[data-accs]', root).onclick = function () { run(false); };
+    q.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(false); } };
+  }
+  var whenT = function (v) { var d = document.createElement('div'); d.innerHTML = when(v); return d.textContent; };
   function staff(L) {
     L.innerHTML = skel(5);
     return K().api('/api/admin/staff').then(function (d) {
@@ -102,6 +131,7 @@
         '<label class="f"><span>або пошта Google</span><input name="email" type="email" inputmode="email" placeholder="name@gmail.com"></label>' +
         '<label class="f"><span>або телефон</span><input name="phone" type="tel" inputmode="tel" placeholder="+380 97 123 45 67"></label>' +
         '<label class="f"><span>Примітка</span><input name="note" placeholder="Бригада №2, меблі"></label>' +
+        '<input type="hidden" name="link_account"><p class="full muted" data-accch hidden></p>' + ACC_BLOCK +
         '<p class="full muted">Працівник входить на сайті тим самим Telegram, Google або номером (через бота) — і одразу потрапляє у свій кабінет <b>/kabinet/team</b>. Права — за роллю (таблиця нижче).</p>' +
         '<p class="full muted">' + HINT + '</p>' +
         '<div class="full row"><button class="btn" type="submit">Додати</button><span class="err" data-e role="alert"></span></div></form></details>' +
@@ -122,14 +152,16 @@
         '</tbody></table></div>';
       var cp = $('[data-copy]', L); if (cp) cp.onclick = function () { var t = $('[data-inv]', L); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { K().toast('Скопійовано'); }, function () { document.execCommand && document.execCommand('copy'); }); };
       var f = $('[data-add]', L);
+      accFind(f, function (a) { f.elements.link_account.value = a.id; var ch = $('[data-accch]', f); ch.hidden = false; ch.textContent = 'Вибрано акаунт: ' + a.name + ' · ' + (HOW[a.how] || a.how) + ' — доступ отримає саме він.'; });
       f.onsubmit = function (e) {
         e.preventDefault();
         var b = {}; new FormData(f).forEach(function (v, k) { b[k] = String(v).trim(); });
-        var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone ? 'Вкажіть Telegram id, пошту або телефон' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
+        if (!b.link_account) delete b.link_account;
+        var err = !b.name ? 'Вкажіть імʼя' : !b.tg && !b.email && !b.phone && !b.link_account ? 'Вкажіть Telegram id, пошту або телефон — або виберіть акаунт, що вже входив' : b.tg && !/^\d{1,20}$/.test(b.tg) ? 'Telegram id — лише цифри' : '';
         if (err) { $('[data-e]', f).textContent = err; return; }
         var btn = $('button[type=submit]', f); btn.disabled = true;
         K().api('/api/admin/staff', { method: 'POST', body: b }).then(function (r) {
-          var how = b.tg ? 'через Telegram' : b.email ? 'через Google (' + b.email + ')' : 'за номером ' + b.phone + ' (через бота)';
+          var how = b.link_account ? 'тим самим способом, яким уже входили на сайт' : b.tg ? 'через Telegram' : b.email ? 'через Google (' + b.email + ')' : 'за номером ' + b.phone + ' (через бота)';
           INVITE = { name: b.name, text: 'Вітаю! Вам відкрито робочий кабінет CAS Development (' + (R[b.role] ? R[b.role].label.toLowerCase() : b.role) + '). Зайдіть на https://cas-develop.com/kabinet/team і увійдіть ' + how + ' — задачі, обʼєкти й сповіщення будуть там.' };
           K().toast(r.linked ? 'Додано — акаунт уже є, доступ діє з наступного входу' : 'Додано — працівник отримає доступ при першому вході'); staff(L); },
           function (er) { btn.disabled = false; $('[data-e]', f).textContent = er.message; });
@@ -144,6 +176,7 @@
           patch(id, { active: on }, on ? 'Доступ увімкнено' : 'Доступ вимкнено');
         };
         var o = $('[data-out]', tr); if (o) o.onclick = function () { if (confirm('Завершити всі сесії «' + name + '»?')) patch(id, { logout: true }, 'Сесії завершено'); };
+        var hl = $('[data-hlink]', tr); if (hl) hl.onclick = function () { var h = hl.closest('[data-hint]'); if (confirm('Дати доступ «' + name + '» цьому акаунту? Він увійде з правами цього рядка.')) { hl.disabled = true; patch(id, { link_account: +h.dataset.hint }, 'Доступ надано'); } };
         // Редагування імені, контактів для входу й примітки (16.11): форма-рядок під працівником, PATCH лише змінених полів
         var ed = $('[data-edit]', tr); if (ed) ed.onclick = function () {
           var open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('st-edit');
@@ -158,10 +191,14 @@
             '<label class="f"><span>Пошта Google</span><input name="email" type="email" inputmode="email" value="' + esc(s.email || '') + '"></label>' +
             '<label class="f"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" value="' + esc(s.phone || '') + '"></label>' +
             '<label class="f full"><span>Примітка</span><input name="note" value="' + esc(s.note || '') + '"></label>' +
-            '<p class="full muted">' + HINT + '</p>' +
+            '<p class="full muted">' + HINT + '</p>' + ACC_BLOCK +
             '<div class="full row"><button class="btn sm" type="submit">Зберегти</button><button class="btn ghost sm" type="button" data-cancel>Скасувати</button><span class="err" data-e role="alert"></span></div></form></td>';
           tr.parentNode.insertBefore(row, tr.nextSibling); ed.setAttribute('aria-expanded', 'true');
           var fe = $('[data-ed]', row); $('input', fe).focus();
+          accFind(fe, function (a, btn) {
+            if (!confirm('Дати доступ «' + s.name + '» акаунту «' + a.name + '» (' + (HOW[a.how] || a.how) + ')? Він увійде з правами цього рядка.')) return;
+            btn.disabled = true; patch(id, { link_account: a.id }, 'Доступ надано: ' + a.name);
+          });
           $('[data-cancel]', row).onclick = function () { row.remove(); ed.setAttribute('aria-expanded', 'false'); ed.focus(); };
           fe.onsubmit = function (e) {
             e.preventDefault();
