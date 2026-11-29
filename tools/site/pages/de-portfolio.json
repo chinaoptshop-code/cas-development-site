@@ -494,12 +494,18 @@
    ]
   },
   {
+   "t": "pfilter"
+  },
+  {
    "t": "project",
    "id": "p-yacht-restaurant",
    "h2": "Yacht Restaurant",
    "href": "/de/proekty/yacht-restaurant",
    "status": "Designprojekt",
    "meta": "Restaurant · Premium",
+   "k": [
+    "comm"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Yacht Restaurant",
@@ -627,6 +633,9 @@
    "href": "/de/proekty/linden-penthouse",
    "status": "Designprojekt",
    "meta": "Kyjiw · 210 m²",
+   "k": [
+    "flat"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Linden Penthouse",
@@ -1126,6 +1135,9 @@
    "href": "/de/proekty/hoda-estate",
    "status": "Designprojekt",
    "meta": "Karpaten · 180 m²",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Hoda Estate",
@@ -1379,6 +1391,9 @@
    "href": "/de/proekty/petrivtsi-house",
    "status": "Designprojekt",
    "meta": "Petriwzi · 320 m²",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Petrivtsi House",
@@ -1992,6 +2007,10 @@
    "href": "/de/proekty/usa-house",
    "status": "Designprojekt",
    "meta": "USA · 420 m²",
+   "k": [
+    "house",
+    "abroad"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: USA House",
@@ -2143,6 +2162,9 @@
    "href": "/de/proekty/pidgirland",
    "status": "Designprojekt",
    "meta": "Region Kyjiw · 260 m²",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Pidgirland",
@@ -2576,6 +2598,9 @@
    "href": "/de/proekty/hodos-villa",
    "status": "Designprojekt",
    "meta": "Kyjiw · 500 m²",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Hodos Villa",
@@ -2955,6 +2980,9 @@
    "href": "/de/proekty/diamond",
    "status": "Designprojekt",
    "meta": "Wohnung",
+   "k": [
+    "flat"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Diamond",
@@ -3154,6 +3182,9 @@
    "href": "/de/proekty/edelweiss",
    "status": "Designprojekt",
    "meta": "Wohnung",
+   "k": [
+    "flat"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Edelweiss",
@@ -3395,6 +3426,10 @@
    "href": "/de/proekty/yacht-vip",
    "status": "Designprojekt",
    "meta": "Residenz · Premium",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Yacht VIP",
@@ -3624,6 +3659,9 @@
    "href": "/de/proekty/a-frame-house",
    "status": "Designprojekt",
    "meta": "Architektur",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: A-Frame House",
@@ -3697,6 +3735,9 @@
    "href": "/de/proekty/monpark",
    "status": "Designprojekt",
    "meta": "Restaurant und Terrasse",
+   "k": [
+    "comm"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Monpark",
@@ -3794,6 +3835,9 @@
    "href": "/de/proekty/yablu-rest",
    "status": "Designprojekt",
    "meta": "Empfang · Erholung · Konferenzen",
+   "k": [
+    "comm"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Yablu Rest",
@@ -3849,6 +3893,10 @@
    "href": "/de/proekty/smart-villa",
    "status": "Designprojekt",
    "meta": "Villa · 170 m²",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Smart Villa",
@@ -3916,6 +3964,9 @@
    "href": "/de/proekty/house-150",
    "status": "Designprojekt",
    "meta": "Haus · 150 m²",
+   "k": [
+    "house"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: House 150",
@@ -3977,6 +4028,10 @@
    "href": "/de/proekty/kitana-beach",
    "status": "Designprojekt",
    "meta": "Bodrum, Türkei · Strandresort",
+   "k": [
+    "comm",
+    "abroad"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Kitana Beach",
@@ -4110,6 +4165,11 @@
    "href": "/de/proekty/dubai-villa",
    "status": "Designprojekt",
    "meta": "Dubai · Villa",
+   "k": [
+    "house",
+    "land",
+    "abroad"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Dubai Villa",
@@ -4243,6 +4303,9 @@
    "href": "/de/proekty/tetris-hall",
    "status": "Umgesetzt",
    "meta": "",
+   "k": [
+    "flat"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Tetris Hall",
@@ -4364,6 +4427,9 @@
    "href": "/de/proekty/dolls-salon",
    "status": "Umgesetzt",
    "meta": "",
+   "k": [
+    "comm"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Dolls Salon",
@@ -4431,6 +4497,9 @@
    "href": "/de/proekty/office-chicago",
    "status": "Umgesetzt",
    "meta": "Wohnanlage Chicago, Kyjiw",
+   "k": [
+    "comm"
+   ],
    "open": "zur Projektseite →",
    "btn": "Öffnen →",
    "label": "Fotos: Office Chicago",

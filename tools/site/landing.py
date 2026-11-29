@@ -724,6 +724,8 @@ def main_html(p):
         return '\n'.join(o + groups_html(p))
     if p.get('sections'):
         for x in p['sections']:
+            if x['t'] == 'pfilter':  # фільтр портфоліо: лічильники за типами з карток project цієї сторінки
+                x = dict(x, n=richsec.pf_counts(p['sections'], p['lang']))
             o += section_html(p['lang'], x)
         return '\n'.join(o)
     if p.get('cards'):  # регіональні сторінки — без типових карток (унікальний зміст, tools/site/pages/*-dyzain-i-remont-*)

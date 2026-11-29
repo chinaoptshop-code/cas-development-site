@@ -494,12 +494,18 @@
    ]
   },
   {
+   "t": "pfilter"
+  },
+  {
    "t": "project",
    "id": "p-yacht-restaurant",
    "h2": "Yacht Restaurant",
    "href": "/zh/proekty/yacht-restaurant",
    "status": "设计方案",
    "meta": "餐厅 · 高端",
+   "k": [
+    "comm"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Yacht Restaurant",
@@ -627,6 +633,9 @@
    "href": "/zh/proekty/linden-penthouse",
    "status": "设计方案",
    "meta": "基辅 · 210 m²",
+   "k": [
+    "flat"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Linden Penthouse",
@@ -1126,6 +1135,9 @@
    "href": "/zh/proekty/hoda-estate",
    "status": "设计方案",
    "meta": "喀尔巴阡山 · 180 m²",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Hoda Estate",
@@ -1379,6 +1391,9 @@
    "href": "/zh/proekty/petrivtsi-house",
    "status": "设计方案",
    "meta": "彼得里夫齐 · 320 m²",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Petrivtsi House",
@@ -1992,6 +2007,10 @@
    "href": "/zh/proekty/usa-house",
    "status": "设计方案",
    "meta": "美国 · 420 m²",
+   "k": [
+    "house",
+    "abroad"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：USA House",
@@ -2143,6 +2162,9 @@
    "href": "/zh/proekty/pidgirland",
    "status": "设计方案",
    "meta": "基辅州 · 260 m²",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Pidgirland",
@@ -2576,6 +2598,9 @@
    "href": "/zh/proekty/hodos-villa",
    "status": "设计方案",
    "meta": "基辅 · 500 m²",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Hodos Villa",
@@ -2955,6 +2980,9 @@
    "href": "/zh/proekty/diamond",
    "status": "设计方案",
    "meta": "公寓",
+   "k": [
+    "flat"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Diamond",
@@ -3154,6 +3182,9 @@
    "href": "/zh/proekty/edelweiss",
    "status": "设计方案",
    "meta": "公寓",
+   "k": [
+    "flat"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Edelweiss",
@@ -3395,6 +3426,10 @@
    "href": "/zh/proekty/yacht-vip",
    "status": "设计方案",
    "meta": "宅邸 · 高端",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Yacht VIP",
@@ -3624,6 +3659,9 @@
    "href": "/zh/proekty/a-frame-house",
    "status": "设计方案",
    "meta": "建筑",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：A-Frame House",
@@ -3697,6 +3735,9 @@
    "href": "/zh/proekty/monpark",
    "status": "设计方案",
    "meta": "餐厅与露台",
+   "k": [
+    "comm"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Monpark",
@@ -3794,6 +3835,9 @@
    "href": "/zh/proekty/yablu-rest",
    "status": "设计方案",
    "meta": "接待 · 休闲 · 会议",
+   "k": [
+    "comm"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Yablu Rest",
@@ -3849,6 +3893,10 @@
    "href": "/zh/proekty/smart-villa",
    "status": "设计方案",
    "meta": "别墅 · 170 m²",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Smart Villa",
@@ -3916,6 +3964,9 @@
    "href": "/zh/proekty/house-150",
    "status": "设计方案",
    "meta": "住宅 · 150 m²",
+   "k": [
+    "house"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：House 150",
@@ -3977,6 +4028,10 @@
    "href": "/zh/proekty/kitana-beach",
    "status": "设计方案",
    "meta": "土耳其博德鲁姆 · 海滨度假村",
+   "k": [
+    "comm",
+    "abroad"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Kitana Beach",
@@ -4110,6 +4165,11 @@
    "href": "/zh/proekty/dubai-villa",
    "status": "设计方案",
    "meta": "迪拜 · 别墅",
+   "k": [
+    "house",
+    "land",
+    "abroad"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Dubai Villa",
@@ -4243,6 +4303,9 @@
    "href": "/zh/proekty/tetris-hall",
    "status": "已落地",
    "meta": "",
+   "k": [
+    "flat"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Tetris Hall",
@@ -4364,6 +4427,9 @@
    "href": "/zh/proekty/dolls-salon",
    "status": "已落地",
    "meta": "",
+   "k": [
+    "comm"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Dolls Salon",
@@ -4431,6 +4497,9 @@
    "href": "/zh/proekty/office-chicago",
    "status": "已落地",
    "meta": "基辅 Chicago 住宅区",
+   "k": [
+    "comm"
+   ],
    "open": "项目页面 →",
    "btn": "打开 →",
    "label": "照片：Office Chicago",

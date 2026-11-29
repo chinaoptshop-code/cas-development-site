@@ -15,7 +15,12 @@
   "img": "img/p/1ZRiEBBWt3pzrB-1400.webp",
   "srcset": "/img/p/1ZRiEBBWt3pzrB-400.webp 400w, /img/p/1ZRiEBBWt3pzrB-900.webp 900w, /img/p/1ZRiEBBWt3pzrB-1400.webp 1400w",
   "sizes": "100vw",
-  "m": {"srcset": "/img/p/1ZRiEBBWt3pzrB-m-800.webp 800w, /img/p/1ZRiEBBWt3pzrB-m-1200.webp 1200w", "w": 1200, "h": 1091, "sizes": "100vw"},
+  "m": {
+   "srcset": "/img/p/1ZRiEBBWt3pzrB-m-800.webp 800w, /img/p/1ZRiEBBWt3pzrB-m-1200.webp 1200w",
+   "w": 1200,
+   "h": 1091,
+   "sizes": "100vw"
+  },
   "alt": "Портфоліо CAS Development: реалізовані інтерʼєри в Києві"
  },
  "facts": false,
@@ -489,12 +494,18 @@
    ]
   },
   {
+   "t": "pfilter"
+  },
+  {
    "t": "project",
    "id": "p-yacht-restaurant",
    "h2": "Yacht Restaurant",
    "href": "/proekty/yacht-restaurant",
    "status": "Дизайн-проєкт",
    "meta": "Ресторан · преміум",
+   "k": [
+    "comm"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Yacht Restaurant",
@@ -622,6 +633,9 @@
    "href": "/proekty/linden-penthouse",
    "status": "Дизайн-проєкт",
    "meta": "Київ · 210 м²",
+   "k": [
+    "flat"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Linden Penthouse",
@@ -1121,6 +1135,9 @@
    "href": "/proekty/hoda-estate",
    "status": "Дизайн-проєкт",
    "meta": "Карпати · 180 м²",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Hoda Estate",
@@ -1374,6 +1391,9 @@
    "href": "/proekty/petrivtsi-house",
    "status": "Дизайн-проєкт",
    "meta": "Петрівці · 320 м²",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Petrivtsi House",
@@ -1987,6 +2007,10 @@
    "href": "/proekty/usa-house",
    "status": "Дизайн-проєкт",
    "meta": "США · 420 м²",
+   "k": [
+    "house",
+    "abroad"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: USA House",
@@ -2138,6 +2162,9 @@
    "href": "/proekty/pidgirland",
    "status": "Дизайн-проєкт",
    "meta": "Київська обл. · 260 м²",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Pidgirland",
@@ -2571,6 +2598,9 @@
    "href": "/proekty/hodos-villa",
    "status": "Дизайн-проєкт",
    "meta": "Київ · 500 м²",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Hodos Villa",
@@ -2950,6 +2980,9 @@
    "href": "/proekty/diamond",
    "status": "Дизайн-проєкт",
    "meta": "Квартира",
+   "k": [
+    "flat"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Diamond",
@@ -3149,6 +3182,9 @@
    "href": "/proekty/edelweiss",
    "status": "Дизайн-проєкт",
    "meta": "Квартира",
+   "k": [
+    "flat"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Edelweiss",
@@ -3390,6 +3426,10 @@
    "href": "/proekty/yacht-vip",
    "status": "Дизайн-проєкт",
    "meta": "Особняк · преміум",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Yacht VIP",
@@ -3619,6 +3659,9 @@
    "href": "/proekty/a-frame-house",
    "status": "Дизайн-проєкт",
    "meta": "Архітектура",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: A-Frame House",
@@ -3692,6 +3735,9 @@
    "href": "/proekty/monpark",
    "status": "Дизайн-проєкт",
    "meta": "Ресторан і тераса",
+   "k": [
+    "comm"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Monpark",
@@ -3789,6 +3835,9 @@
    "href": "/proekty/yablu-rest",
    "status": "Дизайн-проєкт",
    "meta": "Рецепція · відпочинок · конференції",
+   "k": [
+    "comm"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Yablu Rest",
@@ -3844,6 +3893,10 @@
    "href": "/proekty/smart-villa",
    "status": "Дизайн-проєкт",
    "meta": "Вілла · 170 м²",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Smart Villa",
@@ -3911,6 +3964,9 @@
    "href": "/proekty/house-150",
    "status": "Дизайн-проєкт",
    "meta": "Будинок · 150 м²",
+   "k": [
+    "house"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: House 150",
@@ -3972,6 +4028,10 @@
    "href": "/proekty/kitana-beach",
    "status": "Дизайн-проєкт",
    "meta": "Бодрум, Туреччина · Пляжний комплекс",
+   "k": [
+    "comm",
+    "abroad"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Kitana Beach",
@@ -4105,6 +4165,11 @@
    "href": "/proekty/dubai-villa",
    "status": "Дизайн-проєкт",
    "meta": "Дубай · Вілла",
+   "k": [
+    "house",
+    "land",
+    "abroad"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Dubai Villa",
@@ -4238,6 +4303,9 @@
    "href": "/proekty/tetris-hall",
    "status": "Реалізовано",
    "meta": "",
+   "k": [
+    "flat"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Tetris Hall",
@@ -4359,6 +4427,9 @@
    "href": "/proekty/dolls-salon",
    "status": "Реалізовано",
    "meta": "",
+   "k": [
+    "comm"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Dolls Salon",
@@ -4426,6 +4497,9 @@
    "href": "/proekty/office-chicago",
    "status": "Реалізовано",
    "meta": "ЖК Chicago, Київ",
+   "k": [
+    "comm"
+   ],
    "open": "сторінка проєкту →",
    "btn": "Відкрити →",
    "label": "Фото: Office Chicago",
