@@ -148,8 +148,29 @@ def _core(uk):
     return m.group(1)
 
 
-def guarantees_html(lang, more=True, no5=False):
-    """no5 — без пункту «Кошторис ±5%» (регіони поза Києвом і областю: ±5% обіцяємо лише в Києві й області)."""
+def _guar_full_pages(_c={}):
+    """Файли, де блок «Гарантії» стоїть повністю: «Про студію» і «Договір, гарантія, оплата» 10 мов (кластери about/contract).
+    Решта сторінок — один рядок-посилання на «Про студію» (аудит 29.11.2026: 4 абзаци дослівно на 7+ сторінках кожної мови)."""
+    if 'f' not in _c:
+        cl = i18n.clusters()
+        _c['f'] = {i18n.path_to_file(u) for k in ('about', 'contract') for u in cl.get(k, {}).values()}
+    return _c['f']
+
+
+def guarantees_short(lang):
+    """Коротка плашка замість блоку «Гарантії»: «Гарантії →» на «Про студію» мови (маркери ті самі — sync_manual оновлює її так само)."""
+    h = GUAR[lang][0]
+    url = i18n.clusters().get('about', {}).get(lang, '/about')
+    return ('<!--cas:guarantees--><section class="xs-gls"><div class="w">\n'
+            f'  <p class="xs-gl"><a href="{url}">{e(h)} →</a></p>\n'
+            '</div></section><!--/cas:guarantees-->\n')
+
+
+def guarantees_html(lang, more=True, no5=False, rel=None):
+    """no5 — без пункту «Кошторис ±5%» (регіони поза Києвом і областю: ±5% обіцяємо лише в Києві й області).
+    rel — файл сторінки: поза «Про студію» / «Договір…» — лише плашка-посилання (guarantees_short)."""
+    if rel is not None and rel not in _guar_full_pages():
+        return guarantees_short(lang)
     h, items = GUAR[lang]
     if no5:
         items = [x for x in items if '±5' not in x[0]]
@@ -332,7 +353,7 @@ def sync_manual(generated):
             continue
         m = re.search(r'<html[^>]*\blang="([a-z]+)', s)
         lang = langs.get(m.group(1) if m else 'uk', 'uk')
-        n = re.sub(r'<!--cas:guarantees--><section><div class="w"(?: data-c="\w")?>\n.*?<!--/cas:guarantees-->\n?', lambda x: guarantees_html(lang, no5='±5' not in x.group(0)), s, flags=re.S)  # без ±5% на сторінці — так і лишається (будівництво)
+        n = re.sub(r'<!--cas:guarantees-->.*?<!--/cas:guarantees-->\n?', lambda x: guarantees_html(lang, no5='±5' not in x.group(0), rel=rel), s, flags=re.S)  # без ±5% на сторінці — так і лишається (будівництво)
         if lang in PACKAGES:
             n = re.sub(r'<!--cas:packages-->.*?<!--/cas:packages-->\n?', lambda x: packages_html(lang), n, flags=re.S)
         if lang in GEO:  # блок «Географія» (посилання на сторінки міст)
@@ -544,7 +565,7 @@ def _section_html(lang, x):
                 '  <ol class="steps">' + ''.join(f'<li><div><b>{e(b)}</b><span>{e(s)}</span></div></li>' for b, s in x['items']) + '</ol>',
                 '</div></section>\n']
     if k == 'guarantees':
-        return [guarantees_html(lang, x.get('more', True))]
+        return [guarantees_html(lang, x.get('more', True), rel=_CUR.get('rel'))]
     if k == 'prices':
         return [prices_html(lang, x)]
     if k == 'packages':
@@ -733,6 +754,13 @@ def hero_html(p):
             if p.get('facts', True) else []) + ['</div>\n']
 
 
+_CUR = {}  # сторінка, яку зараз збирає main_html (для section_html → guarantees_html)
+
+
+def _rel(p):
+    return i18n.meta(p['lang'])['prefix'] + p['slug'] + '.html'
+
+
 def main_html(p):
     t = L[p['lang']]
     o = hero_html(p)
@@ -745,8 +773,12 @@ def main_html(p):
     if p.get('groups'):
         return '\n'.join(o + groups_html(p))
     if p.get('sections'):
-        for x in p['sections']:
-            o += section_html(p['lang'], x)
+        _CUR['rel'] = _rel(p)
+        try:
+            for x in p['sections']:
+                o += section_html(p['lang'], x)
+        finally:
+            _CUR.pop('rel', None)
         return '\n'.join(o)
     if p.get('cards'):  # регіональні сторінки — без типових карток (унікальний зміст, tools/site/pages/*-dyzain-i-remont-*)
         o += ['<section><div class="w">', f'  <h2>{t["inc"]}</h2>',
@@ -768,7 +800,7 @@ def main_html(p):
         o += gallery_html(p['lang'], p['gallery'])
     o += (['<section><div class="w">', f'  <h2>{t["steps"]}</h2>',
           '  <ol class="steps">' + ''.join(f'<li><div><b>{e(b)}</b><span>{e(s)}</span></div></li>' for b, s in p['steps']) + '</ol>',
-          '</div></section>\n'] if p.get('steps') else []) + ([guarantees_html(p['lang'], no5=p['guarantees'] == 'no5')] if p.get('guarantees') else []) + [
+          '</div></section>\n'] if p.get('steps') else []) + ([guarantees_html(p['lang'], no5=p['guarantees'] == 'no5', rel=_rel(p))] if p.get('guarantees') else []) + [
           '<section><div class="w">', f'  <h2>{t["faq"]}</h2>',
           '  ' + ''.join(f'<details><summary>{e(q)}</summary><p>{rich(x)}</p></details>' for q, x in p['faq']),
           '</div></section>\n'] + ([geo_html(p['lang'], p['geo'])] if p.get('geo') else []) + ([

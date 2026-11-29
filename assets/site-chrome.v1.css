@@ -799,6 +799,11 @@ main :is(p,li,figcaption) a:not(.btn){overflow-wrap:anywhere}
    текст кнопок (.btn, кнопка заявки) — 14 px; на ПК шкала без змін */
 @media(max-width:767px){html:root{--fs-small:.8125rem}html body :is(.btn,.lq-b){font-size:.875rem}}
 html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]),.pmap,#karta,#faq){padding-block:var(--sp-sec)}
+/* «Гарантії →» (аудит 29.11.2026): блок гарантій повністю — лише «Про студію» й «Договір…»; на інших сторінках — один рядок-посилання (landing.guarantees_short) */
+html body :is(main,main>div[id^="p-"])>section.xs-gls:not(#_){padding-block:1rem}
+/* після звичайної секції — рядок під її вмістом, а не посеред порожнечі двох відступів */
+html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]),.pmap,#karta,#faq,.xs-gls)+section.xs-gls{margin-top:calc(.5rem - var(--sp-sec))}
+.xs-gl{margin:0}
 /* ── Калькулятор вартості #calc (tools/site/calc.py, логіка — /assets/calc.v1.js; 10 мов). Був інлайн у кожній сторінці — бюджет HTML 64 КБ.
    Кілька позицій одразу (20.11.2026): .ct — плитки-перемикачі «Що порахувати» (aria-pressed; вибрана — рамка, заливка й галочка), .cv — уточнення вибраних (.seg — один варіант) */
 #calc .cg{display:grid;gap:16px;max-width:640px}
