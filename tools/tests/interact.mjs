@@ -1370,7 +1370,7 @@ for (const w of [402, 1440]) {
     must(await cOn(p, 'reno') && await p.locator('#cIt button[aria-pressed="true"]').count() === 1 && num(await p.textContent('#cSum')) === 33000, 'типовий вибір — не ремонт 60 м²: ' + await p.textContent('#cSum'));
     // плитки: ≥ 44 px, без горизонтальної прокрутки, стан — не лише кольором (галочка) і aria-pressed
     const g = await p.evaluate(() => [...document.querySelectorAll('#cIt button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-    must(g.length === 6 && g.every(x => x[0] >= 44 && x[1] >= 44), 'плитки менші за 44 px: ' + JSON.stringify(g));
+    must(g.length === 7 && g.every(x => x[0] >= 44 && x[1] >= 44), 'плитки менші за 44 px: ' + JSON.stringify(g));
     const mark = k => p.evaluate(k => { const b = document.querySelector(`#cIt [data-k="${k}"]`); return getComputedStyle(b, '::after').content !== 'none'; }, k);
     must(await mark('reno') && !(await mark('design')), 'галочка не відрізняє вибрану плитку');
     const y0 = await top(), sy0 = await p.evaluate(() => scrollY);
