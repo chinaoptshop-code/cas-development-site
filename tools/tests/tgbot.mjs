@@ -327,4 +327,23 @@ await it('до міграції 0020 (без tasks.remind_at): «Не додзв
   eq((await e2.DB.prepare('SELECT COUNT(*) AS n FROM tasks WHERE order_id = ?').bind(id).first()).n, 1);
 });
 
+describe('Бот у Telegram: причина відмови (29.11.2026)');
+await it('«➡️ Статус» → «Скасовано»: спершу причини (без «Інше» — воно з коментарем у CRM), стадія не змінюється; причина → «Скасовано» з причиною', async () => {
+  const L3 = await newLead({ name: 'Відмова Тест' });
+  await cb(222, `take:${L3.id}`);
+  const m = await cb(222, `l:${L3.id}:s:cancelled`);
+  ok(/Чому відмова/.test(m.ans.text), m.ans.text);
+  const kb = cbs(m.edit && m.edit.reply_markup);
+  ok(kb.includes(`l:${L3.id}:r:expensive`) && kb.includes(`l:${L3.id}:r:spam`) && !kb.includes(`l:${L3.id}:r:other`), JSON.stringify(kb));
+  ok(JSON.stringify(m.edit.reply_markup).includes('з коментарем у CRM'), '«Інше» — посиланням у CRM');
+  eq((await q1('SELECT status FROM orders WHERE id = ?', L3.id)).status, 'in_work', 'ще не скасовано');
+  ok(/Невідома причина/.test((await cb(222, `l:${L3.id}:r:other`)).ans.text), '«Інше» без коментаря — ні');
+  const r = await cb(222, `l:${L3.id}:r:postponed`);
+  ok(/Скасовано: Відклали/.test(r.ans.text), r.ans.text);
+  eq(await q1('SELECT status, lost_reason FROM orders WHERE id = ?', L3.id), { status: 'cancelled', lost_reason: 'postponed' });
+  ok(await q1("SELECT 1 FROM order_events WHERE order_id = ? AND note LIKE 'Закрито в Telegram%Відклали%'", L3.id), 'історія');
+  ok(/Уже «Скасовано»/.test((await cb(222, `l:${L3.id}:r:expensive`)).ans.text), 'повторно — без зміни');
+  ok(/Немає доступу/.test((await cb(99999, `l:${L3.id}:r:spam`)).ans.text), 'чужий — ні');
+});
+
 if (import.meta.url === `file://${process.argv[1]}`) process.exit(report() ? 1 : 0);

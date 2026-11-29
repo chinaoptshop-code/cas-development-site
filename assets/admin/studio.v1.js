@@ -78,6 +78,15 @@
   }
 
   // ===================== Персонал =====================
+  // Кілька акаунтів однієї людини (29.11.2026, README розділ 12б): сервер упізнає працівника за будь-яким із вписаних контактів
+  var HINT = 'Впишіть усі способи входу людини — Telegram id, пошту Google, номер: увійде будь-яким із них і буде тим самим працівником.';
+  var HOW = { telegram: 'Telegram', google: 'Google', phone: 'номер' };
+  // «Вхід»: якими акаунтами людина входила (спосіб · імʼя · коли востаннє) — видно, чому вхід не збігся
+  function accList(s) {
+    var a = s.accounts || [];
+    if (!a.length) return 'чекає першого входу';
+    return a.map(function (x) { return esc(HOW[x.how] || x.how) + ': ' + esc(x.name || '') + (x.last_login ? ' · ' + when(x.last_login) : ''); }).join('<br>');
+  }
   function staff(L) {
     L.innerHTML = skel(5);
     return K().api('/api/admin/staff').then(function (d) {
@@ -94,13 +103,14 @@
         '<label class="f"><span>або телефон</span><input name="phone" type="tel" inputmode="tel" placeholder="+380 97 123 45 67"></label>' +
         '<label class="f"><span>Примітка</span><input name="note" placeholder="Бригада №2, меблі"></label>' +
         '<p class="full muted">Працівник входить на сайті тим самим Telegram, Google або номером (через бота) — і одразу потрапляє у свій кабінет <b>/kabinet/team</b>. Права — за роллю (таблиця нижче).</p>' +
+        '<p class="full muted">' + HINT + '</p>' +
         '<div class="full row"><button class="btn" type="submit">Додати</button><span class="err" data-e role="alert"></span></div></form></details>' +
         '<div class="tscroll"><table class="adm staff-t"><thead><tr><th>Працівник</th><th>Роль</th><th>Вхід</th><th>Навантаження</th><th>Доступ</th></tr></thead><tbody>' + d.staff.map(function (s) {
           var owner = s.role === 'owner', ro = owner || s.me;
           return '<tr data-id="' + s.id + '" class="' + (s.active ? '' : 'off') + '"><td><b>' + esc(s.name) + '</b>' + (s.me ? ' <span class="pill on">це ви</span>' : '') + '<br><small>' +
             [s.tg_id ? 'TG ' + esc(s.tg_id) : '', esc(s.email || ''), esc(s.phone || '')].filter(Boolean).join(' · ') + (s.note ? '<br>' + esc(s.note) : '') + '</small></td>' +
             '<td>' + (ro ? '<span class="pill on">' + esc(s.role_label) + '</span>' : '<select data-role aria-label="Роль ' + esc(s.name) + '">' + roleOpt(s.role) + '</select>') + '</td>' +
-            '<td><small>' + (s.linked ? 'акаунт: ' + esc(s.account_name || '') + (s.last_login ? '<br>вхід ' + when(s.last_login) : '') : 'чекає першого входу') + '</small></td>' +
+            '<td><small>' + accList(s) + '</small></td>' +
             '<td><small>📋 ' + (s.open_leads || 0) + ' · 🏗 ' + (s.active_projects || 0) + (s.open_issues ? ' · <span class="err">⚠ ' + s.open_issues + '</span>' : '') + '</small></td>' +
             '<td>' + (ro ? '<small class="muted">' + (owner ? 'власник (змінна OWNER_TG_ID)' : '') + '</small>' :
               '<span class="row"><button type="button" class="btn ghost sm" data-edit aria-expanded="false">Змінити</button><button type="button" class="btn ' + (s.active ? 'danger' : '') + ' sm" data-act>' + (s.active ? 'Вимкнути' : 'Увімкнути') + '</button>' +
@@ -148,6 +158,7 @@
             '<label class="f"><span>Пошта Google</span><input name="email" type="email" inputmode="email" value="' + esc(s.email || '') + '"></label>' +
             '<label class="f"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" value="' + esc(s.phone || '') + '"></label>' +
             '<label class="f full"><span>Примітка</span><input name="note" value="' + esc(s.note || '') + '"></label>' +
+            '<p class="full muted">' + HINT + '</p>' +
             '<div class="full row"><button class="btn sm" type="submit">Зберегти</button><button class="btn ghost sm" type="button" data-cancel>Скасувати</button><span class="err" data-e role="alert"></span></div></form></td>';
           tr.parentNode.insertBefore(row, tr.nextSibling); ed.setAttribute('aria-expanded', 'true');
           var fe = $('[data-ed]', row); $('input', fe).focus();

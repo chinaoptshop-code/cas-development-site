@@ -60,6 +60,7 @@ ADMIN = """<main class="acc">
 <link rel="stylesheet" href="/assets/admin/crm4.v1.css?v=__C4CSS__">
 <link rel="stylesheet" href="/assets/admin/chat.v1.css?v=__CHCSS__">
 <script src="/assets/account.v1.js?v=__ACCV__" defer></script>
+<script src="/assets/nostaff.v1.js?v=__NSV__" defer></script>
 <script src="/assets/admin/studio.v1.js?v=__STJS__" defer></script>
 <script src="/assets/admin/crm4.v1.js?v=__C4JS__" defer></script>
 <script src="/assets/admin/chat.v1.js?v=__CHJS__" defer></script>
@@ -86,19 +87,24 @@ TEAM = """<main class="acc tm-page">
 </main>
 <link rel="stylesheet" href="/assets/team.v1.css?v=__TMCSS__">
 <script src="/assets/account.v1.js?v=__ACCV__" defer></script>
+<script src="/assets/nostaff.v1.js?v=__NSV__" defer></script>
 <script src="/assets/team.v1.js?v=__TMJS__" defer></script>
 """
 
-# 403 «не ваш інтерфейс»: віддає functions/kabinet/_middleware.js зі статусом 403. Без JS — лише посилання за роллю.
+# 403 «не ваш інтерфейс»: віддає functions/kabinet/_middleware.js зі статусом 403 для /kabinet/admin і /kabinet/team.
+# З JS — «Ви увійшли як <спосіб і імʼя акаунта>. Для цього акаунта доступу працівника немає…» + «Увійти іншим способом» / «До кабінету
+# клієнта» (assets/nostaff.v1.js; README адмінки, розділ 12б). Без JS — лише посилання. Чи є такий працівник — не кажемо.
 DENIED = """<main class="acc">
   <div class="crumbs"><a href="/kabinet">Кабінет</a> / Немає доступу</div>
-  <h1>Цей розділ — не для вашого акаунта</h1>
-  <section class="acc-box">
-    <p>Ви увійшли, але цей інтерфейс відкритий іншій ролі. Кабінет клієнта бачить лише свої замовлення й обʼєкти, кабінет працівника — призначені задачі, майстер-панель — власник і менеджери.</p>
-    <p class="row"><a class="btn" href="/kabinet">Мій кабінет</a> <a class="btn ghost" href="/kabinet/team">Кабінет працівника</a></p>
-    <p class="acc-wait">Якщо доступ потрібен для роботи — напишіть власнику студії: він додасть вас у «Персонал» з потрібною роллю.</p>
-  </section>
+  <h1>Немає доступу до цього розділу</h1>
+  <div id="nost"><section class="acc-box">
+    <p>Ви увійшли, але для цього акаунта доступу працівника немає. Кабінет клієнта бачить лише свої замовлення й обʼєкти, кабінет працівника — призначені задачі, панель CRM — власник і менеджери.</p>
+    <p class="row"><a class="btn" href="/kabinet">До кабінету клієнта</a></p>
+    <p class="acc-wait">Якщо доступ потрібен для роботи — попросіть власника студії додати ваш спосіб входу (Telegram id, пошту Google або номер) у «Персонал».</p>
+  </section></div>
 </main>
+<script src="/assets/account.v1.js?v=__ACCV__" defer></script>
+<script src="/assets/nostaff.v1.js?v=__NSV__" defer></script>
 """
 
 
@@ -125,7 +131,7 @@ def page(s, title, body, path):
     s = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + 'https://cas-develop.com/' + path, s, count=1)
     a, b = s.index('<div class="searchwrap"'), s.index('<!--chrome:f-->')
     h = lambda *f: hashlib.sha256(open(os.path.join(ROOT, *f), 'rb').read()).hexdigest()[:8]
-    body = body.replace('__ACCV__', h('assets', 'account.v1.js'))
+    body = body.replace('__ACCV__', h('assets', 'account.v1.js')).replace('__NSV__', h('assets', 'nostaff.v1.js'))
     if '__CMSJS__' in body:
         body = body.replace('__CMSJS__', h('assets', 'admin', 'cms.v1.js')).replace('__CMSCSS__', h('assets', 'admin', 'cms.v1.css'))
         body = body.replace('__STJS__', h('assets', 'admin', 'studio.v1.js')).replace('__STCSS__', h('assets', 'admin', 'studio.v1.css'))
