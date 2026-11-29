@@ -80,9 +80,10 @@ def office_map(lang, sizes='(max-width:767px) 100vw, 640px'):
 
 
 def office_html(lang, h2=None):
-    """Секція лендингу (landing.py, {"t": "map"}): заголовок, адреса, карта."""
+    """Секція лендингу (landing.py, {"t": "map"}): заголовок і карта. Адреса текстом на /contact — один раз, у блоці контактів
+    (опитування 28.11.2026); тут вона лишається в alt постера й підписі мітки карти."""
     t = T[lang]
-    return (f'<section id="karta"><div class="w"><h2>{e(h2 or t["h2"])}</h2><p>{e(t["addr"])}</p>'
+    return (f'<section id="karta"><div class="w"><h2>{e(h2 or t["h2"])}</h2>'
             + office_map(lang, '(max-width:1180px) 100vw, 1100px') + '</div></section>\n')
 
 
