@@ -43,6 +43,7 @@ body{padding-top:var(--sch-h)}
 .sch-lang span{color:var(--c-ac)}
 .sch-tel{display:none;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;color:var(--c-tx);text-decoration:none}
 .sch-tel svg,.sch-mtel svg{width:16px;height:16px;flex:none;fill:var(--c-ac)}
+.sch-wa{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none} /* WhatsApp у шапці ПК поруч зі слухавкою (28.11.2026) */
 .sch-cta{display:none;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid var(--c-ac);border-radius:999px;background:none;
   font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--c-ac);text-decoration:none;transition:background .2s,color .2s}
 .sch-cta:hover{background:var(--c-ac);color:#14120f}
@@ -91,7 +92,7 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}.sch--tools .sch-nav a{letter-spacing:.08em}.sch--tools .sch-act{gap:6px}}
 /* слухавка в шапці (28.11.2026): з 768 px — і на планшетах / ноутбуках (раніше лише з 1380 px; на 768…1379 подзвонити з шапки не було як — кружечки лише ≤ 767 px);
    виміряно 768…1380 px × 10 мов — меню не переноситься й не налазить. Тап-ціль ≥ 44 px і на широких (2.5rem < 44 px до ~1400 px) */
-@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+@media(min-width:768px){.sch:not(.sch--tools) :is(.sch-tel,.sch-wa){display:inline-flex}}
 
 /* ── повноекранне меню */
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
@@ -171,7 +172,7 @@ main details:not([class*="sch"])>summary{padding-block:12px;margin-block:-12px}
 /* старі правила m-fix */
 @media(max-width:767px){.scf .scf-tel{font-size:1.125rem!important}.scf .scf-brand .sch-logo{font-size:1.15rem!important}}
 /* Telegram Mini App */
-html.tg .sch-nav,html.tg .sch-lang,html.tg .sch-tel,html.tg .sch-cta,html.tg .sch-burger,html.tg .sch-menu,html.tg .scf{display:none!important}
+html.tg .sch-nav,html.tg .sch-lang,html.tg .sch-tel,html.tg .sch-wa,html.tg .sch-cta,html.tg .sch-burger,html.tg .sch-menu,html.tg .scf{display:none!important}
 @media print{.sch,.sch-menu,.scf-svc{display:none!important}body{padding-top:0}}
 @media(prefers-reduced-motion:reduce){.sch *,.scf *{transition:none!important}}
 

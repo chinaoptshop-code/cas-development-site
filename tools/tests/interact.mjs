@@ -81,6 +81,29 @@ for (const [path, w, lab] of [['/', 1100, 'Подзвонити'], ['/', 1366, '
   must(!m.ov && !m.wrap && m.sw, 'шапка налазить або переноситься: ' + JSON.stringify(m));
 });
 
+// WhatsApp у шапці поруч зі слухавкою (опитування 28.11.2026): з 768 px, ≥ 44 px, wa.me того самого номера; 768…1380 × 10 мов — шапка не налазить і не переноситься
+for (const lp of ['/', '/ru/', '/en/', '/es/', '/zh/', '/pl/', '/de/', '/fr/', '/pt/', '/ar/'])
+  await test('шапка: WhatsApp поруч зі слухавкою, 768…1380', lp, 1380, async p => {
+  const bad = [];
+  for (const w of [768, 820, 900, 1024, 1100, 1180, 1280, 1366, 1380]) {
+    await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(120);
+    const m = await p.evaluate(() => {
+      const a = document.querySelector('.sch .sch-wa'), t = document.querySelector('.sch .sch-tel'), R = e => e.getBoundingClientRect();
+      if (!a) return { none: 1 };
+      const r = R(a), rt = R(t);
+      const els = [document.querySelector('.sch-logo'), ...document.querySelectorAll('.sch-nav a'), ...[...document.querySelector('.sch-act').children]]
+        .filter(e => e.offsetParent && R(e).width > 0).map(R).sort((x, y) => x.left - y.left);
+      let ov = 0; for (let i = 1; i < els.length; i++) if (els[i].left < els[i - 1].right - .5) ov++;
+      const wrap = [...document.querySelectorAll('.sch-nav a, .sch-cta')].filter(x => x.offsetParent).some(x => { const rg = document.createRange(); rg.selectNodeContents(x); return new Set([...rg.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top))).size > 1; });
+      return { vis: getComputedStyle(a).display !== 'none' && r.width > 0, w: Math.round(r.width), h: Math.round(r.height), href: a.getAttribute('href'), lab: a.getAttribute('aria-label'),
+        near: Math.abs(r.left - rt.right) < 24 || Math.abs(rt.left - r.right) < 24, ov, wrap, inside: r.left >= 0 && r.right <= innerWidth, sw: document.documentElement.scrollWidth <= innerWidth };
+    });
+    if (!(m.vis && m.w >= 44 && m.h >= 44 && m.inside && m.near && /^https:\/\/wa\.me\/380\d{9}$/.test(m.href) && m.lab === 'WhatsApp' && !m.ov && !m.wrap && m.sw)) bad.push(w + ': ' + JSON.stringify(m));
+  }
+  await p.setViewportSize({ width: 767, height: 900 }); await p.waitForTimeout(120);
+  if (await p.evaluate(() => getComputedStyle(document.querySelector('.sch .sch-wa')).display !== 'none')) bad.push('767: WhatsApp у шапці на телефоні');
+  must(!bad.length, bad.join(' | '));
+});
 await test('бургер: відкриття, фокус усередині, Tab по колу, Esc', '/', 402, async p => {
   await p.click('.sch-burger');
   await p.waitForSelector('#sch-menu:not([hidden])');
@@ -1537,7 +1560,7 @@ for (const [path, w] of [['/', 402], ['/', 1440], ['/en/', 1440], ['/ar/', 402],
   must(!ph.num && /^tel:/.test(ph.first || '') && ph.lab && ph.hd, 'номер текстом у шапці/футері або немає іконки дзвінка: ' + JSON.stringify(ph));
   const r = await p.evaluate(() => { const f = document.querySelector('.scf-top'), b = f.querySelector('.scf-cta'), br = b.getBoundingClientRect(), lg = f.querySelector('.sch-logo').getBoundingClientRect(), ad = f.querySelector('address').getBoundingClientRect();
     return { txt: f.innerText, p: f.querySelectorAll('.scf-brand p, .scf-col > b').length, h: Math.round(br.height), bg: getComputedStyle(b).backgroundColor, href: b.getAttribute('href'), lab: b.textContent.trim(), lx: Math.round(lg.left), ax: Math.round(ad.left), lr: Math.round(lg.right), ar: Math.round(ad.right), rtl: document.documentElement.dir === 'rtl',
-      icons: [...document.querySelectorAll('a.bi')].filter(a => a.offsetParent && !a.closest('.scf, .sch-menu, .mbar')).length, sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+      icons: [...document.querySelectorAll('a.bi')].filter(a => a.offsetParent && !a.closest('.scf, .sch-menu, .mbar') && !a.matches('.sch .sch-wa')).length /* WhatsApp у шапці ПК — опитування 28.11.2026 */, sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
   must(!r.p && !NOTAG.test(r.txt) && !/^(?:Контакти|Контакты|Contacts?|Contacto|Kontakt|Contactos|联系方式|التواصل)$/m.test(r.txt), 'у футері лишився підпис студії або «Контакти»: ' + r.txt.slice(0, 200));
   must(r.h >= 44 && r.bg !== 'rgba(0, 0, 0, 0)' && r.href === '#zayavka' && r.lab, 'кнопка футера: ' + JSON.stringify(r));
   must(r.rtl ? Math.abs(r.lr - r.ar) <= 2 : Math.abs(r.lx - r.ax) <= 2, 'логотип і адреса не на одній лінії: ' + JSON.stringify(r));

@@ -37,6 +37,7 @@ body{padding-top:var(--sch-h)}
 .sch-lang span{color:var(--c-ac)}
 .sch-tel{display:none;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;color:var(--c-tx);text-decoration:none}
 .sch-tel svg,.sch-mtel svg{width:16px;height:16px;flex:none;fill:var(--c-ac)}
+.sch-wa{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none}
 .sch-cta{display:none;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid var(--c-ac);border-radius:999px;background:none;
   font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--c-ac);text-decoration:none;transition:background .2s,color .2s}
 .sch-cta:hover{background:var(--c-ac);color:#14120f}
@@ -86,7 +87,7 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}
 .sch--tools .sch-nav a{letter-spacing:.08em}
 .sch--tools .sch-act{gap:6px}}
-@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+@media(min-width:768px){.sch:not(.sch--tools) :is(.sch-tel,.sch-wa){display:inline-flex}}
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
 .sch-menu[hidden]{display:none!important}
 .sch-menu-in{max-width:640px;min-height:100%;margin:0 auto;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
