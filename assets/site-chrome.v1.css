@@ -210,6 +210,10 @@ html:lang(ar) :is(h1,h2,h3,h4){font-family:"CAS NN","Manrope H","Noto Naskh Arab
 html:lang(ar) body{line-height:1.8}
 /* заголовки Manrope (24.11.2026): великі — злегка щільніше */
 :where(h1,h2){letter-spacing:-.015em}
+/* H1–H2 на крок жирніші (опитування 28.11.2026 «заголовки жирніші»): у CSS вага 300/400 (з часів Cormorant), а грань "Manrope H" (500 800) малювала 500 → тепер 600;
+   zh — 500 → 600, ar — 600 → 700; H3–H4, ціни й цифри — як були. Кабінет (main.acc) — без змін */
+:is(main:not(.acc),.fdl) :is(h1,h2){font-weight:600!important}
+html:lang(ar) :is(main:not(.acc),.fdl) :is(h1,h2){font-weight:700!important}
 /* курсиву в Manrope немає — без синтетичного нахилу (24.11.2026): em/i — звичайні, акцент у заголовках — кольором */
 :where(em,i,cite){font-style:normal}:where(h1,h2,h3) :where(em,i){color:var(--ac,#BF9148)}
 html:lang(ar) .sch-nav a,html:lang(ar) .sch-cta,html:lang(ar) .sch-ld>summary{letter-spacing:0}

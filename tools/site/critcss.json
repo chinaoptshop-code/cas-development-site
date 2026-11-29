@@ -136,6 +136,8 @@
 "html:lang(ar) :is(h1,h2,h3,h4)",
 "html:lang(ar) body",
 ":where(h1,h2)",
+":is(main:not(.acc),.fdl) :is(h1,h2)",
+"html:lang(ar) :is(main:not(.acc),.fdl) :is(h1,h2)",
 ":where(em,i,cite)",
 ":where(h1,h2,h3) :where(em,i)",
 "html:lang(ar) .sch-nav a,html:lang(ar) .sch-cta,html:lang(ar) .sch-ld>summary",
