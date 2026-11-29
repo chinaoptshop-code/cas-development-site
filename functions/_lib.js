@@ -226,3 +226,15 @@ export async function nextLeadNumber(env) {
   const n = row ? parseInt(row.number.slice(pre.length), 10) || 0 : 0;
   return pre + String(n + 1).padStart(4, '0');
 }
+
+// Мʼяке видалення заявок (29.11.2026, migrations/0024, functions/_del.js): чи є колонка orders.deleted_at. Кеш — лише «так»
+// (після міграції вмикається без перезапуску); до міграції — запит на виклик, як і раніше без фільтра видалених.
+const DEL_READY = new WeakMap();
+export async function delReady(env) {
+  if (!env || !env.DB) return false;
+  if (DEL_READY.get(env)) return true;
+  try { await env.DB.prepare('SELECT deleted_at FROM orders LIMIT 1').first(); DEL_READY.set(env, true); return true; }
+  catch (e) { if (/no such (column|table)|has no column/i.test(String(e && e.message))) return false; throw e; }
+}
+// « AND o.deleted_at IS NULL» (або порожньо до міграції) — для запитів без orderScope (звіти, розклад)
+export const notDel = async (env, alias = 'o') => ((await delReady(env)) ? ` AND ${alias ? alias + '.' : ''}deleted_at IS NULL` : '');

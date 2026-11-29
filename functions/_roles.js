@@ -4,7 +4,7 @@
 //   • field-level — без finance.view суми й платежі вирізаються з відповіді, без clients.contacts — телефони й пошта.
 // Деактивація працівника діє миттєво: staff.active перевіряється при кожному запиті (staffCtx), а сесії ще й
 // анулюються (clients.session_version += 1, functions/_lib.js).
-import { bad, currentClient, isAdmin, isOwner, sha256, hexOf, clientIp, tgOf, verifiedEmail, verifiedPhone } from './_lib.js';
+import { bad, currentClient, delReady, isAdmin, isOwner, sha256, hexOf, clientIp, tgOf, verifiedEmail, verifiedPhone } from './_lib.js';
 
 export const PERMS = {
   'panel.admin': 'Панель CRM і сайту (/kabinet/admin)',
@@ -13,6 +13,7 @@ export const PERMS = {
   'leads.view_assigned': 'Призначені йому заявки',
   'leads.edit': 'Змінювати статус, нотатки, наступний контакт заявки',
   'leads.assign': 'Призначати відповідального',
+  'leads.delete': 'Видаляти заявки (тестові, підрядники, дублі) і відновлювати з кошика',
   'orders.view': 'Замовлення Оздоби',
   'orders.edit': 'Змінювати замовлення Оздоби',
   'clients.view': 'База клієнтів і картка клієнта',
@@ -45,7 +46,7 @@ const FIELD = ['projects.view_assigned', 'projects.edit_stage', 'clients.contact
 export const ROLES = {
   owner: { label: 'Власник', home: '/kabinet/admin', perms: ALL },
   // CRM ведуть двоє — власник і менеджер (Михайло 18.11.2026): менеджер після входу одразу в панелі CRM
-  manager: { label: 'Менеджер', home: '/kabinet/admin', perms: ['panel.admin', 'leads.view_all', 'leads.edit', 'leads.assign', 'orders.view', 'orders.edit',
+  manager: { label: 'Менеджер', home: '/kabinet/admin', perms: ['panel.admin', 'leads.view_all', 'leads.edit', 'leads.assign', 'leads.delete', 'orders.view', 'orders.edit',
     'clients.view', 'clients.contacts', 'finance.view', 'finance.edit', 'projects.view_all', 'projects.edit', 'projects.edit_stage',
     'reports.upload', 'issues.report', 'partners.manage', 'partners.base', 'tasks.manage', 'tasks.own', 'chat.view', 'chat.reply', 'cms.edit', 'staff.view', 'export'] },
   designer: { label: 'Дизайнер', home: '/kabinet/team', perms: ['leads.view_assigned', 'leads.edit', ...FIELD] },
@@ -119,7 +120,7 @@ export async function staffAccounts(env, s) {
 // deactivated: true — працівника вимкнено (доступ до команди закрито, як у звичайного клієнта).
 export async function staffCtx(request, env) {
   if (CACHE.has(request)) return CACHE.get(request);
-  const p = (async () => ctxForClient(env, await currentClient(request, env)))();
+  const p = (async () => { const x = await ctxForClient(env, await currentClient(request, env)); x.del = await delReady(env); return x; })();
   CACHE.set(request, p);
   return p;
 }
@@ -169,6 +170,11 @@ async function ctxForClient(env, c) {
 //   4) акаунта ще немає — лише власник / адмін зі змінних (без рядка staff — staffId null).
 // Вимкнений працівник → {deactivated: true}, ролі немає. Повертає той самий ctx, що й staffCtx: права перевіряються тими самими x.can().
 export async function staffCtxTg(env, tgId) {
+  const x = await staffCtxTg0(env, tgId);
+  x.del = await delReady(env); // видалені заявки (0024) бот не бачить
+  return x;
+}
+async function staffCtxTg0(env, tgId) {
   const id = String(tgId == null ? '' : tgId);
   if (!/^\d{1,20}$/.test(id) || !env.DB) return ctxOf(null, null, null);
   const byClient = sql => env.DB.prepare(sql).bind(id).first();
@@ -220,7 +226,13 @@ export async function canSeeProject(env, x, projectId) {
   } catch (e) { if (noTable(e)) return x.can('projects.view_all'); throw e; }
 }
 // Заявки (kind=lead) і замовлення Оздоби (kind=order) у CRM
-export function orderScope(x, args, alias = 'o') {
+// Видалені заявки (deleted_at, migrations/0024) — поза всіма вибірками; opt.trash — лише видалені («Кошик», відновлення).
+export function orderScope(x, args, alias = 'o', opt = {}) {
+  const w = orderScope0(x, args, alias);
+  if (!x.del) return opt.trash ? '0=1' : w;
+  return `(${w} AND ${alias}.deleted_at IS ${opt.trash ? 'NOT ' : ''}NULL)`;
+}
+function orderScope0(x, args, alias) {
   const parts = [];
   if (x.can('leads.view_all')) parts.push(`${alias}.kind = 'lead'`);
   else if (x.can('leads.view_assigned') && x.staffId) { parts.push(`(${alias}.kind = 'lead' AND ${alias}.assignee_staff_id = ?)`); args.push(x.staffId); }

@@ -8,6 +8,7 @@
 //                             + після заявки (functions/_leads.js, 29.11.2026): «без дії 24 робочі год» (Пн–Пт 10:00–20:00), ланцюжок касань
 //                               (задачі через 3 і 7 днів), зведення «За ніч / вихідні» о 10:00 робочого дня, тижневий звіт власнику
 //                               (понеділок після 10:00) і «Чому втрачаємо» (перший робочий день місяця після 10:00);
+//                             + видалені заявки старші за 30 діб — остаточно, порціями по 25 (functions/_del.js runPurge);
 //   {"task": "report"}      — надіслати звіт за сьогодні зараз;
 //   {"task": "weekly"} / {"task": "monthly"} — тижневий звіт / «Чому втрачаємо» власнику зараз;
 //   {"task": "webhook", "force": true} — поставити вебхук бота, навіть якщо зараз стоїть чужий;
@@ -20,6 +21,7 @@ import { runTaskNotices } from '../../_tasks.js';
 import { runChatCleanup, runChatNotices } from '../../_chat.js';
 import { limited } from '../../_rate.js';
 import { runIdle, runMonthly, runOffhours, runTouches, runWeekly } from '../../_leads.js';
+import { runPurge } from '../../_del.js';
 import { BAD_KEY_PER_HOUR } from '../leads.js';
 
 const WEBHOOK_CHECK_S = 6 * 3600;
@@ -50,7 +52,7 @@ export async function onRequestPost({ request, env }) {
   try { chat = { ...(await runChatCleanup(env, now)), notices: await runChatNotices(env, now) }; } catch (e) { console.log('chat cleanup', e && e.message); chat = { error: true }; }
   // після заявки: кожен крок окремо — збій одного не зупиняє решту (functions/_leads.js)
   const leads = {};
-  for (const [k, f] of [['offhours', runOffhours], ['idle', runIdle], ['touches', runTouches], ['weekly', runWeekly], ['monthly', runMonthly]]) {
+  for (const [k, f] of [['offhours', runOffhours], ['idle', runIdle], ['touches', runTouches], ['weekly', runWeekly], ['monthly', runMonthly], ['purge', runPurge]]) {
     try { leads[k] = await f(env, now); } catch (e) { console.log('leads ' + k, e && e.message); leads[k] = { error: true }; }
   }
   let webhook = null;
