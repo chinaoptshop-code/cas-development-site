@@ -5,13 +5,13 @@
 // GET  ?state=bot|waiting|staff|closed|unread&q=&limit=1..200&before=<id> — список розмов (нові зверху): {rows, more, next, counts, online, storage: {used, cap}|null}
 // GET  ?id=<n> — розмова з повідомленнями й файлами: {session, messages}; позначає розмову переглянутою
 // GET  ?file=<24 hex> — байти файлу (як вкладення)
-// POST {id, text} — відповідь людини (role staff): стан staff, бот у розмові більше не відповідає, доки не повернуть «боту»
+// POST {id, text?, files?: [file_id…]} — відповідь людини (role staff) — текст і / або файли (POST /api/admin/chat-upload, 29.11.2026): стан staff, бот у розмові більше не відповідає, доки не повернуть «боту»
 // POST {id, action: 'lead', phone?, name?} — створити заявку CRM з розмови (якщо ще немає)
 // PATCH {id, state: bot|waiting|staff|closed} — змінити стан («Повернути боту», «Закрити»)
-import { bad, json, normalizePhone, readJSON, str } from '../../_lib.js';
+import { IN_IDS, bad, idsArg, json, normalizePhone, readJSON, str } from '../../_lib.js';
 import { audit, need } from '../../_roles.js';
 import { TOO_MANY, staffLimited } from '../../_rate.js';
-import { ChatError, FILE_RE, HANDOFF, L, STATES, addMessage, botOnline, clean, fileResponse, hasR2, leadFromChat, messages, r2Cap, r2Used, wrap } from '../../_chat.js';
+import { ChatError, FILE_RE, HANDOFF, L, STATES, addMessage, botOnline, clean, fileResponse, hasR2, leadFromChat, limits, messages, r2Cap, r2Used, wrap } from '../../_chat.js';
 
 const pub = s => ({ id: s.id, state: s.state, handoff_reason: s.handoff_reason || null, handoff_label: s.handoff_reason ? HANDOFF[s.handoff_reason] || null : null, lang: s.lang, page: s.page, ref_host: s.ref_host, created_at: s.created_at, last_at: s.last_at,
   last_user_at: s.last_user_at, last_bot_at: s.last_bot_at, msgs: s.msgs, files: s.files ?? undefined, bytes: s.bytes,
@@ -35,7 +35,7 @@ export const onRequestGet = ({ request, env }) => wrap(async () => {
     const list = await messages(env, s.id, '1=1', [], 500);
     const last = list.length ? list[list.length - 1].id : 0;
     if (last > s.staff_seen_id) await env.DB.prepare('UPDATE chat_sessions SET staff_seen_id = ? WHERE id = ?').bind(last, s.id).run();
-    return json({ session: pub(s), messages: list, online: await botOnline(env), can_reply: x.can('chat.reply') });
+    return json({ session: pub(s), messages: list, online: await botOnline(env), can_reply: x.can('chat.reply'), file_max: limits(env).file, r2: hasR2(env) }); // скрепка: межа файлу (без R2 — 1,5 МБ)
   }
   const limit = Math.max(1, Math.min(200, parseInt(p.get('limit'), 10) || 50));
   const args = [], w = ['s.msgs > 0'];
@@ -92,13 +92,20 @@ export const onRequestPost = ({ request, env, waitUntil }) => wrap(async () => {
     if (!r.existing) await audit(env, request, x, 'chat.lead', 'chat', s.id, null, { order: r.number });
     return json({ ok: true, number: r.number, order_id: r.id, existing: !!r.existing });
   }
-  if (typeof d.text !== 'string') return bad('text: рядок');
-  const text = clean(d.text, L.botText);
-  if (!text) return bad('Порожня відповідь', 422);
+  // файли людини (POST /api/admin/chat-upload, 29.11.2026): до 5 у повідомленні; можна без тексту
+  const fids = Array.isArray(d.files) ? [...new Set(d.files.map(String).filter(v => FILE_RE.test(v)))] : [];
+  if (Array.isArray(d.files) && d.files.length > L.filesMsg) return bad(`В одному повідомленні — до ${L.filesMsg} файлів`, 422);
+  if (d.text != null && typeof d.text !== 'string') return bad('text: рядок');
+  const text = clean(d.text || '', L.botText);
+  let mine = [];
+  if (fids.length) mine = (await env.DB.prepare(`SELECT id FROM chat_files WHERE session_id = ? AND role = 'staff' AND message_id IS NULL AND id ${IN_IDS}`).bind(s.id, idsArg(fids)).all()).results.map(r => r.id);
+  if (fids.length && mine.length !== fids.length) return bad('Файл не знайдено — завантажте ще раз', 404);
+  if (!text && !mine.length) return bad('Порожня відповідь', 422);
   const id = await addMessage(env, s, 'staff', text, { author: str(x.name, 80) });
+  if (mine.length) await env.DB.prepare(`UPDATE chat_files SET message_id = ? WHERE session_id = ? AND role = 'staff' AND message_id IS NULL AND id ${IN_IDS}`).bind(id, s.id, idsArg(mine)).run();
   await env.DB.prepare(`UPDATE chat_sessions SET state = 'staff', answered_upto = last_user_id, lock_until = NULL, typing_until = NULL, staff_seen_id = ?,
       last_at = datetime('now') WHERE id = ?`).bind(id, s.id).run();
-  await audit(env, request, x, 'chat.reply', 'chat', s.id, null, { message: id });
+  await audit(env, request, x, 'chat.reply', 'chat', s.id, null, { message: id, ...(mine.length ? { files: mine.length } : {}) });
   return json({ ok: true, id, state: 'staff' });
 });
 
