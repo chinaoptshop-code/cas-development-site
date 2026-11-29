@@ -75,12 +75,12 @@ def _slides():
 def home_sizes(ar):
     """sizes фото hero головних (9 мов) з поправкою на обрізку object-fit:cover; ar — пропорція файла (ш/в).
     Телефон (портрет, ≤767 px): блок 100vw × (100svh − шапка 64 px) — фото 0.6 займає ширину ≈ 0.6 × висоти.
-    ПК (sections.v1.css .hx-home, 09.11.2026): висота hero = 100vh − шапка − кадр стрічки 4:5 (100vw / 4 · 6 · 7 кадрів у ряд) − 16 px, ≥ 20rem;
-    фото ширше за блок, коли висота × ar > 100vw. Той самий розрахунок — у heroSlides() (ui-polish.v1.js) для наступних кадрів."""
+    ПК і планшети (sections.v1.css .hx-home, з 24.11.2026 — простора карусель другим екраном): висота hero = 100vh − шапка 64 px, ≥ 20rem;
+    фото ширше за блок, коли висота × ar > 100vw (планшет 820×1180@2: кадр 820×1116 — потрібно ~3570w, а не 100vw; аудит h-upscaled 29.11.2026).
+    Той самий розрахунок — у heroSlides() (ui-polish.v1.js, за реальним розміром блоку) для наступних кадрів."""
     if ar < 1:
         return f'max(100vw, calc({ar * 100:g}vh - {64 * ar:g}px))'
-    k = lambda n: f'max(100vw, {20 * ar:g}rem, calc({ar * 100:g}vh - {ar * 80:g}px - {ar * 125 / n:.4g}vw))'
-    return f'(max-width:767px) 100vw, (max-width:1023px) {k(4)}, (max-width:1599px) {k(6)}, {k(7)}'
+    return f'(max-width:767px) 100vw, max(100vw, {20 * ar:g}rem, calc({ar * 100:g}vh - {64 * ar:g}px))'
 
 
 def hero_bg(h, full=False):
