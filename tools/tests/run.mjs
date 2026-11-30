@@ -972,5 +972,7 @@ await import('./crm6.mjs');
 await import('./tgbot2.mjs');
 // WhatsApp Cloud API (29.11.2026, migrations/0026): вебхук і підпис, вхід кодом, помічник у WhatsApp, 24-годинне вікно, стеля розмов місяця — спільний звіт
 await import('./wa.mjs');
+// Тік розкладу з Mac mini (30.11.2026): POST /api/bot/tick — той самий раннер, що й lead-sla; не частіше 4 хв, без дублів, лише лічильники
+await import('./tick.mjs');
 
 process.exit(report() ? 1 : 0);

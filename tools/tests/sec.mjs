@@ -418,4 +418,21 @@ await it('вебхук WhatsApp без вірного підпису — 401 і 
   eq((await call(e, 'GET', '/api/auth/wa/status?code=abc', { cookie: (st.headers.get('set-cookie') || '').split(';')[0] })).status, 400);
 });
 
+describe('Безпека: тік розкладу /api/bot/tick (30.11.2026)');
+await it('без ключа бота — 401 (cookie власника не діє), з ключем — лише лічильники: без номерів заявок, імен, телефонів, Telegram id', async () => {
+  const KEY = 'sec-tick-key-0123456789abcdef';
+  const e = { ...env, LEADBOT_KEY: KEY };
+  eq((await call(e, 'POST', '/api/bot/tick', { cookie: ck.OWNER, body: {}, headers: { noOrigin: true, ip: '10.93.0.1' } })).status, 401);
+  const L = (await call(e, 'POST', '/api/leads', { body: { name: 'Секретне Імʼя', phone: '0670001777', service: 'Дизайн', t_ms: 9000 }, headers: { ip: '10.93.0.2' } })).data;
+  await DB.prepare("UPDATE orders SET created_at = datetime('now', '-30 minutes') WHERE number = ?").bind(L.number).run();
+  (await import('../../functions/api/bot/tick.js')).tickReset();
+  await DB.prepare("DELETE FROM settings WHERE key = 'tick_last'").run();
+  const r = await call(e, 'POST', '/api/bot/tick', { body: {}, headers: { 'x-bot-key': KEY, noOrigin: true, ip: '10.93.0.3' } });
+  eq(r.status, 200);
+  ok(!r.data.skipped, 'прохід');
+  for (const bad of [L.number, 'Секретне', '0670001777', '380670001777', '111', '222', 'Дизайн', '@']) ok(!r.text.includes(bad), 'у відповіді немає «' + bad + '»: ' + r.text.slice(0, 200));
+  const walk = x => typeof x === 'string' ? ok(/^[a-z_]{1,20}$/.test(x), 'рядок лише службовий: ' + x) : x && typeof x === 'object' ? Object.values(x).forEach(walk) : null;
+  walk(r.data);
+});
+
 if (process.argv[1] && process.argv[1].endsWith('sec.mjs')) process.exit(report() ? 1 : 0);
