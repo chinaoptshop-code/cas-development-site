@@ -366,6 +366,26 @@ await check('«Персонал» без Google — поля пошти нема
 });
 await check('403 без Google — «Telegram id або номер»', 'CL', '/kabinet/admin', 402, 'light', async p => { await see(p, '#nost .nost', /Telegram id або номер/); if (/пошту Google/.test(await p.textContent('#nost'))) throw new Error('Google'); });
 
+// вікно заявки (прототип 01.12.2026): заявка з «як відповісти», «зручний час» і файлами — у картці CRM; імʼя файлу з розміткою — лише текстом
+{
+  const lr = await call(env, 'POST', '/api/leads', { body: { phone: '0670009911', name: 'Клієнт вікна', service: 'Ремонт квартири', reply: 'telegram', ctime: 'd', files: 2, t_ms: 9000 }, headers: { ip: '10.78.0.1' } });
+  const JPGB = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300)]), PDFB = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(300)]);
+  for (const [nm, b, mt] of [['План <img src=x onerror=window.__x=1>.jpg', JPGB, 'image/jpeg'], ['plan-kvartyry.pdf', PDFB, 'application/pdf']])
+    await call(env, 'POST', '/api/lead-file', { raw: b, headers: { ip: '10.78.0.2', 'content-type': mt, 'x-lead-token': lr.data.ft, 'x-file-name': encodeURIComponent(nm) } });
+  const LID = (await DB.prepare('SELECT id FROM orders WHERE number = ?').bind(lr.data.number).first()).id;
+  for (const [w, th] of [[1440, 'dark'], [402, 'light']]) await check('вікно заявки → картка CRM: як відповісти, зручний час, файли (лише текстом, вкладенням)', 'MGR', '/kabinet/admin#crm', w, th, async p => {
+    await p.evaluate(() => { try { localStorage.setItem('crmView', 'kanban'); } catch (e) { /* noop */ } });
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.locator(`.kn-card[data-id="${LID}"] b`).first().click();
+    await see(p, 'dialog[open] .lfiles', /plan-kvartyry\.pdf/);
+    await see(p, 'dialog[open]', /Як відповісти: Telegram[\s\S]*Зручний час дзвінка: 13:00–17:00/);
+    const hrefs = await p.$$eval('dialog[open] .lfiles a', as => as.map(a => [a.getAttribute('href'), a.hasAttribute('download'), a.textContent]));
+    if (hrefs.length !== 2 || !hrefs.every(h => /^\/api\/admin\/lead-file\?id=[0-9a-f]{24}$/.test(h[0]) && h[1])) throw new Error('посилання файлів: ' + JSON.stringify(hrefs));
+    if (!hrefs.some(h => h[2].includes('img src=x'))) throw new Error('імʼя файлу не текстом');
+    await shot(p, `lead-files-${w}`);
+  });
+}
+
 await browser.close(); server.close();
 console.log(`\n${n - fails}/${n} OK${fails ? ` — ${fails} FAIL` : ' — ALL OK'}`);
 process.exit(fails ? 1 : 0);

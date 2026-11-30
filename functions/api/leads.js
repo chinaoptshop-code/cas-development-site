@@ -13,8 +13,15 @@ import { bad, hexOf, json, nextLeadNumber, readJSON, same, sha256, str } from '.
 import { notifyNew } from '../_alerts.js';
 import { refHost } from '../_refhost.js';
 import { ipKey, limited } from '../_rate.js';
+import { MAX_FILES, fileToken } from '../_leadfiles.js';
 
 const GLOBAL_PER_HOUR = 300;
+// вікно заявки (ПРОТОТИП 01.12.2026, гілка feat/lead-window-0112; рішення 28.11.2026): «як відповісти» і «зручний час дзвінка» — лише значення зі списку,
+// у заявку — рядками коментаря (їх бачать картка CRM, сповіщення в Telegram і CSV без нових колонок); files — скільки файлів прикріплює відвідувач
+export const REPLY = { call: 'Дзвінок', telegram: 'Telegram', whatsapp: 'WhatsApp', viber: 'Viber' };
+export const CTIME = { now: 'зараз', m: '10:00–13:00', d: '13:00–17:00', e: '17:00–20:00' };
+const own = (o, k) => (typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null);
+export const windowLines = d => [own(REPLY, d.reply) ? `Як відповісти: ${own(REPLY, d.reply)}` : null, own(CTIME, d.ctime) ? `Зручний час дзвінка: ${own(CTIME, d.ctime)}` : null];
 export const BAD_KEY_PER_HOUR = 20; // невірних ключів x-lead-key з однієї адреси на годину (далі 429) — як у /api/bot/*
 const noColumn = e => /no such column|has no column/i.test(String(e && e.message));
 // лише шлях того самого сайту: «/…», не «//host», без схеми, query, hash, пробілів, керівних символів і < > " ' \ ; ≤ 160 символів
@@ -47,8 +54,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   // та сама заявка двічі за 10 хв (наприклад, і з сайту, і з n8n) — не дублюємо
   const dup = await env.DB.prepare("SELECT id, number FROM orders WHERE kind = 'lead' AND phone = ? AND created_at > datetime('now', '-10 minutes')").bind(phone).first();
-  if (dup) return json({ ok: true, number: dup.number, duplicate: true });
-  const comment = [str(d.message, 1500), d.area ? `Площа: ${str(d.area, 40)}` : null,
+  const nf = Math.max(0, Math.min(MAX_FILES, parseInt(d.files, 10) || 0)); // файли — окремими запитами з токеном ft (functions/api/lead-file.js)
+  if (dup) return json({ ok: true, number: dup.number, duplicate: true, ...(nf ? { ft: await fileToken(env, dup.id) } : {}) });
+  const wl = windowLines(d);
+  const comment = [str(d.message, 1500), ...wl, d.area ? `Площа: ${str(d.area, 40)}` : null,
     d.utm_source ? `UTM: ${[d.utm_source, d.utm_medium, d.utm_campaign].filter(Boolean).map(x => str(x, 60)).join(' / ')}` : null].filter(Boolean).join('\n') || null;
   const number = await nextLeadNumber(env);
   const base = [number, str(d.name, 120) || 'Без імені', phone, str(d.service, 200), str(d.source || d.page, 200), comment];
@@ -66,9 +75,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   await env.DB.prepare("INSERT INTO order_events (order_id, status, author) VALUES (?, 'new', ?)").bind(r.meta.last_row_id, str(d.form, 40) || 'site').run();
   const alert = notifyNew(env, r.meta.last_row_id, {
-    page: str(d.page, 300), form: str(d.form, 40), message: str(d.message, 1500) || '', area: str(d.area, 40),
+    page: str(d.page, 300), form: str(d.form, 40), area: str(d.area, 40),
+    message: [str(d.message, 1500), ...wl, nf ? `📎 Прикріплює файлів: ${nf} — у картці CRM` : null].filter(Boolean).join('\n'),
     utm_source: str(d.utm_source, 60), utm_medium: str(d.utm_medium, 60), utm_campaign: str(d.utm_campaign, 60), ref_host: host,
   });
   if (typeof waitUntil === 'function') waitUntil(alert); else await alert;
-  return json({ ok: true, number });
+  return json({ ok: true, number, ...(nf ? { ft: await fileToken(env, r.meta.last_row_id) } : {}) });
 }

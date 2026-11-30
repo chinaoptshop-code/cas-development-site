@@ -122,6 +122,21 @@ WA = {
     'ar': '<strong>واتساب.</strong> إذا راسلتنا عبر WhatsApp، يرد عليك مساعد الاستوديو والمدير هناك. نتلقى من WhatsApp (شركة Meta Platforms التي تعالج الرسائل بصفتها مزوّد منصة WhatsApp Business) رقمك واسم ملفك الشخصي والرسائل والملفات التي ترسلها، ونحفظها كما نحفظ محادثة الموقع وللمدد نفسها. لا نرد إلا خلال 24 ساعة من رسالتك ولا نرسل رسائل ترويجية. إذا سجّلت الدخول إلى الموقع برمز عبر WhatsApp، يُؤكَّد رقمك لحساب العميل.',
 }
 
+# Файли до заявки з вікна заявки (ПРОТОТИП 01.12.2026, гілка feat/lead-window-0112; functions/_leadfiles.js, migrations/0027): до 3 фото або PDF,
+# лише працівникам, що ведуть заявку; 180 днів — як файли розмови чату із заявкою; «як відповісти» й «зручний час» — частина заявки.
+LF = {
+    'uk': '<strong>Файли до заявки.</strong> У вікні заявки можна прикріпити до 3 файлів — план або фото (зображення чи PDF) — і вказати, як вам відповісти та коли зручно говорити. Файли бачать лише працівники студії, які ведуть вашу заявку; зберігаємо їх 180 днів, як файли розмови в чаті із заявкою. Фото перед надсиланням браузер зменшує.',
+    'ru': '<strong>Файлы к заявке.</strong> В окне заявки можно прикрепить до 3 файлов — план или фото (изображения или PDF) — и указать, как вам ответить и когда удобно говорить. Файлы видят только сотрудники студии, которые ведут вашу заявку; храним их 180 дней, как файлы разговора в чате с заявкой. Фото перед отправкой браузер уменьшает.',
+    'en': '<strong>Files with an enquiry.</strong> In the enquiry window you can attach up to 3 files — a plan or photos (images or PDF) — and say how we should reply and when it is convenient to talk. The files are seen only by the studio staff handling your enquiry; we keep them for 180 days, like files of a chat conversation with an enquiry. Your browser reduces photos before sending.',
+    'es': '<strong>Archivos de la solicitud.</strong> En la ventana de solicitud puede adjuntar hasta 3 archivos —un plano o fotos (imágenes o PDF)— e indicar cómo responderle y cuándo le viene bien hablar. Solo los ven los empleados del estudio que llevan su solicitud; los guardamos 180 días, como los archivos de una conversación del chat con solicitud. El navegador reduce las fotos antes de enviarlas.',
+    'pl': '<strong>Pliki do zgłoszenia.</strong> W oknie zgłoszenia możesz dołączyć do 3 plików — plan lub zdjęcia (obrazy lub PDF) — i wskazać, jak mamy odpowiedzieć i kiedy wygodnie rozmawiać. Pliki widzą tylko pracownicy studia prowadzący Twoje zgłoszenie; przechowujemy je 180 dni, jak pliki rozmowy na czacie ze zgłoszeniem. Przeglądarka zmniejsza zdjęcia przed wysłaniem.',
+    'de': '<strong>Dateien zur Anfrage.</strong> Im Anfragefenster können Sie bis zu 3 Dateien anhängen — einen Grundriss oder Fotos (Bilder oder PDF) — und angeben, wie wir antworten sollen und wann ein Gespräch passt. Die Dateien sehen nur die Mitarbeiter des Studios, die Ihre Anfrage bearbeiten; wir speichern sie 180 Tage, wie Dateien eines Chatgesprächs mit Anfrage. Ihr Browser verkleinert Fotos vor dem Senden.',
+    'fr': '<strong>Fichiers joints à la demande.</strong> Dans la fenêtre de demande, vous pouvez joindre jusqu’à 3 fichiers — un plan ou des photos (images ou PDF) — et indiquer comment vous répondre et quand il vous convient d’échanger. Seuls les membres du studio qui traitent votre demande voient ces fichiers ; nous les conservons 180 jours, comme les fichiers d’une conversation du chat avec demande. Votre navigateur réduit les photos avant l’envoi.',
+    'pt': '<strong>Ficheiros do pedido.</strong> Na janela do pedido pode anexar até 3 ficheiros — uma planta ou fotos (imagens ou PDF) — e indicar como devemos responder e quando lhe convém falar. Os ficheiros só são vistos pelos colaboradores do estúdio que acompanham o seu pedido; guardamo-los 180 dias, como os ficheiros de uma conversa do chat com pedido. O navegador reduz as fotos antes de as enviar.',
+    'zh': '<strong>申请附件。</strong>在申请窗口中，您可以附上最多 3 个文件（平面图或照片，图片或 PDF），并注明回复方式和方便通话的时间。只有负责您申请的工作室员工能看到这些文件；我们保存 180 天，与有申请的聊天对话文件相同。照片在发送前由浏览器缩小。',
+    'ar': '<strong>ملفات الطلب.</strong> في نافذة الطلب يمكنك إرفاق حتى 3 ملفات — مخطط أو صور (صور أو PDF) — وتحديد طريقة الرد والوقت المناسب للحديث. لا يرى الملفات إلا موظفو الاستوديو الذين يتولّون طلبك، ونحفظها 180 يومًا مثل ملفات محادثة الموقع التي لها طلب. يصغّر المتصفح الصور قبل الإرسال.',
+}
+
 BLOCK = re.compile(r'<!--ck-->.*?<!--/ck-->', re.S)
 H2 = re.compile(r'<h2[\s>]')
 
@@ -130,6 +145,7 @@ def block(lang):
     _, h, ps = CK[lang]
     if flags.WHATSAPP_PUBLIC:
         ps = ps + [WA[lang]]
+    ps = ps + [LF[lang]]  # файли до заявки (прототип 01.12.2026)
     return '<!--ck--><h2 id="cookies">' + h + '</h2>' + ''.join(f'<p>{p}</p>' for p in ps) + '<!--/ck-->'
 
 

@@ -93,6 +93,7 @@ export async function runPurge(env, now = new Date()) {
   await soft(`DELETE FROM tg_alerts WHERE order_id ${IN_IDS}`);
   await soft(`DELETE FROM tasks WHERE order_id ${IN_IDS}`);
   await soft(`DELETE FROM contact_links WHERE order_id ${IN_IDS}`);
+  await soft(`DELETE FROM lead_files WHERE order_id ${IN_IDS}`); // файли з вікна заявки (migrations/0027)
   await soft(`UPDATE chat_sessions SET order_id = NULL WHERE order_id ${IN_IDS}`);
   await soft(`UPDATE projects SET order_id = NULL WHERE order_id ${IN_IDS}`);
   await soft(`UPDATE documents SET order_id = NULL WHERE order_id ${IN_IDS}`);

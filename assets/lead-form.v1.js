@@ -148,7 +148,7 @@
   // заявка йде паралельно в CRM сайту (/api/leads → D1 + миттєве сповіщення в Telegram) і в n8n (старий ланцюжок);
   // успіх — коли хоч один із двох відповів 2xx, помилка — коли обидва не змогли (або 12 с тиші)
   function post(data, onOk, onFail) {
-    var done = false, left = 2;
+    var done = false, left = 2, apiOk, apiP = new Promise(function (r) { apiOk = r; }); // apiP — відповідь CRM (JSON або null): токен файлів ft
     var fail = function () { if (done) return; done = true; onFail(); };
     var ok = function () {
       if (done) return;
@@ -166,8 +166,12 @@
     var body = JSON.stringify(data);
     [API, HOOK].forEach(function (url) {
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, credentials: url === API ? 'same-origin' : 'omit' })
-        .then(function (r) { if (r.ok) ok(); else miss(); }, miss);
+        .then(function (r) {
+          if (url === API) { if (r.ok) r.json().then(apiOk, function () { apiOk(null); }); else apiOk(null); }
+          if (r.ok) ok(); else miss();
+        }, function () { if (url === API) apiOk(null); miss(); });
     });
+    return apiP;
   }
   // звідки прийшов відвідувач у межах сайту (кейс, тур, стаття → лендинг/контакти): лише той самий сайт і інша сторінка,
   // лише шлях (без query/hash), ≤ 160 символів — сервер перевіряє так само (functions/api/leads.js refPath)
@@ -205,6 +209,84 @@
   };
   /*/af*/
   var af = AF[lang] || AF.uk || ['', '', ''];
+  /* Вікно заявки, необовʼязкові поля (ПРОТОТИП 01.12.2026, гілка feat/lead-window-0112 — на сайт після «так» власника; опитування 28.11.2026):
+     «Як відповісти» (Дзвінок / Telegram / WhatsApp / Viber, один вибір, типово — дзвінок), «Зручний час дзвінка» (зараз / 10–13 / 13–17 / 17–20, можна не вибирати)
+     і «Прикріпити план або фото» (до 3 файлів: фото або PDF; фото стискаємо до 2000 px JPEG, як скрепка адмінки; кожен ≤ 1,5 МБ).
+     У HTML їх немає (бюджет 64 КБ) — будуємо тут у form#of перед «Додати коментар»; тексти 10 мов — LW (ЗГЕНЕРОВАНО leadform.py, sync_js).
+     Значення йдуть у /api/leads (reply, ctime, files — кількість); файли — після 2xx окремими запитами на /api/lead-file з токеном ft з відповіді CRM.
+     Імена файлів — лише textContent. Без JS форма не надсилається взагалі (fetch), тож і полів без JS немає. */
+  /*lw*/
+  var LW = {"uk":{"rp":"Як відповісти","ro":["Дзвінок","Telegram","WhatsApp","Viber"],"tm":"Зручний час дзвінка","to":["Зараз","10–13","13–17","17–20"],"at":"Прикріпити план або фото","ah":"до 3 файлів: фото або PDF","rm":"Прибрати","big":"Файл завеликий (до 1,5 МБ)","bad":"Лише фото або PDF","max":"Не більше 3 файлів","up":"Надсилаємо файли…","nf":"Файли не надіслано — надішліть їх у Telegram"},"ru":{"rp":"Как ответить","ro":["Звонок","Telegram","WhatsApp","Viber"],"tm":"Удобное время звонка","to":["Сейчас","10–13","13–17","17–20"],"at":"Прикрепить план или фото","ah":"до 3 файлов: фото или PDF","rm":"Убрать","big":"Файл слишком большой (до 1,5 МБ)","bad":"Только фото или PDF","max":"Не больше 3 файлов","up":"Отправляем файлы…","nf":"Файлы не отправлены — пришлите их в Telegram"},"en":{"rp":"How should we reply","ro":["Call","Telegram","WhatsApp","Viber"],"tm":"Convenient time to call","to":["Now","10–13","13–17","17–20"],"at":"Attach a plan or photo","ah":"up to 3 files: photos or PDF","rm":"Remove","big":"File is too large (max 1.5 MB)","bad":"Photos or PDF only","max":"No more than 3 files","up":"Sending files…","nf":"Files were not sent — please send them via Telegram"},"es":{"rp":"Cómo responderle","ro":["Llamada","Telegram","WhatsApp","Viber"],"tm":"Hora cómoda para llamar","to":["Ahora","10–13","13–17","17–20"],"at":"Adjuntar plano o foto","ah":"hasta 3 archivos: fotos o PDF","rm":"Quitar","big":"Archivo demasiado grande (máx. 1,5 MB)","bad":"Solo fotos o PDF","max":"No más de 3 archivos","up":"Enviando archivos…","nf":"No se enviaron los archivos: envíelos por Telegram"},"zh":{"rp":"回复方式","ro":["电话","Telegram","WhatsApp","Viber"],"tm":"方便接电话的时间","to":["现在","10–13","13–17","17–20"],"at":"附上平面图或照片","ah":"最多 3 个文件：照片或 PDF","rm":"移除","big":"文件过大（最大 1.5 MB）","bad":"仅限照片或 PDF","max":"最多 3 个文件","up":"正在发送文件…","nf":"文件未发送，请通过 Telegram 发送"},"pl":{"rp":"Jak odpowiedzieć","ro":["Telefon","Telegram","WhatsApp","Viber"],"tm":"Dogodna pora rozmowy","to":["Teraz","10–13","13–17","17–20"],"at":"Dołącz plan lub zdjęcie","ah":"do 3 plików: zdjęcia lub PDF","rm":"Usuń","big":"Plik jest za duży (do 1,5 MB)","bad":"Tylko zdjęcia lub PDF","max":"Nie więcej niż 3 pliki","up":"Wysyłamy pliki…","nf":"Nie wysłano plików — prześlij je na Telegramie"},"de":{"rp":"Wie sollen wir antworten","ro":["Anruf","Telegram","WhatsApp","Viber"],"tm":"Passende Zeit für einen Anruf","to":["Jetzt","10–13","13–17","17–20"],"at":"Grundriss oder Foto anhängen","ah":"bis zu 3 Dateien: Fotos oder PDF","rm":"Entfernen","big":"Datei zu groß (max. 1,5 MB)","bad":"Nur Fotos oder PDF","max":"Höchstens 3 Dateien","up":"Dateien werden gesendet…","nf":"Dateien nicht gesendet — bitte per Telegram schicken"},"fr":{"rp":"Comment vous répondre","ro":["Appel","Telegram","WhatsApp","Viber"],"tm":"Heure qui vous convient pour l’appel","to":["Maintenant","10–13","13–17","17–20"],"at":"Joindre un plan ou une photo","ah":"jusqu’à 3 fichiers : photos ou PDF","rm":"Retirer","big":"Fichier trop volumineux (1,5 Mo max.)","bad":"Photos ou PDF uniquement","max":"3 fichiers maximum","up":"Envoi des fichiers…","nf":"Fichiers non envoyés — envoyez-les via Telegram"},"pt":{"rp":"Como responder","ro":["Chamada","Telegram","WhatsApp","Viber"],"tm":"Hora conveniente para ligar","to":["Agora","10–13","13–17","17–20"],"at":"Anexar planta ou foto","ah":"até 3 ficheiros: fotos ou PDF","rm":"Remover","big":"Ficheiro demasiado grande (máx. 1,5 MB)","bad":"Apenas fotos ou PDF","max":"No máximo 3 ficheiros","up":"A enviar ficheiros…","nf":"Os ficheiros não foram enviados — envie-os pelo Telegram"},"ar":{"rp":"طريقة الرد","ro":["اتصال","Telegram","WhatsApp","Viber"],"tm":"الوقت المناسب للاتصال","to":["الآن","10–13","13–17","17–20"],"at":"إرفاق مخطط أو صورة","ah":"حتى 3 ملفات: صور أو PDF","rm":"إزالة","big":"الملف كبير جدًا (حتى 1.5 ميغابايت)","bad":"صور أو PDF فقط","max":"3 ملفات كحد أقصى","up":"جارٍ إرسال الملفات…","nf":"لم تُرسل الملفات — أرسلها عبر Telegram"}};
+  /*/lw*/
+  var lw = (typeof LW !== 'undefined' && (LW[lang] || LW.uk)) || null;
+  var LFILES = [], LMAX = 1.5 * 1024 * 1024, LEXT = /\.(jpe?g|png|webp|heic|heif|pdf)$/i;
+  function lfChips(key, lab, opts, vals, def) {
+    var g = el('div', 'lf-g'), l = el('span', 'lf-l', lab), row = el('div', 'lf-cs');
+    l.id = 'lfL-' + key; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', l.id); g.appendChild(l); g.appendChild(row);
+    opts.forEach(function (t, i) { var b = el('button', 'lf-c', t); b.type = 'button'; if (/^\d/.test(t)) b.dir = 'ltr'; /* ar: «13–17», не «17–13» */ b.setAttribute('data-v', vals[i]); b.setAttribute('aria-pressed', String(vals[i] === def)); row.appendChild(b); });
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var was = b.getAttribute('aria-pressed') === 'true';
+      [].forEach.call(row.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+      if (!was || def) b.setAttribute('aria-pressed', 'true'); // «як відповісти» — завжди один вибір; «час» — повторний тап знімає
+    });
+    g.val = function () { var b = row.querySelector('[aria-pressed="true"]'); return b ? b.getAttribute('data-v') : ''; };
+    return g;
+  }
+  function lfShrink(f) { // як скрепка адмінки (assets/admin/chat.v1.js): довга сторона ≤ 2000 px, JPEG 0.82, орієнтація з EXIF
+    if (!/^image\/(jpeg|png|webp)$/i.test(f.type) || !window.createImageBitmap || (f.size <= LMAX && /^image\/jpeg$/i.test(f.type) && f.size < 600 * 1024)) return Promise.resolve(f);
+    return createImageBitmap(f, { imageOrientation: 'from-image' }).then(function (bm) {
+      var k = Math.min(1, 2000 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close();
+      return new Promise(function (ok) { c.toBlob(function (b) { ok(b ? new File([b], f.name.replace(/\.(png|webp|jpe?g)$/i, '') + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.82); });
+    }, function () { return f; });
+  }
+  function lfFiles() {
+    var g = el('div', 'lf-g lf-at'), inp = document.createElement('input'), lab = el('label', 'lf-ab'), ul = el('ul', 'lf-fl'), er = el('p', 'lf-fe');
+    inp.type = 'file'; inp.multiple = true; inp.id = 'oFiles'; inp.className = 'lf-fi'; inp.accept = '.jpg,.jpeg,.png,.webp,.heic,.heif,.pdf';
+    lab.htmlFor = 'oFiles'; lab.appendChild(el('span', 'lf-ai')); lab.appendChild(el('span', '', lw.at)); lab.appendChild(el('small', 'lf-ah', lw.ah));
+    er.setAttribute('aria-live', 'polite');
+    function draw() {
+      ul.textContent = '';
+      LFILES.forEach(function (f, i) {
+        var li = el('li'), n = el('span', 'lf-fn', f.name), x = el('button', 'lf-fx', '×');
+        x.type = 'button'; x.setAttribute('aria-label', lw.rm + ': ' + f.name); x.title = lw.rm;
+        x.addEventListener('click', function () { LFILES.splice(i, 1); er.textContent = ''; draw(); try { inp.focus(); } catch (y) {} });
+        li.appendChild(n); li.appendChild(x); ul.appendChild(li);
+      });
+      ul.hidden = !LFILES.length; lab.hidden = LFILES.length >= 3;
+    }
+    inp.addEventListener('change', function () {
+      var list = [].slice.call(inp.files || []); inp.value = ''; er.textContent = '';
+      list.reduce(function (p, f) {
+        return p.then(function () {
+          if (LFILES.length >= 3) { er.textContent = lw.max; return; }
+          if (!LEXT.test(f.name || '')) { er.textContent = lw.bad; return; }
+          return lfShrink(f).then(function (x) { if (x.size > LMAX) er.textContent = lw.big; else LFILES.push(x); });
+        });
+      }, Promise.resolve()).then(draw);
+    });
+    g.appendChild(inp); g.appendChild(lab); g.appendChild(ul); g.appendChild(er); draw();
+    return g;
+  }
+  // файли — по одному після 2xx заявки; у блоці успіху — «надсилаємо файли…», невдача — підказка про Telegram
+  function lfUpload(apiP, ok) {
+    if (!LFILES.length || !lw) return;
+    var st = el('p', 'lf-up', lw.up); st.setAttribute('role', 'status'); if (ok) ok.appendChild(st);
+    var fail = function () { st.textContent = lw.nf; };
+    apiP.then(function (j) {
+      if (!j || !j.ft) return fail();
+      var bad = 0;
+      return LFILES.reduce(function (p, f) {
+        return p.then(function () {
+          return fetch('/api/lead-file', { method: 'POST', credentials: 'omit', body: f,
+            headers: { 'x-lead-token': j.ft, 'x-file-name': encodeURIComponent(f.name || 'file'), 'content-type': f.type || 'application/octet-stream' } })
+            .then(function (r) { if (!r.ok) bad++; }, function () { bad++; });
+        });
+      }, Promise.resolve()).then(function () { if (bad) fail(); else st.remove(); LFILES = []; });
+    });
+  }
   // після 2xx: години відповіді + кнопка Telegram (ті самі посилання, що у футері) — один раз у блоці успіху
   function after(ok) {
     if (!ok || !af[0] || ok.querySelector('.lf-after')) return;
@@ -397,6 +479,15 @@
       ph0.setAttribute('aria-required', 'true');
     }
     var invalid = function (on) { if (ph0) { if (on) ph0.setAttribute('aria-invalid', 'true'); else ph0.removeAttribute('aria-invalid'); } };
+    var LX = null;
+    if (lw && form.getAttribute('data-lf') !== 'keep' && !form.querySelector('.lf-x')) {
+      LX = el('div', 'lf-x');
+      LX.rp = lfChips('rp', lw.rp, lw.ro, ['call', 'telegram', 'whatsapp', 'viber'], 'call');
+      LX.tm = lfChips('tm', lw.tm, lw.to, ['now', 'm', 'd', 'e'], '');
+      LX.appendChild(LX.rp); LX.appendChild(LX.tm); LX.appendChild(lfFiles());
+      var anc = form.querySelector('.o-more') || (btn0 && btn0.closest('form') === form ? (function (b) { while (b.parentNode !== form) b = b.parentNode; return b; })(btn0) : null);
+      form.insertBefore(LX, anc);
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -408,10 +499,12 @@
       var data = base(form);
       data.name = val('oName') || NONAME; data.phone = '+' + d; data.area = val('oArea'); data.message = val('oMsg');
       data.form = form.dataset.form || 'landing';
-      post(data, function () {
+      if (LX) { data.reply = LX.rp.val(); data.ctime = LX.tm.val(); data.files = LFILES.length; }
+      var apiP = post(data, function () {
         busy(btn, false);
         form.style.display = 'none';
         var ok = $('oOk'); if (ok) { guideOk(ok); after(ok); ok.style.display = 'block'; ok.classList.add('lf-ok-in'); focusEl(ok); }
+        if (LX) lfUpload(apiP, ok);
       }, function () {
         busy(btn, false, t.again);
         if (err) err.textContent = t.fail;

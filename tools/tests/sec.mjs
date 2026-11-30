@@ -435,4 +435,13 @@ await it('без ключа бота — 401 (cookie власника не ді�
   walk(r.data);
 });
 
+describe('Безпека: файли до заявки (прототип 01.12.2026, functions/api/lead-file.js)');
+await it('чужий Origin — 403 до токена; без токена — 403; файл заявки не віддається клієнтові й без входу', async () => {
+  const jpg = new Uint8Array(300); jpg.set([0xff, 0xd8, 0xff, 0xe0]);
+  eq((await call(env, 'POST', '/api/lead-file', { raw: jpg, headers: { origin: 'https://evil.example', 'x-file-name': 'a.jpg', 'content-type': 'image/jpeg' } })).status, 403);
+  eq((await call(env, 'POST', '/api/lead-file', { raw: jpg, headers: { 'x-file-name': 'a.jpg', 'content-type': 'image/jpeg' } })).status, 403);
+  eq((await call(env, 'GET', '/api/admin/lead-file?id=' + 'a'.repeat(24))).status, 401);
+  ok([401, 403].includes((await call(env, 'GET', '/api/admin/lead-file?id=' + 'a'.repeat(24), { cookie: ck.EVE })).status));
+});
+
 if (process.argv[1] && process.argv[1].endsWith('sec.mjs')) process.exit(report() ? 1 : 0);

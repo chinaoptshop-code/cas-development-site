@@ -422,9 +422,56 @@ def af_js():
     return '/*af*/\n  var AF = {\n' + ',\n'.join(rows) + '\n  };\n  /*/af*/'
 
 
+# Вікно заявки, нові необовʼязкові поля (ПРОТОТИП 01.12.2026, гілка feat/lead-window-0112 — на сайт лише після «так» власника;
+# рішення з опитування 28.11.2026: «вибір месенджера для відповіді, зручний час дзвінка, прикріпити план чи фото»).
+# Поля будує lead-form.v1.js (у HTML сторінок їх немає — бюджет 64 КБ); тексти 10 мов — LW → блок /*lw*/ у lead-form.v1.js (sync_js).
+# rp — «Як відповісти», ro — Дзвінок / Telegram / WhatsApp / Viber (значення call/telegram/whatsapp/viber — REPLY у functions/api/leads.js);
+# tm — «Зручний час дзвінка», to — зараз / 10–13 / 13–17 / 17–20 (Пн–Пт 10:00–20:00; now/m/d/e — CTIME там же; строків відповіді не обіцяємо);
+# at — кнопка файлу, ah — підказка, rm — «прибрати», big / bad / max — помилки, up — «надсилаємо файли», nf — файли не дійшли.
+LW = {
+    'uk': dict(rp='Як відповісти', ro=['Дзвінок', 'Telegram', 'WhatsApp', 'Viber'], tm='Зручний час дзвінка', to=['Зараз', '10–13', '13–17', '17–20'],
+               at='Прикріпити план або фото', ah='до 3 файлів: фото або PDF', rm='Прибрати', big='Файл завеликий (до 1,5 МБ)', bad='Лише фото або PDF',
+               max='Не більше 3 файлів', up='Надсилаємо файли…', nf='Файли не надіслано — надішліть їх у Telegram'),
+    'ru': dict(rp='Как ответить', ro=['Звонок', 'Telegram', 'WhatsApp', 'Viber'], tm='Удобное время звонка', to=['Сейчас', '10–13', '13–17', '17–20'],
+               at='Прикрепить план или фото', ah='до 3 файлов: фото или PDF', rm='Убрать', big='Файл слишком большой (до 1,5 МБ)', bad='Только фото или PDF',
+               max='Не больше 3 файлов', up='Отправляем файлы…', nf='Файлы не отправлены — пришлите их в Telegram'),
+    'en': dict(rp='How should we reply', ro=['Call', 'Telegram', 'WhatsApp', 'Viber'], tm='Convenient time to call', to=['Now', '10–13', '13–17', '17–20'],
+               at='Attach a plan or photo', ah='up to 3 files: photos or PDF', rm='Remove', big='File is too large (max 1.5 MB)', bad='Photos or PDF only',
+               max='No more than 3 files', up='Sending files…', nf='Files were not sent — please send them via Telegram'),
+    'es': dict(rp='Cómo responderle', ro=['Llamada', 'Telegram', 'WhatsApp', 'Viber'], tm='Hora cómoda para llamar', to=['Ahora', '10–13', '13–17', '17–20'],
+               at='Adjuntar plano o foto', ah='hasta 3 archivos: fotos o PDF', rm='Quitar', big='Archivo demasiado grande (máx. 1,5 MB)', bad='Solo fotos o PDF',
+               max='No más de 3 archivos', up='Enviando archivos…', nf='No se enviaron los archivos: envíelos por Telegram'),
+    'zh': dict(rp='回复方式', ro=['电话', 'Telegram', 'WhatsApp', 'Viber'], tm='方便接电话的时间', to=['现在', '10–13', '13–17', '17–20'],
+               at='附上平面图或照片', ah='最多 3 个文件：照片或 PDF', rm='移除', big='文件过大（最大 1.5 MB）', bad='仅限照片或 PDF',
+               max='最多 3 个文件', up='正在发送文件…', nf='文件未发送，请通过 Telegram 发送'),
+    'pl': dict(rp='Jak odpowiedzieć', ro=['Telefon', 'Telegram', 'WhatsApp', 'Viber'], tm='Dogodna pora rozmowy', to=['Teraz', '10–13', '13–17', '17–20'],
+               at='Dołącz plan lub zdjęcie', ah='do 3 plików: zdjęcia lub PDF', rm='Usuń', big='Plik jest za duży (do 1,5 MB)', bad='Tylko zdjęcia lub PDF',
+               max='Nie więcej niż 3 pliki', up='Wysyłamy pliki…', nf='Nie wysłano plików — prześlij je na Telegramie'),
+    'de': dict(rp='Wie sollen wir antworten', ro=['Anruf', 'Telegram', 'WhatsApp', 'Viber'], tm='Passende Zeit für einen Anruf', to=['Jetzt', '10–13', '13–17', '17–20'],
+               at='Grundriss oder Foto anhängen', ah='bis zu 3 Dateien: Fotos oder PDF', rm='Entfernen', big='Datei zu groß (max. 1,5 MB)', bad='Nur Fotos oder PDF',
+               max='Höchstens 3 Dateien', up='Dateien werden gesendet…', nf='Dateien nicht gesendet — bitte per Telegram schicken'),
+    'fr': dict(rp='Comment vous répondre', ro=['Appel', 'Telegram', 'WhatsApp', 'Viber'], tm='Heure qui vous convient pour l’appel', to=['Maintenant', '10–13', '13–17', '17–20'],
+               at='Joindre un plan ou une photo', ah='jusqu’à 3 fichiers : photos ou PDF', rm='Retirer', big='Fichier trop volumineux (1,5 Mo max.)', bad='Photos ou PDF uniquement',
+               max='3 fichiers maximum', up='Envoi des fichiers…', nf='Fichiers non envoyés — envoyez-les via Telegram'),
+    'pt': dict(rp='Como responder', ro=['Chamada', 'Telegram', 'WhatsApp', 'Viber'], tm='Hora conveniente para ligar', to=['Agora', '10–13', '13–17', '17–20'],
+               at='Anexar planta ou foto', ah='até 3 ficheiros: fotos ou PDF', rm='Remover', big='Ficheiro demasiado grande (máx. 1,5 MB)', bad='Apenas fotos ou PDF',
+               max='No máximo 3 ficheiros', up='A enviar ficheiros…', nf='Os ficheiros não foram enviados — envie-os pelo Telegram'),
+    'ar': dict(rp='طريقة الرد', ro=['اتصال', 'Telegram', 'WhatsApp', 'Viber'], tm='الوقت المناسب للاتصال', to=['الآن', '10–13', '13–17', '17–20'],
+               at='إرفاق مخطط أو صورة', ah='حتى 3 ملفات: صور أو PDF', rm='إزالة', big='الملف كبير جدًا (حتى 1.5 ميغابايت)', bad='صور أو PDF فقط',
+               max='3 ملفات كحد أقصى', up='جارٍ إرسال الملفات…', nf='لم تُرسل الملفات — أرسلها عبر Telegram'),
+}
+LW_RX = re.compile(r'/\*lw\*/.*?/\*/lw\*/', re.S)
+
+
+def lw_js():
+    import json
+    return '/*lw*/\n  var LW = ' + json.dumps(LW, ensure_ascii=False, separators=(',', ':')) + ';\n  /*/lw*/'
+
+
 def sync_js(check=False):
     s = open(JS, encoding='utf-8').read()
     new = AF_RX.sub(lambda m: af_js(), s, count=1)
+    new = LW_RX.sub(lambda m: lw_js(), new, count=1)
     if new != s and not check:
         open(JS, 'w', encoding='utf-8').write(new)
     return new == s

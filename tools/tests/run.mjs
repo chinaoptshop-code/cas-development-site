@@ -975,4 +975,7 @@ await import('./wa.mjs');
 // Тік розкладу з Mac mini (30.11.2026): POST /api/bot/tick — той самий раннер, що й lead-sla; не частіше 4 хв, без дублів, лише лічильники
 await import('./tick.mjs');
 
+// Вікно заявки (прототип 01.12.2026, migrations/0027): як відповісти, зручний час, файли до заявки — спільний звіт
+await import('./leadfiles.mjs');
+
 process.exit(report() ? 1 : 0);

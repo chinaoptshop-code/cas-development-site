@@ -10,6 +10,7 @@ import { runTaskNotices } from './_tasks.js';
 import { runChatCleanup, runChatNotices } from './_chat.js';
 import { runIdle, runMonthly, runOffhours, runTouches, runWeekly } from './_leads.js';
 import { runPurge } from './_del.js';
+import { runLeadFilesCleanup } from './_leadfiles.js';
 
 const WEBHOOK_CHECK_S = 6 * 3600;
 export const TICK_GAP = 240; // с: не частіше ніж раз на 4 хв
@@ -25,7 +26,7 @@ export async function runTick(env, request, now, origin, { mark = true } = {}) {
   try { chat = { ...(await runChatCleanup(env, now)), notices: await runChatNotices(env, now) }; } catch (e) { console.log('chat cleanup', e && e.message); chat = { error: true }; }
   // після заявки: кожен крок окремо — збій одного не зупиняє решту (functions/_leads.js)
   const leads = {};
-  for (const [k, f] of [['offhours', runOffhours], ['idle', runIdle], ['touches', runTouches], ['weekly', runWeekly], ['monthly', runMonthly], ['purge', runPurge]]) {
+  for (const [k, f] of [['offhours', runOffhours], ['idle', runIdle], ['touches', runTouches], ['weekly', runWeekly], ['monthly', runMonthly], ['purge', runPurge], ['files', runLeadFilesCleanup]]) {
     try { leads[k] = await f(env, now); } catch (e) { console.log('leads ' + k, e && e.message); leads[k] = { error: true }; }
   }
   let webhook = null;

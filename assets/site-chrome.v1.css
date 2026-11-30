@@ -1106,6 +1106,29 @@ html body dialog.fdl:not([open]){display:none}
   html body dialog.fdl[open]{animation:fdlBg .22s ease-out}
 }
 @keyframes fdlIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* вікно заявки — необовʼязкові поля (ПРОТОТИП 01.12.2026, feat/lead-window-0112; поля будує lead-form.v1.js): «Як відповісти», «Зручний час дзвінка» — чипи design kit
+   (--chip-h 44 px, 13 px, вибраний — латунна заливка), «Прикріпити план або фото» — контурна кнопка-рядок; компактно: вікно не має ставати довгим */
+.lf-x{display:grid;gap:.75rem;margin:.25rem 0 .75rem}
+.lf-g{display:grid;gap:.375rem;min-width:0}
+.lf-l{font-size:var(--fs-small,.8125rem);color:var(--mu,#938c84)}
+.lf-cs{display:flex;flex-wrap:wrap;gap:.375rem}
+.lf-c{min-height:var(--chip-h,2.75rem);padding:0 .875rem;border:1px solid var(--ln,rgba(191,145,72,.3));border-radius:999px;background:transparent;color:inherit;
+  font:500 .8125rem/1.2 var(--ff);cursor:pointer;flex:1 1 auto}
+.lf-c[aria-pressed=true]{background:var(--c-ac,#bf9148);border-color:var(--c-ac,#bf9148);color:#140f08}
+.lf-c:focus-visible,.lf-ab:focus-within{outline:2px solid var(--ac,#bf9148);outline-offset:2px}
+.lf-fi{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.lf-ab{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-height:var(--chip-h,2.75rem);padding:.375rem .875rem;box-sizing:border-box;border:1px dashed var(--ln,rgba(191,145,72,.45));
+  border-radius:14px;font-size:.8125rem;cursor:pointer}
+.lf-ab[hidden]{display:none}
+.lf-ai::before{content:"📎"}
+.lf-ah{color:var(--mu,#938c84);font-size:.75rem}
+.lf-fl{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.lf-fl[hidden]{display:none}
+.lf-fl li{display:flex;align-items:center;gap:.5rem;min-width:0;font-size:.8125rem}
+.lf-fn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf-fx{flex:none;width:44px;height:44px;border:0;background:transparent;color:inherit;font-size:1.25rem;cursor:pointer}
+.lf-fe:empty{display:none}
+.lf-fe,.lf-up{margin:0;font-size:.8125rem;color:var(--mu,#938c84)}
 @keyframes fdlBg{from{background-color:rgba(6,5,5,0)}to{background-color:rgba(6,5,5,.76)}}
 /* кнопка «Розрахувати проєкт» у футері (chrome.footer, FOOT_CTA) — заливка, ≥ 44 px; стилі свої (футер є й на сторінках без .btn шаблону) */
 .scf a.scf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.625rem;box-sizing:border-box;border:1px solid var(--c-ac);border-radius:999px;
