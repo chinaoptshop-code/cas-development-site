@@ -90,7 +90,8 @@
   "ЖК Chicago, Київ": "Condomínio Chicago, Kyiv",
   "приватний будинок": "moradia particular",
   "концепція": "conceito",
-  "Відкрити тур 360°": "Abrir a visita 360°"
+  "Відкрити тур 360°": "Abrir a visita 360°",
+  "Київ, центр": "Kyiv, centro"
  },
  "diamond": {
   "Diamond — дизайн-проєкт квартири | CAS Development": "Diamond — design de um apartamento | CAS Development",
@@ -579,6 +580,7 @@
   "Фото: Tetris Hall": "Fotos: Tetris Hall",
   "Фото: Dolls Salon": "Fotos: Dolls Salon",
   "Фото: Office Chicago": "Fotos: Office Chicago",
-  "Опенспейс офісу — {N}, проєкт CAS Development": "Escritório open space — {N}, um projeto da CAS Development"
+  "Опенспейс офісу — {N}, проєкт CAS Development": "Escritório open space — {N}, um projeto da CAS Development",
+  "Київ, центр · 210 м²": "Kyiv, centro · 210 m²"
  }
 }

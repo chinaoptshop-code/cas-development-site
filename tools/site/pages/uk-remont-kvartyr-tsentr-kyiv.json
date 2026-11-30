@@ -60,20 +60,12 @@
    ],
    "items": [
     {
-     "href": "/proekty/monpark",
-     "img": "img/p/1HL1J3k6Vl1nD--900.webp",
-     "srcset": "/img/p/1HL1J3k6Vl1nD--400.webp 400w, /img/p/1HL1J3k6Vl1nD--900.webp 900w",
-     "alt": "Зала ресторану — Monpark, проєкт CAS Development",
-     "name": "Monpark",
-     "loc": "Центр Києва · ресторан"
-    },
-    {
      "href": "/proekty/tetris-hall",
      "img": "img/p/1nzb-w0NOCS1VA-900.webp",
      "srcset": "/img/p/1nzb-w0NOCS1VA-400.webp 400w, /img/p/1nzb-w0NOCS1VA-900.webp 900w",
      "alt": "Вітальня — Tetris Hall, проєкт CAS Development",
      "name": "Tetris Hall",
-     "loc": "Київ · реалізовано"
+     "loc": "Київ, центр · реалізовано"
     },
     {
      "href": "/proekty/linden-penthouse",
@@ -81,15 +73,7 @@
      "srcset": "/img/p/1rJCChE1lDiB_j-400.webp 400w, /img/p/1rJCChE1lDiB_j-900.webp 900w",
      "alt": "Вітальня — Linden Penthouse, проєкт CAS Development",
      "name": "Linden Penthouse",
-     "loc": "Київ · 210 м²"
-    },
-    {
-     "href": "/proekty/edelweiss",
-     "img": "img/p/1DL1BY7Tg6L5B5-900.webp",
-     "srcset": "/img/p/1DL1BY7Tg6L5B5-400.webp 400w, /img/p/1DL1BY7Tg6L5B5-900.webp 900w",
-     "alt": "Вітальня — Edelweiss, дизайн-проєкт квартири CAS Development",
-     "name": "Edelweiss",
-     "loc": "Квартира · 108 м²"
+     "loc": "Київ, центр · 210 м²"
     },
     {
      "href": "/proekty/diamond",
@@ -97,7 +81,23 @@
      "srcset": "/img/p/17c1WWHOs1rMHM-400.webp 400w, /img/p/17c1WWHOs1rMHM-900.webp 900w",
      "alt": "Вітальня — Diamond, проєкт CAS Development",
      "name": "Diamond",
-     "loc": "Квартира"
+     "loc": "Київ, центр · квартира"
+    },
+    {
+     "href": "/proekty/edelweiss",
+     "img": "img/p/1DL1BY7Tg6L5B5-900.webp",
+     "srcset": "/img/p/1DL1BY7Tg6L5B5-400.webp 400w, /img/p/1DL1BY7Tg6L5B5-900.webp 900w",
+     "alt": "Вітальня — Edelweiss, дизайн-проєкт квартири CAS Development",
+     "name": "Edelweiss",
+     "loc": "Київ, центр · 108 м²"
+    },
+    {
+     "href": "/proekty/monpark",
+     "img": "img/p/1HL1J3k6Vl1nD--900.webp",
+     "srcset": "/img/p/1HL1J3k6Vl1nD--400.webp 400w, /img/p/1HL1J3k6Vl1nD--900.webp 900w",
+     "alt": "Зала ресторану — Monpark, проєкт CAS Development",
+     "name": "Monpark",
+     "loc": "Центр Києва · ресторан"
     },
     {
      "href": "/proekty/office-chicago",

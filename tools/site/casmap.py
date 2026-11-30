@@ -25,11 +25,12 @@ REALIZED = {'tetris-hall', 'dolls-salon', 'office-chicago', 'monpark'}
 # slug, назва, місце (як на сторінці проєкту), [lng, lat] — центр міста/регіону (у Києві — розведені на ~1 км, щоб кластер розкривався),
 # zoom для flyTo (місто — 11, регіон — 7, країна — 4), фото для попапу
 PROJECTS = [
-    ('linden-penthouse', 'Linden Penthouse', 'Київ', (30.5320, 50.4470), 11, '/img/p/1MslU7S5X8gIEp-400.webp'),
+    ('linden-penthouse', 'Linden Penthouse', 'Київ, центр', (30.5320, 50.4470), 11, '/img/p/1MslU7S5X8gIEp-400.webp'),
     ('hodos-villa', 'Hodos Villa', 'Київ', (30.5050, 50.4580), 11, '/img/p/1Grj8_m7MJwsbE-400.webp'),
     ('office-chicago', 'Office Chicago', 'ЖК Chicago, Київ', (30.5160, 50.4380), 11, '/img/p/16fKqdFifd2emf-400.webp'),
+    # Linden Penthouse, Tetris Hall, Diamond, Edelweiss — «Київ, центр» (Михайло 30.11.2026, без ЖК і вулиць)
     # Tetris Hall — квартира в ЖК Tetris Hall (Київ; відео каналу «TETRIS HALL 2») — 27.10.2026; Dolls Salon — місто не підтверджене, без точки
-    ('tetris-hall', 'Tetris Hall', 'Київ', (30.5240, 50.4660), 11, '/img/p/1xqY1KZo2JY5xq-400.webp'),
+    ('tetris-hall', 'Tetris Hall', 'Київ, центр', (30.5240, 50.4660), 11, '/img/p/1xqY1KZo2JY5xq-400.webp'),
     # Monpark — ресторан у центрі Києва (Михайло 01.11.2026); точка — розведений центр, без адреси
     ('monpark', 'Monpark', 'Київ, центр', (30.5190, 50.4410), 11, '/img/p/mpk-v01-600.webp'),
     ('petrivtsi-house', 'Petrivtsi House', 'Петрівці, Київська обл.', (30.4400, 50.6100), 10, '/img/p/1NVeaQcV2TZSN5-400.webp'),
