@@ -1179,6 +1179,20 @@ html body .scf-top>.scf-brand{display:grid;gap:0;justify-items:start;min-width:0
 .ck-b button:hover,.ck-b button:focus-visible{background:rgba(191,145,72,.14)}
 .ck-b button:focus-visible{outline:2px solid #f3d7a6;outline-offset:2px}
 .ck-b button[aria-pressed=true]{background:rgba(191,145,72,.22)}
+/* «Налаштувати» — кнопка-посилання в тексті (тап-зона ≥ 44 px — ::before), перемикачі — рядки ≥ 44 px, «Зберегти» — як кнопки плашки (01.12.2026) */
+.ck-c{position:relative;padding:0;border:0;background:none;color:var(--c-ac,#BF9148);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ck-c::before{content:"";position:absolute;inset:-12px -4px}
+.ck-c:focus-visible,.ck-r input:focus-visible{outline:2px solid #f3d7a6;outline-offset:2px}
+.ck-o{margin:0 0 .625rem;padding:.25rem 0;border-top:1px solid rgba(191,145,72,.25)}
+.ck-o[hidden]{display:none}
+.ck-r{display:flex;align-items:center;gap:.625rem;min-height:44px;color:var(--c-tx,#EDE8DF);cursor:pointer}
+.ck-r input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:1px solid #bf9148;border-radius:5px;background:transparent center/14px no-repeat;cursor:pointer}
+.ck-r input:checked{background-color:#bf9148;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23140f08' stroke-width='2'/%3E%3C/svg%3E")}
+.ck-r input:disabled{cursor:default;opacity:.55}
+.ck-r input:disabled+span{color:var(--c-mu,#a39b8f)}
+.ck-sv{display:block;width:100%;min-height:44px;margin-top:.375rem;padding:0 1rem;border:1px solid #bf9148;border-radius:999px;background:#bf9148;color:#140f08;font:inherit;font-weight:600;cursor:pointer}
+.ck-sv:hover,.ck-sv:focus-visible{background:#d0a45c}
+.ck-sv:focus-visible{outline:2px solid #f3d7a6;outline-offset:2px}
 @media(max-width:767px){.ck.ck-up{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:768px){.ck{inset-inline-start:auto;max-width:25rem}} /* ПК — правий нижній кут (RTL — лівий): у лівому — H1 hero головних, що з 24.11.2026 займає весь перший екран (плашка ховалась би) */
 html.ck-p body::after{content:"";display:block;height:var(--ckh,0px)}

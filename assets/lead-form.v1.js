@@ -13,7 +13,7 @@
    Розмітку й тексти ставить tools/site/leadform.py; стилі — /assets/site-chrome.v1.css («Легка заявка»);
    сторінки без розмітки leadform.py (кабінет, динамічні) скрипт дооформлює сам.
    Мова повідомлень — з <html lang>. Надсилаємо в /api/leads (CRM + Telegram) і в n8n; успіх — лише після 2xx хоча б від одного;
-   тоді ж подія Clarity `lead_submit`. Також `lead_start` (перший фокус у полі телефону) і `lead_msg` (клік на месенджер біля форми).
+   тоді ж подія Clarity `lead_submit` і cas:lead (теги GA4/Ads/Meta — site-chrome.v1.js); відкриття вікна — cas:lead-open; атрибуція — window.casAttr. Також `lead_start` (перший фокус у полі телефону) і `lead_msg` (клік на месенджер біля форми).
    Кнопка «Залишити номер» у нижній панелі (.mbar .mb-lead): якщо на сторінці є форма — прокрутка до неї й фокус на телефоні. */
 (function () {
   var API = '/api/leads';
@@ -162,6 +162,9 @@
     data.t_ms = Date.now() - T0;
     var rp = refPath(); if (rp) data.ref_path = rp;
     var rh = refHost(); if (rh) data.ref_host = rh;
+    // атрибуція (site-chrome.v1.js casAttr, 01.12.2026): останній дотик — utm_*, gclid/gbraid/wbraid/fbclid/msclkid, landing_page, referrer;
+    // обидва дотики — attribution {first, last}. Порожні поля форми (utm_* з поточної адреси) доповнює збереженим; сервер зайве ігнорує
+    try { var at = window.casAttr && window.casAttr.payload(); if (at) for (var k in at) if (at[k] && !data[k]) data[k] = at[k]; } catch (x) {}
     var tr = rp ? 'Перед цим: ' + rp : ''; if (tr && String(data.message || '').indexOf(tr) < 0) data.message = (data.message ? data.message + '\n' : '') + tr; // рядок — для n8n і старих звітів
     var body = JSON.stringify(data);
     [API, HOOK].forEach(function (url) {
@@ -515,6 +518,7 @@
       dlg.scrollTop = 0;
       if (!popWait) fdPush();
       clarity('lead_open', (a && (a.getAttribute('data-form') || a.className)) || 'link', 'lead_open_from');
+      try { document.dispatchEvent(new CustomEvent('cas:lead-open', { detail: { from: (a && (a.getAttribute('data-form') || a.className)) || 'link' } })); } catch (x) {} // теги реклами: begin_lead
     }
     // фокус — після кадру з вікном: інакше focus() у тому ж обробнику кліку примусово перераховує стилі й макет усієї сторінки (INP)
     var ph = $('oPhone'), ok = $('oOk'), t0 = form.style.display === 'none' && ok ? ok : ph;

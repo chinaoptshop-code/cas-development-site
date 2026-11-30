@@ -23,6 +23,74 @@
   } catch (x) { /* приватний режим / без sessionStorage */ }
   function W_ss() { try { return window.sessionStorage; } catch (x) { return null; } }
 })();
+/* Атрибуція заявок (01.12.2026, підготовка до реклами — tools/track/README.md): перший і останній дотик — utm_source/medium/campaign/term/content,
+   gclid, gbraid, wbraid, fbclid, msclkid, referrer (без query), сторінка входу, дата. Дотик — захід з мітками/кліком реклами або перший захід сесії
+   з чужого сайту; прямий захід останній дотик не перезаписує. Зберігаємо: sessionStorage завжди (як cas_rh); localStorage і cookie першої сторони
+   «cas_at» на 90 днів — якщо відвідувач не вибрав «Лише необхідні» (cas_ck=0 без згоди на рекламу), інакше постійні копії стираємо.
+   Без сторонніх запитів. Форма (lead-form.v1.js) додає window.casAttr.payload() у заявку: пласкі поля останнього дотику + attribution {first, last}. */
+(function (W, d) {
+  var K = 'cas_at', TTL = 90, F = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid'];
+  function ls() { try { return W.localStorage; } catch (x) { return null; } }
+  function ss() { try { return W.sessionStorage; } catch (x) { return null; } }
+  function clip(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>"'`\\]/g, '').trim().slice(0, n || 150); }
+  function parse(s) { try { var o = JSON.parse(s); return o && typeof o === 'object' && o.f && typeof o.f === 'object' ? o : null; } catch (x) { return null; } }
+  function fresh(o) { return o && Date.now() - Date.parse((o.f || {}).ts || 0) < TTL * 864e5 ? o : null; }
+  function cookie() { var m = d.cookie.match(/(?:^|;\s*)cas_at=([^;]*)/); try { return m ? parse(decodeURIComponent(m[1])) : null; } catch (x) { return null; } }
+  function declined() { // «Лише необхідні»: аналітику вимкнено й згоди на рекламу немає
+    var a = '', b = '';
+    try { a = (W.localStorage.getItem('cas_ck') || '').charAt(0); b = (W.localStorage.getItem('cas_ad') || '').charAt(0); } catch (x) { a = (W.casCk || {}).v || ''; }
+    return a === '0' && b !== '1';
+  }
+  function read() {
+    var S = ss(), L = ls(), o = null;
+    try { o = S && parse(S.getItem(K)); } catch (x) { /* noop */ }
+    if (!o && !declined()) { try { o = L && fresh(parse(L.getItem(K))); } catch (x) { /* noop */ } o = o || fresh(cookie()); }
+    return o;
+  }
+  function host() { var h = location.hostname.replace(/^www\./, ''); return /\./.test(h) && !/^[\d.]+$/.test(h) ? h : ''; }
+  function wipe() {
+    var L = ls(), h = host();
+    try { if (L) L.removeItem(K); } catch (x) { /* noop */ }
+    ['', h && ';domain=' + h].forEach(function (x) { if (x != null) d.cookie = K + '=;path=/;max-age=0' + (x || ''); });
+  }
+  function save(o) {
+    var s = JSON.stringify(o), S = ss(), L = ls(), h = host();
+    try { if (S) S.setItem(K, s); } catch (x) { /* noop */ }
+    if (declined()) return wipe();
+    try { if (L) L.setItem(K, s); } catch (x) { /* noop */ }
+    d.cookie = K + '=' + encodeURIComponent(s) + ';path=/;max-age=' + TTL * 86400 + ';samesite=lax' + (location.protocol === 'https:' ? ';secure' : '') + (h ? ';domain=' + h : '');
+  }
+  function touch() {
+    var q = null, t = { ts: new Date().toISOString().slice(0, 10), lp: clip(location.pathname, 160) }, ad = false, ext = false;
+    try { q = new URLSearchParams(location.search); } catch (x) { /* noop */ }
+    F.forEach(function (k) { var v = q && q.get(k); if (v) { t[k] = clip(v, /clid|braid/.test(k) ? 200 : 100); ad = true; } });
+    try {
+      var r = d.referrer ? new URL(d.referrer) : null;
+      if (r && /^https?:$/.test(r.protocol) && r.host !== location.host && !/(^|\.)cas-develop\.com$|\.pages\.dev$/.test(r.hostname)) { t.ref = clip(r.origin + r.pathname, 200); ext = true; }
+    } catch (x) { /* noop */ }
+    return { t: t, ad: ad, ext: ext };
+  }
+  var S0 = ss(), seen = false, o, n = touch();
+  try { seen = !!(S0 && S0.getItem(K)); } catch (x) { /* noop */ }
+  o = read();
+  if (!o) { o = { f: n.t, l: n.t }; save(o); }
+  else if (n.ad || (n.ext && !seen)) { o.l = n.t; save(o); } // мітки/клік — завжди новий дотик; чужий сайт — лише на першому заході сесії
+  else if (!seen) save(o); // продовжити 90 днів і покласти в sessionStorage
+  W.casAttr = {
+    get: function () { return read() || o; },
+    // поля заявки: останній дотик пласко (utm_* CRM уже приймає; click id, сторінка входу, referrer — для n8n і майбутніх колонок CRM) + обидва дотики
+    payload: function () {
+      var a = W.casAttr.get() || {}, l = a.l || a.f || {}, p = {};
+      F.forEach(function (k) { if (l[k]) p[k] = l[k]; });
+      if (l.lp) p.landing_page = l.lp;
+      if (l.ref) p.referrer = l.ref;
+      p.attribution = { first: a.f || null, last: a.l || null };
+      return p;
+    },
+    forget: wipe,
+    keep: function () { save(W.casAttr.get() || o); }
+  };
+})(window, document);
 /* Формат чисел мови сторінки — той самий, що в текстах сайту (tools/site/i18n.py: num, usd): тисячі — «,» лише en ($1,100),
    інші мови — нерозривний пробіл ($1 100, 23 000 ₴); дріб — «.» en, «,» інші; $ — перед числом у всіх мовах.
    Спільні для сцен, квізу, калькулятора й Оздоби: window.casNum(n, мова?, знаків?), window.casUsd(n, мова?). */
@@ -1071,49 +1139,135 @@
  t.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxhQr4=';
 })();
 });
-/* Cookies (Михайло 22.11.2026: «додавай, але Clarity нехай і без згоди працює відразу»). Clarity — для всіх після першої дії
-   (сніпет CLARITY у <head>, tools/site/chrome.py; стан — window.casCk: ua, v, n, g(), f()), не вантажиться лише після відмови (cas_ck = "0|дата").
-   Плашка-повідомлення «Добре / Відхилити»: лише поза Україною (часовий пояс) і доки немає вибору; після load в idle, position:fixed (без зсуву
-   верстки); поки під нею опинилися б H1 чи кнопки першого екрана — схована (зʼявляється, щойно їх прокрутили); фокус не забирає, Esc нічого не робить.
-   «Cookies» у футері (a[data-ck]) відкриває її з поточним станом (і в Україні). Сигнал згоди Clarity (consentv2) — ЛИШЕ після «Добре»
-   (мовчання — не згода); «Відхилити» — consentv2 denied + consent(false) (Clarity стирає свої cookies і зупиняє запис), наші _clck/_clsk теж
-   прибираємо. Поки плашка видима, html.ck-p додає внизу сторінки місце під неї (кінець футера не ховається). */
+/* Теги реклами й аналітики (01.12.2026, tools/track/README.md): GA4, Google Ads, Meta Pixel — ID у блоці track:cfg нижче
+   (ЗГЕНЕРОВАНО tools/track/track.py з tools/track/config.json, руками не правити). Порожні ID — нічого не вантажиться й жодного
+   запиту до Google/Meta. З ID: Google Consent Mode v2 — default denied (ad_storage, ad_user_data, ad_personalization, analytics_storage);
+   gtag.js вантажиться (async, після load в idle) лише після згоди: GA4 — «аналітика» (cas_ck=1), Ads і Meta — «реклама» (cas_ad=1).
+   Події: заявка надіслана (cas:lead від lead-form.v1.js, лише після 2xx) → GA4 generate_lead, Ads conversion (GADS_LEAD_LABEL), Meta Lead;
+   клік tel: → call_click (+ Ads conversion GADS_CALL_LABEL, якщо є) / Meta Contact; WhatsApp → whatsapp_click / Meta Contact;
+   відкриття вікна заявки (cas:lead-open) → begin_lead. call_click і whatsapp_click також ідуть у Clarity (lead_submit/lead_open там уже є). */
 (function (W, d) {
+  /*track:cfg*/var TRK = {ga4: "", ads: "", lead: "", call: "", px: ""};/*/track:cfg*/
+  var G = !!(TRK.ga4 || TRK.ads), ADS = !!(TRK.ads || TRK.px), on = { ga: 0, ads: 0, px: 0 }, gl = 0;
+  W.casTrk = { any: G || !!TRK.px, ads: ADS, ga4: !!TRK.ga4 };
+  function v(k) { try { return (W.localStorage.getItem(k) || '').charAt(0); } catch (e) { return k === 'cas_ck' ? (W.casCk || {}).v || '' : ''; } }
+  function js(src) { var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s); }
+  function gt() { W.gtag.apply(W, arguments); }
+  if (G) {
+    W.dataLayer = W.dataLayer || [];
+    if (!W.gtag) W.gtag = function () { W.dataLayer.push(arguments); };
+    gt('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+    gt('set', 'ads_data_redaction', true);
+  }
+  function apply() {
+    var A = v('cas_ck') === '1' && !!TRK.ga4, M = v('cas_ad') === '1';
+    if (G && (gl || A || (M && TRK.ads))) {
+      var g = M ? 'granted' : 'denied';
+      gt('consent', 'update', { analytics_storage: A ? 'granted' : 'denied', ad_storage: g, ad_user_data: g, ad_personalization: g });
+      if (!gl) { gl = 1; gt('js', new Date()); js('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(TRK.ga4 || TRK.ads)); }
+      if (A && !on.ga) { on.ga = 1; gt('config', TRK.ga4); }
+      if (M && TRK.ads && !on.ads) { on.ads = 1; gt('config', TRK.ads); }
+    }
+    on.gaOk = A; on.adsOk = M && on.ads;
+    if (TRK.px) {
+      if (M && !on.px) {
+        on.px = 1;
+        if (!W.fbq) {
+          var n = W.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+          if (!W._fbq) W._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+          js('https://connect.facebook.net/en_US/fbevents.js');
+        }
+        W.fbq('init', TRK.px); W.fbq('track', 'PageView');
+      } else if (on.px) W.fbq('consent', M ? 'grant' : 'revoke');
+    }
+    on.pxOk = M && on.px;
+  }
+  function ga(e, p) { if (on.gaOk) gt('event', e, p || {}); }
+  function conv(label) { if (on.adsOk && label) gt('event', 'conversion', { send_to: TRK.ads + '/' + label }); }
+  function fb(e, p) { if (on.pxOk) W.fbq('track', e, p || {}); }
+  function cl(e) { try { if (W.clarity) W.clarity('event', e); } catch (x) { /* noop */ } }
+  d.addEventListener('cas:lead', function (e) { var x = e.detail || {}; ga('generate_lead', { form: x.form || '', service: x.service || '' }); conv(TRK.lead); fb('Lead', { content_name: x.service || '' }); });
+  d.addEventListener('cas:lead-open', function (e) { ga('begin_lead', { from: (e.detail || {}).from || '' }); });
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) { cl('call_click'); ga('call_click', { link_url: h }); conv(TRK.call); fb('Contact', { method: 'call' }); }
+    else if (/^(https?:\/\/(wa\.me|api\.whatsapp\.com|(www\.)?whatsapp\.com)\/|whatsapp:)/i.test(h)) { cl('whatsapp_click'); ga('whatsapp_click', { link_url: h.split('?')[0] }); fb('Contact', { method: 'whatsapp' }); }
+  }, true);
+  d.addEventListener('cas:consent', apply);
+  if (!(G || TRK.px)) return;
+  function idle() { (W.requestIdleCallback || function (f) { setTimeout(f, 200); })(apply, { timeout: 3000 }); }
+  if (d.readyState === 'complete') idle(); else W.addEventListener('load', idle);
+})(window, document);
+/* Cookies (Михайло 22.11.2026: «додавай, але Clarity нехай і без згоди працює відразу»; 01.12.2026 — «Прийняти / Лише необхідні / Налаштувати»).
+   Clarity — для всіх після першої дії (сніпет CLARITY у <head>, tools/site/chrome.py; стан — window.casCk: ua, v, n, g(), f()), не вантажиться лише
+   після відмови від аналітики (cas_ck = "0|дата"). Реклама (Google Ads, Meta) — окремий вибір cas_ad = "1|0|дата", лише коли в track:cfg є їхні ID.
+   Плашка: поза Україною (часовий пояс) — доки немає вибору; в Україні — лише коли заповнено хоч один ID тегів (window.casTrk.any) і вибору ще немає;
+   після load в idle, position:fixed (без зсуву верстки); поки під нею опинилися б H1 чи кнопки першого екрана — схована; фокус не забирає, Esc нічого не робить.
+   Кнопки «Прийняти» (усе) і «Лише необхідні» — однакові; «Налаштувати» — кнопка-посилання в тексті, відкриває перемикачі (необхідні — завжди;
+   аналітика; реклама — лише з ID реклами) і «Зберегти». «Cookies» у футері (a[data-ck]) відкриває плашку з поточним станом (і в Україні).
+   Сигнал згоди Clarity (consentv2) — ЛИШЕ після явного вибору з аналітикою (мовчання — не згода); відмова — consentv2 denied + consent(false),
+   наші _clck/_clsk прибираємо. Після вибору — подія cas:consent (теги вище), атрибуція: «Лише необхідні» стирає постійні копії cas_at.
+   Поки плашка видима, html.ck-p додає внизу сторінки місце під неї (кінець футера не ховається). */
+(function (W, d) {
+  // 0 текст, 1 детальніше, 2 прийняти, 3 лише необхідні, 4 стан увімкн., 5 стан вимкн., 6 налаштувати, 7 зберегти, 8 необхідні, 9 аналітика, 10 реклама, 11 текст із рекламою
   var TX = {
-    uk: ['Ми використовуємо cookies для аналітики.', 'Детальніше', 'Добре', 'Відхилити', 'Аналітика ввімкнена', 'Аналітика вимкнена'],
-    ru: ['Мы используем cookies для аналитики.', 'Подробнее', 'Хорошо', 'Отклонить', 'Аналитика включена', 'Аналитика выключена'],
-    en: ['We use cookies for analytics.', 'Learn more', 'OK', 'Decline', 'Analytics is on', 'Analytics is off'],
-    es: ['Usamos cookies para analítica.', 'Más información', 'De acuerdo', 'Rechazar', 'Analítica activada', 'Analítica desactivada'],
-    pl: ['Używamy plików cookies do analityki.', 'Więcej', 'OK', 'Odrzucam', 'Analityka włączona', 'Analityka wyłączona'],
-    de: ['Wir verwenden Cookies für Analysen.', 'Mehr erfahren', 'OK', 'Ablehnen', 'Analyse aktiv', 'Analyse deaktiviert'],
-    fr: ['Nous utilisons des cookies pour la mesure d’audience.', 'En savoir plus', 'D’accord', 'Refuser', 'Mesure d’audience activée', 'Mesure d’audience désactivée'],
-    pt: ['Utilizamos cookies para análise.', 'Saber mais', 'OK', 'Recusar', 'Análise ativada', 'Análise desativada'],
-    zh: ['我们使用 cookies 进行访问分析。', '了解更多', '好的', '拒绝', '访问分析已开启', '访问分析已关闭'],
-    ar: ['نستخدم ملفات تعريف الارتباط (cookies) للتحليلات.', 'المزيد', 'حسنًا', 'رفض', 'التحليلات مفعّلة', 'التحليلات معطّلة']
+    uk: ['Ми використовуємо cookies для аналітики.', 'Детальніше', 'Прийняти', 'Лише необхідні', 'Аналітика ввімкнена', 'Аналітика вимкнена', 'Налаштувати', 'Зберегти вибір', 'Необхідні — завжди', 'Аналітика', 'Реклама', 'Ми використовуємо cookies для аналітики й реклами.'],
+    ru: ['Мы используем cookies для аналитики.', 'Подробнее', 'Принять', 'Только необходимые', 'Аналитика включена', 'Аналитика выключена', 'Настроить', 'Сохранить выбор', 'Необходимые — всегда', 'Аналитика', 'Реклама', 'Мы используем cookies для аналитики и рекламы.'],
+    en: ['We use cookies for analytics.', 'Learn more', 'Accept', 'Necessary only', 'Analytics is on', 'Analytics is off', 'Customise', 'Save choice', 'Necessary — always on', 'Analytics', 'Advertising', 'We use cookies for analytics and advertising.'],
+    es: ['Usamos cookies para analítica.', 'Más información', 'Aceptar', 'Solo necesarias', 'Analítica activada', 'Analítica desactivada', 'Configurar', 'Guardar selección', 'Necesarias — siempre', 'Analítica', 'Publicidad', 'Usamos cookies para analítica y publicidad.'],
+    pl: ['Używamy plików cookies do analityki.', 'Więcej', 'Akceptuję', 'Tylko niezbędne', 'Analityka włączona', 'Analityka wyłączona', 'Ustawienia', 'Zapisz wybór', 'Niezbędne — zawsze', 'Analityka', 'Reklama', 'Używamy plików cookies do analityki i reklamy.'],
+    de: ['Wir verwenden Cookies für Analysen.', 'Mehr erfahren', 'Akzeptieren', 'Nur notwendige', 'Analyse aktiv', 'Analyse deaktiviert', 'Anpassen', 'Auswahl speichern', 'Notwendige — immer aktiv', 'Analyse', 'Werbung', 'Wir verwenden Cookies für Analysen und Werbung.'],
+    fr: ['Nous utilisons des cookies pour la mesure d’audience.', 'En savoir plus', 'Accepter', 'Nécessaires uniquement', 'Mesure d’audience activée', 'Mesure d’audience désactivée', 'Personnaliser', 'Enregistrer', 'Nécessaires — toujours actifs', 'Mesure d’audience', 'Publicité', 'Nous utilisons des cookies pour la mesure d’audience et la publicité.'],
+    pt: ['Utilizamos cookies para análise.', 'Saber mais', 'Aceitar', 'Apenas necessários', 'Análise ativada', 'Análise desativada', 'Personalizar', 'Guardar escolha', 'Necessários — sempre', 'Análise', 'Publicidade', 'Utilizamos cookies para análise e publicidade.'],
+    zh: ['我们使用 cookies 进行访问分析。', '了解更多', '接受', '仅必要', '访问分析已开启', '访问分析已关闭', '设置', '保存选择', '必要 — 始终启用', '访问分析', '广告', '我们使用 cookies 进行访问分析和广告。'],
+    ar: ['نستخدم ملفات تعريف الارتباط (cookies) للتحليلات.', 'المزيد', 'قبول', 'الضرورية فقط', 'التحليلات مفعّلة', 'التحليلات معطّلة', 'تخصيص', 'حفظ الاختيار', 'الضرورية — دائمًا', 'التحليلات', 'الإعلانات', 'نستخدم ملفات تعريف الارتباط (cookies) للتحليلات والإعلانات.']
   };
   var PP = { uk: '/konfidentsiinist', ru: '/ru/konfidentsialnost', en: '/en/privacy-policy', es: '/es/privacidad', pl: '/pl/polityka-prywatnosci',
     de: '/de/datenschutz', fr: '/fr/confidentialite', pt: '/pt/privacidade', zh: '/zh/privacy', ar: '/ar/privacy' };
-  var GRANT = { ad_Storage: 'denied', analytics_Storage: 'granted' }; /* реклами немає — лише аналітика */
-  var K = 'cas_ck', box = null, st = null, auto = false, raf = 0;
+  var T = W.casTrk || {}, ADS = !!T.ads;
+  var K = 'cas_ck', KA = 'cas_ad', box = null, st = null, opt = null, auto = false, raf = 0;
   function ck() { return W.casCk || null; }
   function get() { try { return (W.localStorage.getItem(K) || '').charAt(0); } catch (e) { return (ck() || {}).v || ''; } }
-  function put(v) { try { W.localStorage.setItem(K, v + '|' + new Date().toISOString().slice(0, 10)); } catch (e) {} }
+  function getAd() { try { return (W.localStorage.getItem(KA) || '').charAt(0); } catch (e) { return ''; } }
+  function put(k, v) { try { W.localStorage.setItem(k, v + '|' + new Date().toISOString().slice(0, 10)); } catch (e) {} }
   function lang() { var l = (d.documentElement.lang || 'uk').slice(0, 2).toLowerCase(); return TX[l] ? l : 'en'; }
+  function grant(ad) { return { ad_Storage: ad && ADS ? 'granted' : 'denied', analytics_Storage: 'granted' }; }
+  function el(tag, cls, txt) { var x = d.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+  function row(txt, k, dis) {
+    var lb = el('label', 'ck-r'), i = el('input'); i.type = 'checkbox';
+    if (dis) { i.checked = true; i.disabled = true; } else i.setAttribute('data-k', k);
+    lb.appendChild(i); lb.appendChild(el('span', '', txt)); return lb;
+  }
   function build() {
     if (box) return box;
     var l = lang(), t = TX[l], a = d.querySelector('a[data-ck]');
-    box = d.createElement('div'); box.className = 'ck'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Cookies');
+    box = el('div', 'ck'); box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Cookies');
     if (d.querySelector('.mbar[data-one]')) box.classList.add('ck-up'); /* телефон: над пігулкою «Звʼязатися» */
-    var p = d.createElement('p'), m = d.createElement('a');
-    m.href = a ? a.getAttribute('href') : PP[l] + '#cookies'; m.textContent = t[1];
-    st = d.createElement('span'); st.className = 'ck-st'; st.setAttribute('aria-live', 'polite');
-    p.appendChild(d.createTextNode(t[0] + ' ')); p.appendChild(m); p.appendChild(st);
-    var b = d.createElement('div'); b.className = 'ck-b';
-    [['1', t[2]], ['0', t[3]]].forEach(function (x) {
-      var k = d.createElement('button'); k.type = 'button'; k.setAttribute('data-v', x[0]); k.textContent = x[1];
-      k.addEventListener('click', function () { choose(x[0]); }); b.appendChild(k);
+    var p = el('p'), m = el('a', '', t[1]), c = el('button', 'ck-c', t[6]);
+    m.href = a ? a.getAttribute('href') : PP[l] + '#cookies';
+    c.type = 'button'; c.setAttribute('aria-expanded', 'false');
+    st = el('span', 'ck-st'); st.setAttribute('aria-live', 'polite');
+    p.appendChild(d.createTextNode((ADS ? t[11] : t[0]) + ' ')); p.appendChild(m); p.appendChild(d.createTextNode(' · ')); p.appendChild(c); p.appendChild(st);
+    opt = el('div', 'ck-o'); opt.hidden = true; opt.id = 'ck-o'; c.setAttribute('aria-controls', 'ck-o');
+    opt.appendChild(row(t[8], '', true)); opt.appendChild(row(t[9], 'an'));
+    if (ADS) opt.appendChild(row(t[10], 'ad'));
+    var sv = el('button', 'ck-sv', t[7]); sv.type = 'button'; opt.appendChild(sv);
+    sv.addEventListener('click', function () {
+      var q = function (k) { var i = opt.querySelector('input[data-k="' + k + '"]'); return !!(i && i.checked); };
+      choose(q('an') ? '1' : '0', q('ad'));
     });
-    box.appendChild(p); box.appendChild(b); d.body.appendChild(box);
+    c.addEventListener('click', function () {
+      var o = opt.hidden; opt.hidden = !o; c.setAttribute('aria-expanded', String(o));
+      if (o) { var i = opt.querySelector('input[data-k]'); if (i) i.focus({ preventScroll: true }); }
+      if (box.classList.contains('on')) pad(true);
+    });
+    var b = el('div', 'ck-b');
+    [['1', t[2]], ['0', t[3]]].forEach(function (x) {
+      var k = el('button', '', x[1]); k.type = 'button'; k.setAttribute('data-v', x[0]);
+      k.addEventListener('click', function () { choose(x[0], x[0] === '1'); }); b.appendChild(k);
+    });
+    box.appendChild(p); box.appendChild(opt); box.appendChild(b); d.body.appendChild(box);
     return box;
   }
   function pad(on) {
@@ -1139,21 +1293,27 @@
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(place); }
   function sync(manual) {
-    var v = get(), t = TX[lang()];
-    [].forEach.call(box.querySelectorAll('button'), function (k) { k.setAttribute('aria-pressed', String(k.getAttribute('data-v') === v)); });
+    var v = get(), a = getAd(), t = TX[lang()], c = ck();
+    var all = v === '1' && (!ADS || a === '1'), none = v === '0' && a !== '1';
+    [].forEach.call(box.querySelectorAll('.ck-b button'), function (k) { k.setAttribute('aria-pressed', String(k.getAttribute('data-v') === '1' ? all : none)); });
+    var ia = opt.querySelector('input[data-k="an"]'), id = opt.querySelector('input[data-k="ad"]');
+    if (ia) ia.checked = v === '1' || (v === '' && !!(c && c.ua)); /* в Україні Clarity працює без вибору — так і показуємо */
+    if (id) id.checked = a === '1';
     st.textContent = manual ? ' · ' + (v === '0' ? t[5] : t[4]) : ''; /* стан — лише коли відкрили з футера */
   }
   function close() {
     if (!box) return;
     box.classList.remove('on'); auto = false; pad(false);
+    if (opt) { opt.hidden = true; box.querySelector('.ck-c').setAttribute('aria-expanded', 'false'); }
     W.removeEventListener('scroll', onScroll); W.removeEventListener('resize', onScroll);
   }
-  function choose(v) {
+  function choose(v, ad) {
     var c = ck(), back = box && box.contains(d.activeElement);
-    put(v);
+    put(K, v);
+    if (ADS) put(KA, ad ? '1' : '0');
     if (c) {
       c.v = v;
-      if (v === '1') { if (W.clarity) W.clarity('consentv2', GRANT); c.g(); }
+      if (v === '1') { if (W.clarity) W.clarity('consentv2', grant(ad)); c.g(); }
       else {
         c.f('remove');
         if (c.n && W.clarity) { W.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' }); W.clarity('consent', false); }
@@ -1161,12 +1321,14 @@
         ['_clck', '_clsk'].forEach(function (n) { ['', ';domain=' + dm, ';domain=.' + dm].forEach(function (x) { d.cookie = n + '=;path=/;max-age=0' + x; }); });
       }
     }
+    try { if (W.casAttr) { if (v === '0' && !(ADS && ad)) W.casAttr.forget(); else W.casAttr.keep(); } } catch (x) { /* noop */ }
+    try { d.dispatchEvent(new CustomEvent('cas:consent', { detail: { analytics: v === '1', ads: !!(ADS && ad) } })); } catch (x) { /* noop */ }
     close();
     if (back) { var a = d.querySelector('a[data-ck]'); if (a) a.focus(); }
   }
   function show(manual) {
     build(); sync(manual);
-    if (manual) { auto = false; box.classList.add('on'); pad(true); var k = box.querySelector('button'); if (k) k.focus({ preventScroll: true }); return; }
+    if (manual) { auto = false; box.classList.add('on'); pad(true); var k = box.querySelector('.ck-b button'); if (k) k.focus({ preventScroll: true }); return; }
     auto = true; place(); pad(true);
     W.addEventListener('scroll', onScroll, { passive: true }); W.addEventListener('resize', onScroll, { passive: true });
   }
@@ -1175,8 +1337,10 @@
     e.preventDefault(); show(true);
   });
   var c = ck();
-  if (c && c.v === '1' && W.clarity) W.clarity('consentv2', GRANT); /* «Добре» на попередній сторінці — сигнал згоди (у черзі до завантаження тегу); без вибору — жодного сигналу */
-  if (!c || c.ua || get() || /^\/kabinet/.test(location.pathname)) return; /* Україна, вже вибрали або кабінет (свої нижні панелі) — плашка лише з футера */
+  if (c && c.v === '1' && W.clarity) W.clarity('consentv2', grant(getAd() === '1')); /* вибір на попередній сторінці — сигнал згоди (у черзі до завантаження тегу); без вибору — жодного сигналу */
+  var need = !get() || (ADS && !getAd());
+  /* кабінет (свої нижні панелі), вибір уже є, або Україна без тегів реклами/GA4 — плашка лише з футера */
+  if (!c || !need || /^\/kabinet/.test(location.pathname) || (c.ua && !T.any)) return;
   function idle() { (W.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () { show(false); }, { timeout: 2500 }); }
   if (d.readyState === 'complete') idle(); else W.addEventListener('load', idle);
 })(window, document);

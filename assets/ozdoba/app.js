@@ -542,7 +542,7 @@ async function pay(){
   if(!ok) try{
     const r=await fetch('https://n8n.china-opt-shop.pp.ua/webhook/contact-form',{method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name:nm||'Без імені',phone:ph,service:'Оздоба — комплектація',area:'',message,source:'cas-develop.com'+location.pathname,form:'ozdoba-cart',lang:LANG,page:location.pathname})});
+      body:JSON.stringify({name:nm||'Без імені',phone:ph,service:'Оздоба — комплектація',area:'',message,source:'cas-develop.com'+location.pathname,form:'ozdoba-cart',lang:LANG,page:location.pathname,...(window.casAttr?window.casAttr.payload():{})})});
     ok=r.ok;
   }catch(e){ ok=false; }
   if(!ok){
@@ -558,6 +558,7 @@ async function pay(){
     ${acct&&!L?'<a class="btn" style="text-decoration:none" href="/kabinet">Мої замовлення</a>':''}
     <button class="btn ghost" onclick="reset()">${t('До каталогу')}</button>`;
   try{ if(window.clarity){ clarity('set','lead_form',L?'ozdoba-cart-'+LANG:'ozdoba-cart'); clarity('event','lead_submit'); } }catch(e){}
+  try{ document.dispatchEvent(new CustomEvent('cas:lead',{detail:{form:'ozdoba-cart',service:'Оздоба — комплектація'}})); }catch(e){} // теги реклами (site-chrome.v1.js)
   haptic('success');
 }
 function reset(){ cart=[]; promo=null; promoErr=''; syncBadges(); closeAll(); render(); }

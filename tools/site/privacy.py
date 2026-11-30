@@ -9,7 +9,7 @@ casScHint, обране й налаштування кабінету; sessionSto
 (речення про сховище в абзаці localStorage і окремий абзац «Чат на сайті» 10 мовами — 23.11.2026, з чернетки tools/chat/privacy-draft.md, звірено з functions/_chat.js: повідомлення, файли, мова, сторінка, ref_host, хеш IP, 30/14 діб, без cookie); Clarity — chrome.CLARITY (для всіх після першої дії; відмова — «Відхилити» / «Cookies», Михайло 22.11.2026).
 Запуск: python3 tools/site/privacy.py (у build-all перед terms.py), --check — код 1, якщо щось змінилося б.
 """
-import os, re, sys
+import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import flags  # noqa: E402
@@ -122,19 +122,70 @@ WA = {
     'ar': '<strong>واتساب.</strong> إذا راسلتنا عبر WhatsApp، يرد عليك مساعد الاستوديو والمدير هناك. نتلقى من WhatsApp (شركة Meta Platforms التي تعالج الرسائل بصفتها مزوّد منصة WhatsApp Business) رقمك واسم ملفك الشخصي والرسائل والملفات التي ترسلها، ونحفظها كما نحفظ محادثة الموقع وللمدد نفسها. لا نرد إلا خلال 24 ساعة من رسالتك ولا نرسل رسائل ترويجية. إذا سجّلت الدخول إلى الموقع برمز عبر WhatsApp، يُؤكَّد رقمك لحساب العميل.',
 }
 
+# Атрибуція й теги реклами (01.12.2026, tools/track/README.md; код — site-chrome.v1.js «Атрибуція заявок» і «Теги реклами й аналітики»):
+# дата розділу, нова назва кнопки відмови («Лише необхідні»), абзац про cas_at (завжди) і абзац про GA4/Google Ads/Meta — лише коли
+# в tools/track/config.json заповнено ID (тоді ж без речення «рекламних cookies не ставить» і без «бачать поза Україною»: плашку бачать усі).
+DATE = {'uk': 'Оновлено 1 грудня 2026 року', 'ru': 'Обновлено 1 декабря 2026 года', 'en': 'Updated 1 December 2026',
+        'es': 'Actualizado el 1 de diciembre de 2026', 'pl': 'Aktualizacja: 1 grudnia 2026 r.', 'de': 'Aktualisiert am 1. Dezember 2026',
+        'fr': 'Mis à jour le 1er décembre 2026', 'pt': 'Atualizado a 1 de dezembro de 2026', 'zh': '更新于 2026 年 12 月 1 日', 'ar': 'آخر تحديث: 1 ديسمبر 2026'}
+BTN = {'uk': ('«Відхилити»', '«Лише необхідні»'), 'ru': ('«Отклонить»', '«Только необходимые»'), 'en': ('“Decline”', '“Necessary only”'),
+       'es': ('«Rechazar»', '«Solo necesarias»'), 'pl': ('„Odrzucam”', '„Tylko niezbędne”'), 'de': ('„Ablehnen“', '„Nur notwendige“'),
+       'fr': ('« Refuser »', '« Nécessaires uniquement »'), 'pt': ('«Recusar»', '«Apenas necessários»'), 'zh': ('“拒绝”', '“仅必要”'),
+       'ar': ('«رفض»', '«الضرورية فقط»')}
+ATTR = {
+    'uk': f'Щоб знати, звідки приходять заявки, сайт запамʼятовує джерело першого й останнього заходу: мітки кампанії (utm_source, utm_medium, utm_campaign, utm_term, utm_content), ідентифікатори кліку з реклами (gclid, gbraid, wbraid, fbclid, msclkid), сайт, з якого ви прийшли (без параметрів адреси), першу сторінку й дату — у сховищі браузера й у власному cookie сайту ({C("cas_at")}) на 90 днів. Ці дані надходять до нас лише разом із заявкою, яку ви самі надіслали. Якщо ви вибрали «Лише необхідні», вони зберігаються тільки до кінця відвідування.',
+    'ru': f'Чтобы знать, откуда приходят заявки, сайт запоминает источник первого и последнего захода: метки кампании (utm_source, utm_medium, utm_campaign, utm_term, utm_content), идентификаторы клика из рекламы (gclid, gbraid, wbraid, fbclid, msclkid), сайт, с которого вы пришли (без параметров адреса), первую страницу и дату — в хранилище браузера и в собственном cookie сайта ({C("cas_at")}) на 90 дней. Эти данные поступают к нам только вместе с заявкой, которую вы сами отправили. Если вы выбрали «Только необходимые», они хранятся только до конца посещения.',
+    'en': f'To know where enquiries come from, the site remembers the source of your first and latest visit: campaign tags (utm_source, utm_medium, utm_campaign, utm_term, utm_content), ad click identifiers (gclid, gbraid, wbraid, fbclid, msclkid), the site you came from (without address parameters), the landing page and the date — in browser storage and in the site’s own cookie ({C("cas_at")}) for 90 days. This data reaches us only together with an enquiry you send yourself. If you chose “Necessary only”, it is kept only until the end of your visit.',
+    'es': f'Para saber de dónde llegan las solicitudes, el sitio recuerda el origen de su primera y última visita: etiquetas de campaña (utm_source, utm_medium, utm_campaign, utm_term, utm_content), identificadores de clic en anuncios (gclid, gbraid, wbraid, fbclid, msclkid), el sitio del que llegó (sin parámetros de la dirección), la página de entrada y la fecha — en el almacenamiento del navegador y en una cookie propia del sitio ({C("cas_at")}) durante 90 días. Estos datos solo nos llegan junto con una solicitud que usted mismo envíe. Si eligió «Solo necesarias», se guardan solo hasta el final de la visita.',
+    'pl': f'Aby wiedzieć, skąd przychodzą zapytania, strona zapamiętuje źródło pierwszej i ostatniej wizyty: znaczniki kampanii (utm_source, utm_medium, utm_campaign, utm_term, utm_content), identyfikatory kliknięcia reklamy (gclid, gbraid, wbraid, fbclid, msclkid), stronę, z której przyszedłeś (bez parametrów adresu), stronę wejścia i datę — w pamięci przeglądarki i we własnym pliku cookie strony ({C("cas_at")}) przez 90 dni. Te dane trafiają do nas tylko razem z zapytaniem, które sam wyślesz. Jeśli wybrałeś „Tylko niezbędne”, są przechowywane tylko do końca wizyty.',
+    'de': f'Um zu wissen, woher Anfragen kommen, merkt sich die Website die Quelle Ihres ersten und letzten Besuchs: Kampagnen-Parameter (utm_source, utm_medium, utm_campaign, utm_term, utm_content), Klick-Kennungen aus Anzeigen (gclid, gbraid, wbraid, fbclid, msclkid), die Website, von der Sie kamen (ohne Adressparameter), die Einstiegsseite und das Datum — im Browserspeicher und in einem eigenen Cookie der Website ({C("cas_at")}) für 90 Tage. Diese Daten erreichen uns nur zusammen mit einer Anfrage, die Sie selbst senden. Wenn Sie „Nur notwendige“ gewählt haben, werden sie nur bis zum Ende des Besuchs gespeichert.',
+    'fr': f'Pour savoir d’où viennent les demandes, le site mémorise la source de votre première et de votre dernière visite : paramètres de campagne (utm_source, utm_medium, utm_campaign, utm_term, utm_content), identifiants de clic publicitaire (gclid, gbraid, wbraid, fbclid, msclkid), le site d’où vous venez (sans les paramètres de l’adresse), la page d’arrivée et la date — dans le stockage du navigateur et dans un cookie propre au site ({C("cas_at")}) pendant 90 jours. Ces données ne nous parviennent qu’avec une demande que vous envoyez vous-même. Si vous avez choisi « Nécessaires uniquement », elles ne sont conservées que jusqu’à la fin de la visite.',
+    'pt': f'Para saber de onde chegam os pedidos, o site memoriza a origem da sua primeira e última visita: parâmetros de campanha (utm_source, utm_medium, utm_campaign, utm_term, utm_content), identificadores de clique em anúncios (gclid, gbraid, wbraid, fbclid, msclkid), o site de onde veio (sem os parâmetros do endereço), a página de entrada e a data — no armazenamento do navegador e num cookie próprio do site ({C("cas_at")}) durante 90 dias. Estes dados só nos chegam juntamente com um pedido que o próprio envie. Se escolheu «Apenas necessários», são guardados apenas até ao fim da visita.',
+    'zh': f'为了解咨询来自哪里，网站会记录您首次和最近一次访问的来源：广告系列参数（utm_source、utm_medium、utm_campaign、utm_term、utm_content）、广告点击标识（gclid、gbraid、wbraid、fbclid、msclkid）、您来源的网站（不含地址参数）、着陆页面和日期——保存在浏览器存储和本站自己的 cookie（{C("cas_at")}）中，期限 90 天。这些数据仅随您主动提交的咨询一起发送给我们。如果您选择了“仅必要”，它们只保存到本次访问结束。',
+    'ar': f'لمعرفة مصدر الطلبات، يتذكّر الموقع مصدر زيارتك الأولى والأخيرة: وسوم الحملة (utm_source وutm_medium وutm_campaign وutm_term وutm_content)، ومعرّفات النقر على الإعلانات (gclid وgbraid وwbraid وfbclid وmsclkid)، والموقع الذي أتيت منه (دون معاملات العنوان)، وصفحة الدخول والتاريخ — في تخزين المتصفح وفي ملف تعريف ارتباط خاص بالموقع (<bdi>{C("cas_at")}</bdi>) لمدة 90 يومًا. لا تصلنا هذه البيانات إلا مع طلب ترسله بنفسك. إذا اخترت «الضرورية فقط»، فلا تُحفظ إلا حتى نهاية الزيارة.',
+}
+ADS = {  # {s} — перелік сервісів із заповненими ID
+    'uk': 'З вашої згоди сайт також використовує {s}: вони вимірюють відвідування й ефективність реклами та ставлять власні cookies (наприклад, _ga, _gcl_au, _fbp); дані обробляють Google і Meta. Без згоди ці сервіси не завантажуються (Google Consent Mode v2 — за замовчуванням усе вимкнено). Повідомлення про cookies бачать усі відвідувачі: «Прийняти», «Лише необхідні» або «Налаштувати» — окремо аналітика й реклама; змінити вибір можна будь-коли посиланням «Cookies» унизу сторінки.',
+    'ru': 'С вашего согласия сайт также использует {s}: они измеряют посещения и эффективность рекламы и ставят собственные cookies (например, _ga, _gcl_au, _fbp); данные обрабатывают Google и Meta. Без согласия эти сервисы не загружаются (Google Consent Mode v2 — по умолчанию всё выключено). Уведомление о cookies видят все посетители: «Принять», «Только необходимые» или «Настроить» — отдельно аналитика и реклама; изменить выбор можно в любой момент ссылкой «Cookies» внизу страницы.',
+    'en': 'With your consent the site also uses {s}: they measure visits and advertising performance and set their own cookies (for example _ga, _gcl_au, _fbp); the data is processed by Google and Meta. Without consent these services are not loaded (Google Consent Mode v2 — everything is off by default). All visitors see the cookie notice: “Accept”, “Necessary only” or “Customise” — analytics and advertising separately; you can change your choice at any time with the “Cookies” link at the bottom of the page.',
+    'es': 'Con su consentimiento el sitio también usa {s}: miden las visitas y la eficacia de la publicidad e instalan sus propias cookies (por ejemplo, _ga, _gcl_au, _fbp); los datos los tratan Google y Meta. Sin consentimiento estos servicios no se cargan (Google Consent Mode v2: todo desactivado por defecto). Todos los visitantes ven el aviso de cookies: «Aceptar», «Solo necesarias» o «Configurar» — analítica y publicidad por separado; puede cambiar su elección en cualquier momento con el enlace «Cookies» al pie de la página.',
+    'pl': 'Za Twoją zgodą strona korzysta też z {s}: mierzą one odwiedziny i skuteczność reklam oraz ustawiają własne pliki cookies (np. _ga, _gcl_au, _fbp); dane przetwarzają Google i Meta. Bez zgody te usługi się nie ładują (Google Consent Mode v2 — domyślnie wszystko wyłączone). Komunikat o cookies widzą wszyscy odwiedzający: „Akceptuję”, „Tylko niezbędne” lub „Ustawienia” — osobno analityka i reklama; wybór możesz zmienić w każdej chwili linkiem „Cookies” na dole strony.',
+    'de': 'Mit Ihrer Einwilligung nutzt die Website außerdem {s}: Sie messen Besuche und die Wirkung von Werbung und setzen eigene Cookies (z. B. _ga, _gcl_au, _fbp); die Daten verarbeiten Google und Meta. Ohne Einwilligung werden diese Dienste nicht geladen (Google Consent Mode v2 — standardmäßig alles deaktiviert). Den Cookie-Hinweis sehen alle Besucher: „Akzeptieren“, „Nur notwendige“ oder „Anpassen“ — Analyse und Werbung getrennt; Ihre Auswahl können Sie jederzeit über den Link „Cookies“ unten auf der Seite ändern.',
+    'fr': 'Avec votre consentement, le site utilise aussi {s} : ces services mesurent les visites et l’efficacité de la publicité et déposent leurs propres cookies (par exemple _ga, _gcl_au, _fbp) ; les données sont traitées par Google et Meta. Sans consentement, ils ne sont pas chargés (Google Consent Mode v2 — tout est désactivé par défaut). Tous les visiteurs voient le bandeau cookies : « Accepter », « Nécessaires uniquement » ou « Personnaliser » — mesure d’audience et publicité séparément ; vous pouvez modifier votre choix à tout moment avec le lien « Cookies » en bas de page.',
+    'pt': 'Com o seu consentimento, o site utiliza também {s}: medem as visitas e a eficácia da publicidade e colocam os seus próprios cookies (por exemplo, _ga, _gcl_au, _fbp); os dados são tratados pela Google e pela Meta. Sem consentimento, estes serviços não são carregados (Google Consent Mode v2 — tudo desativado por predefinição). Todos os visitantes veem o aviso de cookies: «Aceitar», «Apenas necessários» ou «Personalizar» — análise e publicidade em separado; pode alterar a escolha a qualquer momento com a ligação «Cookies» no fundo da página.',
+    'zh': '经您同意，网站还会使用 {s}：它们统计访问量和广告效果，并设置各自的 cookies（例如 _ga、_gcl_au、_fbp）；数据由 Google 和 Meta 处理。未经同意，这些服务不会加载（Google Consent Mode v2——默认全部关闭）。所有访客都会看到 cookies 提示：“接受”“仅必要”或“设置”（分别选择访问分析和广告）；您可以随时通过页面底部的“Cookies”链接更改选择。',
+    'ar': 'بموافقتك يستخدم الموقع أيضًا {s}: تقيس الزيارات وفعالية الإعلانات وتضع ملفات تعريف الارتباط الخاصة بها (مثل _ga و_gcl_au و_fbp)، وتعالج Google وMeta البيانات. دون موافقتك لا تُحمَّل هذه الخدمات (Google Consent Mode v2 — كل شيء معطّل افتراضيًا). يرى جميع الزوار إشعار ملفات تعريف الارتباط: «قبول» أو «الضرورية فقط» أو «تخصيص» — التحليلات والإعلانات كلٌّ على حدة؛ ويمكنك تغيير اختيارك في أي وقت عبر رابط «Cookies» أسفل الصفحة.',
+}
+_REGION = re.compile(r'\s?[(（][^()（）]*(?:Україн|Украин|Ukrain|Ucrania|Ukrainy|Ucrânia|乌克兰|أوكرانيا)[^()（）]*[)）]')
+
+
+def tags():
+    """назви сервісів із заповненими ID у tools/track/config.json ([] — тегів немає)"""
+    try:
+        c = json.load(open(os.path.join(ROOT, 'tools', 'track', 'config.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    return [n for k, n in (('GA4_ID', 'Google Analytics 4'), ('GADS_ID', 'Google Ads'), ('META_PIXEL_ID', 'Meta Pixel (Facebook, Instagram)')) if str(c.get(k) or '').strip()]
+
+
 BLOCK = re.compile(r'<!--ck-->.*?<!--/ck-->', re.S)
 H2 = re.compile(r'<h2[\s>]')
 
 
 def block(lang):
     _, h, ps = CK[lang]
+    ps = [p.replace(*BTN[lang]) for p in ps]
+    ts = tags()
+    if ts:
+        ps = [re.sub(r'^[^.。]*[.。]\s*', '', ps[0], count=1)] + [_REGION.sub('', p) for p in ps[1:]]
+    ps = ps[:3] + [ATTR[lang]] + ([ADS[lang].replace('{s}', ', '.join(ts))] if ts else []) + ps[3:]
     if flags.WHATSAPP_PUBLIC:
         ps = ps + [WA[lang]]
     return '<!--ck--><h2 id="cookies">' + h + '</h2>' + ''.join(f'<p>{p}</p>' for p in ps) + '<!--/ck-->'
 
 
 def apply(s, lang):
-    date = CK[lang][0]
+    date = DATE[lang]
     norm = lambda x: x.replace('\u00a0', ' ').replace('\u202f', ' ')  # noqa: E731 — нерозривні пробіли ставить chrome.apply()
     cur = BLOCK.search(s)
     if cur and norm(cur.group(0)) == norm(block(lang)):
