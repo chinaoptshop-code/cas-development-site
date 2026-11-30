@@ -427,5 +427,12 @@
  "Правки надіслано — етап повернувся в роботу": "Modifications envoyées — l’étape est de nouveau en cours",
  "Ваші правки": "Vos modifications",
  "Етап уже погоджено": "Cette étape est déjà validée",
- "Опишіть, що змінити": "Décrivez ce qu’il faut modifier"
+ "Опишіть, що змінити": "Décrivez ce qu’il faut modifier",
+ "Увійти через WhatsApp": "Se connecter avec WhatsApp",
+ "Відкрити WhatsApp": "Ouvrir WhatsApp",
+ "Надішліть цей код у WhatsApp зі свого телефону — вхід підтвердиться сам. Чекаємо…": "Envoyez ce code sur WhatsApp depuis votre téléphone : la connexion sera confirmée automatiquement. En attente…",
+ "Або відскануйте QR-код камерою телефона": "Ou scannez le code QR avec l’appareil photo du téléphone",
+ "Вхід через WhatsApp ще не налаштовано": "La connexion avec WhatsApp n’est pas encore configurée",
+ "Забагато спроб входу. Спробуйте через годину або увійдіть іншим способом.": "Trop de tentatives de connexion. Réessayez dans une heure ou connectez-vous autrement.",
+ "Спробуйте ще раз": "Veuillez réessayer"
 }

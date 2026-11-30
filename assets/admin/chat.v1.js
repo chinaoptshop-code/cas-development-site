@@ -65,11 +65,14 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Не вдалося завантажити (' + r.status + ')')); return d; }); });
   }
 
+  // WhatsApp (29.11.2026, functions/_wa.js): що сталося з відповіддю там; розмова з WhatsApp — номер замість сторінки
+  var WA_ST = { sent: 'WhatsApp ✓', window_closed: 'WhatsApp: вікно 24 год закрите — не доставлено', failed: 'WhatsApp: не надіслано' };
+  function where(r) { return r.channel === 'whatsapp' ? 'WhatsApp ' + (r.wa || '') : (r.page || '/'); }
   function msgHtml(m) {
     var files = (m.files || []).map(function (f, i) {
       return '<button type="button" class="ch-file" data-f="' + i + '"><b>' + esc(f.name) + '</b> <small>' + esc(KIND[f.kind] || f.kind) + ' · ' + size(f.size) + '</small></button>';
     }).join('');
-    return '<li class="ch-m ch-' + esc(m.role) + '" data-id="' + m.id + '"><div class="ch-h"><b>' + esc(m.role === 'staff' && m.author ? m.author : ROLE[m.role] || m.role) + '</b> <time>' + when(m.at) + '</time></div>' +
+    return '<li class="ch-m ch-' + esc(m.role) + '" data-id="' + m.id + '"><div class="ch-h"><b>' + esc(m.role === 'staff' && m.author ? m.author : ROLE[m.role] || m.role) + '</b> <time>' + when(m.at) + '</time>' + (WA_ST[m.wa_status] ? ' <small class="ch-wa">' + WA_ST[m.wa_status] + '</small>' : '') + '</div>' +
       (m.text ? '<p class="ch-t" dir="auto">' + esc(m.text) + '</p>' : '') + (files ? '<div class="ch-files">' + files + '</div>' : '') +
       (m.audio ? '<button type="button" class="btn sm ghost ch-play" data-a="' + esc(m.audio.id) + '">▶ Аудіо-відповідь' + (m.audio.dur ? ' · ' + Math.round(m.audio.dur) + ' с' : '') + '</button>' : '') +
       estimateHtml(m.estimate) + '</li>';
@@ -100,7 +103,7 @@
         ul.innerHTML = rows.length ? rows.map(function (r) {
           return '<li><button type="button" class="ch-row' + (r.unread ? ' unread' : '') + '" data-id="' + r.id + '">' +
             '<span class="ch-r1"><span class="pill st-' + esc(r.state) + '">' + esc(ST[r.state] || r.state) + '</span> <b>#' + r.id + '</b> · ' + esc((r.lang || '').toUpperCase()) +
-            ' · <span class="ch-page">' + esc(r.page || '/') + '</span>' + (r.lead ? ' · <span class="pill on">' + esc(r.lead.number) + '</span>' : '') +
+            ' · <span class="ch-page">' + esc(where(r)) + '</span>' + (r.lead ? ' · <span class="pill on">' + esc(r.lead.number) + '</span>' : '') +
             (r.files ? ' · 📎 ' + r.files : '') + (r.handoff_reason === 'limit' ? ' · <span class="pill warn" title="' + esc(r.handoff_label || '') + '">ліміт</span>' : '') +
             (r.waiting_reply && r.state !== 'closed' ? ' · <span class="pill warn">без відповіді</span>' : '') + '<time>' + when(r.last_at) + '</time></span>' +
             '<span class="ch-r2" dir="auto">' + (r.last_role ? '<i>' + esc(ROLE[r.last_role] || r.last_role) + ':</i> ' : '') + esc(r.last_text || '') + '</span></button></li>';
@@ -128,7 +131,7 @@
       var box = $('[data-card]', L), lead = s.lead;
       var keep = $('[data-reply]', box) ? $('[data-reply]', box).value : '';
       box.innerHTML = '<div class="ch-head"><h2>Розмова #' + s.id + '</h2><span class="pill st-' + esc(s.state) + '">' + esc(ST[s.state] || s.state) + '</span>' +
-        '<span>' + esc((s.lang || '').toUpperCase()) + ' · ' + esc(s.page || '/') + (s.ref_host ? ' · з ' + esc(s.ref_host) : '') + ' · почали ' + when(s.created_at) + '</span>' +
+        '<span>' + esc((s.lang || '').toUpperCase()) + ' · ' + esc(where(s)) + (s.ref_host ? ' · з ' + esc(s.ref_host) : '') + ' · почали ' + when(s.created_at) + '</span>' +
         (lead ? '<span class="pill on">Заявка ' + esc(lead.number || '#' + lead.id) + '</span>' : '') +
         (s.handoff_reason === 'limit' ? '<span class="pill warn" data-limit>ліміт</span><span class="ch-why">Бот замовк: ' + esc(s.handoff_label || 'ліміт розмови') + '. Відповідає людина.</span>'
           : s.handoff_label ? '<span class="ch-why">Чому людина: ' + esc(s.handoff_label) + '</span>' : '') + '</div>' +

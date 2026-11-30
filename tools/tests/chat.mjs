@@ -648,7 +648,7 @@ await it('відповідей бота на розмову: до межі — �
   for (let i = 0; i < 2; i++) {
     await send(c, { text: 'питання ' + i }, e);
     const q = (await queue(e)).data;
-    eq(q.items.length, 1); eq(q.items[0].budget.answers_left, 3 - i); eq(q.items[0].budget.voice_left, 2); eq(q.items[0].budget.msgs_left, 30 - i - 1);
+    eq(q.items.length, 1); eq(q.items[0].channel, 'web'); eq(q.items[0].budget.answers_left, 3 - i); eq(q.items[0].budget.voice_left, 2); eq(q.items[0].budget.msgs_left, 30 - i - 1);
     const r = await answer(e, c); eq(r.status, 200); eq(r.data.limit, null); eq(r.data.state, 'bot');
   }
   await send(c, { text: 'третє' }, e);

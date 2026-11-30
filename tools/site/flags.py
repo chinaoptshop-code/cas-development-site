@@ -30,6 +30,9 @@ OZDOBA_PUBLIC = False
 #   у футері праворуч). НЕ в шапці на ПК і НЕ плаваюча в куті; кружечок бота й іконка у футері «блимають», поки чат не відкривали.
 #   Панель — лише після тапу. Увімкнути: CHAT_PUBLIC = True і `bash tools/build-all.sh` (усі сторінки змінюються на кілька сотень байтів).
 CHAT_PUBLIC = True  # Михайло 23.11.2026: «так, вмикай для всіх»
+# WHATSAPP_PUBLIC — абзац про WhatsApp у політиці конфіденційності 10 мов (tools/site/privacy.py; 29.11.2026, functions/_wa.js).
+# False, доки власник не підключив WhatsApp Cloud API (секрети WA_* у Pages, README адмінки, розділ 28). Підключили — True і build-all.
+WHATSAPP_PUBLIC = False
 CHAT_NAME = {'uk': 'Чат з помічником', 'ru': 'Чат с помощником', 'en': 'Chat with our assistant', 'es': 'Chat con el asistente', 'zh': '与助手聊天',
              'pl': 'Czat z asystentem', 'de': 'Chat mit dem Assistenten', 'fr': 'Discuter avec l’assistant', 'pt': 'Chat com o assistente', 'ar': 'الدردشة مع المساعد'}
 

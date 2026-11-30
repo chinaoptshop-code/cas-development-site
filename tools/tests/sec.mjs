@@ -401,4 +401,21 @@ await it('право leads.delete — лише власник і менедже�
   eq((await call(env, 'PATCH', '/api/admin/crm', { cookie: ck.OWNER, body: { id, delete: { reason: 'test' } } })).status, 200);
 });
 
+describe('Безпека: WhatsApp (29.11.2026, functions/_wa.js)');
+await it('вебхук WhatsApp без вірного підпису — 401 і нічого не створює; вхід кодом: сесію забирає лише браузер, що почав вхід; номер — від Meta, не з тіла', async () => {
+  const W = { WA_TOKEN: 't', WA_PHONE_ID: '42', WA_VERIFY_TOKEN: 'v'.repeat(20), WA_APP_SECRET: 's'.repeat(20), WA_NUMBER: '380000000002', WA_API_BASE: 'https://wa.test' };
+  const e = makeEnv(freshDB(), W);
+  const body = JSON.stringify({ object: 'whatsapp_business_account', entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: '42' },
+    messages: [{ from: '380671234500', id: 'wamid.sec1', type: 'text', text: { body: 'Привіт' } }] } }] }] });
+  for (const sig of [undefined, '', 'sha256=' + '0'.repeat(64)]) {
+    const r = await call(e, 'POST', '/api/wa/webhook', { raw: body, headers: { 'content-type': 'application/json', noOrigin: true, ...(sig != null ? { 'x-hub-signature-256': sig } : {}) } });
+    eq(r.status, 401);
+  }
+  eq((await e.DB.prepare('SELECT COUNT(*) AS n FROM chat_sessions').first()).n, 0);
+  const st = await call(e, 'POST', '/api/auth/wa/start', { body: {} });
+  eq((await call(e, 'GET', '/api/auth/wa/status?code=' + st.data.code)).status, 403, 'без cookie');
+  eq((await call(e, 'GET', '/api/auth/wa/status?code=' + st.data.code, { cookie: 'cas_wl=' + '0'.repeat(64) })).status, 403, 'чужа cookie');
+  eq((await call(e, 'GET', '/api/auth/wa/status?code=abc', { cookie: (st.headers.get('set-cookie') || '').split(';')[0] })).status, 400);
+});
+
 if (process.argv[1] && process.argv[1].endsWith('sec.mjs')) process.exit(report() ? 1 : 0);

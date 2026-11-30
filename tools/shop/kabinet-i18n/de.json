@@ -427,5 +427,12 @@
  "Правки надіслано — етап повернувся в роботу": "Korrekturen gesendet — die Phase ist wieder in Arbeit",
  "Ваші правки": "Ihre Korrekturen",
  "Етап уже погоджено": "Diese Phase ist bereits freigegeben",
- "Опишіть, що змінити": "Beschreiben Sie, was geändert werden soll"
+ "Опишіть, що змінити": "Beschreiben Sie, was geändert werden soll",
+ "Увійти через WhatsApp": "Mit WhatsApp anmelden",
+ "Відкрити WhatsApp": "WhatsApp öffnen",
+ "Надішліть цей код у WhatsApp зі свого телефону — вхід підтвердиться сам. Чекаємо…": "Senden Sie diesen Code per WhatsApp von Ihrem Telefon – die Anmeldung wird automatisch bestätigt. Wir warten…",
+ "Або відскануйте QR-код камерою телефона": "Oder scannen Sie den QR-Code mit der Handykamera",
+ "Вхід через WhatsApp ще не налаштовано": "Die Anmeldung mit WhatsApp ist noch nicht eingerichtet",
+ "Забагато спроб входу. Спробуйте через годину або увійдіть іншим способом.": "Zu viele Anmeldeversuche. Versuchen Sie es in einer Stunde erneut oder melden Sie sich anders an.",
+ "Спробуйте ще раз": "Bitte versuchen Sie es erneut"
 }

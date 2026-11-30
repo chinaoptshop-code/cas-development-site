@@ -40,9 +40,25 @@ export function freshDB(upTo) {
 // ===== мок fetch: Telegram Bot API, каталог Оздоби, n8n =====
 // bot.files: file_id → {path, bytes, size?} — для getFile і завантаження /file/bot<token>/<path> (файли з Telegram, functions/_botx.js)
 export const bot = { calls: [], files: {}, downloads: 0, reset() { this.calls = []; } };
+export const wa = { calls: [], media: {}, fail: null, reset() { this.calls = []; this.fail = null; } };
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  // WhatsApp Graph API (functions/_wa.js, WA_API_BASE=https://wa.test): wa.calls; wa.media — id → {mime, bytes, size?}; wa.fail — шлях, що відповідає 500
+  if (url.startsWith('https://wa.test/')) {
+    const path = url.slice('https://wa.test/'.length), method = (init.method || 'GET').toUpperCase();
+    let body = null;
+    if (typeof init.body === 'string') { try { body = JSON.parse(init.body); } catch { body = init.body; } }
+    else if (init.body && typeof init.body.get === 'function') body = { form: true, type: init.body.get('type'), file: init.body.get('file') };
+    wa.calls.push({ path, method, body, auth: (init.headers && (init.headers.authorization || init.headers.Authorization)) || null });
+    const J = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { 'content-type': 'application/json' } });
+    if (wa.fail && path.includes(wa.fail)) return J({ error: { message: 'test fail' } }, 500);
+    if (path.startsWith('dl/')) { const f = wa.media[path.slice(3)]; return f ? new Response(f.bytes) : new Response('no', { status: 404 }); }
+    if (/\/messages$/.test(path)) return J({ messaging_product: 'whatsapp', messages: [{ id: 'wamid.out' + wa.calls.length }] });
+    if (/\/media$/.test(path)) return J({ id: 'up' + wa.calls.length });
+    const f = wa.media[decodeURIComponent(path)];
+    return f ? J({ url: 'https://wa.test/dl/' + path, mime_type: f.mime, file_size: f.size ?? f.bytes.length, id: path }) : J({ error: { message: 'not found' } }, 404);
+  }
   if (url.startsWith('https://tg.test/file/')) {
     bot.downloads++;
     const path = url.split('/').slice(5).join('/'), f = Object.values(bot.files).find(v => v.path === path);

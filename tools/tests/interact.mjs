@@ -1039,6 +1039,9 @@ for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu',
   must(a.nv === 'visible' && a.na === null && /300[–-]500/.test(a.nt) && /\$250\/(м²|m²|م²)/.test(a.nt.replace(/[\u2066-\u2069]/g, '')) && a.sw, '120 м²: немає примітки «від 300–500 м²»: ' + JSON.stringify(a));
   await p.fill('#cArea', '500'); await p.waitForTimeout(150); const b = await st();
   must(b.nv === 'hidden' && b.na === 'true' && b.top === a.top, `500 м²: примітка видна або висота стрибнула ${a.top} → ${b.top}: ` + JSON.stringify(b));
+  // «за кошторисом» — у рядку назви праворуч або одразу під нею, без порожнечі від схованої примітки (30.11.2026)
+  const gap = await p.evaluate(() => { const li = document.querySelector('#cRows li'), s = li.querySelector('span').getBoundingClientRect(), e = li.querySelector('em').getBoundingClientRect(); return Math.round(e.top - s.bottom); });
+  must(gap <= 8, 'Китай: між назвою й «за кошторисом» порожнеча ' + gap + ' px');
   await cTile(p, 'furn').click(); await p.waitForTimeout(150); // сумісна з меблюванням: 500 м² × $250 = $125 000 + Китай за кошторисом
   must(cNum(await p.textContent('#cSum')) === 125000 && await p.locator('#cRows li').count() === 2 && await p.locator('#cPlus').isVisible(), 'Китай + меблювання: ' + await p.textContent('#cSumP'));
   await cTile(p, 'reno').click(); await p.waitForTimeout(150); await cVar(p, 'reno', 'comm');

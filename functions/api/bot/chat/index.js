@@ -2,7 +2,7 @@
 //
 // GET ?limit=1..10&lock=30..600 — розмови, де останнє слово за відвідувачем і відповіді ще немає (стан bot або waiting; staff і closed — ні).
 //   Кожну видану розмову блокуємо на lock секунд (типово 120): другий воркер її не отримає, поки не мине час або не прийде відповідь.
-//   → {items: [{sid, lang, page, state, lead: {number}|null, lock_until, last_user_id, budget: {answers_left, msgs_left, voice_left}, history: [...], pending: [...]}],
+//   → {items: [{sid, channel: web|whatsapp, lang, page, state, lead: {number}|null, lock_until, last_user_id, budget: {answers_left, msgs_left, voice_left}, history: [...], pending: [...]}],
 //      budget: {day_answers_left, day_answers_max}}
 //   Розмови на стелі (handoff_reason = limit) у черзі немає; добову стелю відповідей вичерпано — items: [] (воркер нічого не витрачає).
 //   history — до 30 останніх повідомлень розмови, крім pending (відповіді бота й людини, системні, вже відповідені повідомлення відвідувача), pending — повідомлення відвідувача без відповіді (до 20), з файлами {id, name, mime, kind, size}.
@@ -14,6 +14,7 @@
 //   handoff: true — стан waiting і сповіщення (handoff_reason: asks_human | big_project | complaint | complex | small_job | other; reason — коротко своїми словами) власнику й менеджерам у Telegram.
 // POST {sid, typing: true} — «друкує…» ще 30 с і продовжити блокування; POST {sid, release: true} — зняти блокування без відповіді.
 import { bad, json, readJSON, str } from '../../../_lib.js';
+import { waDeliver } from '../../../_wa.js';
 import { ChatError, HANDOFF, L, addMessage, botCounts, capConversation, clean, dayCount, dayFull, dayInc, estimateOf, handoff, isCapped, lim, messages, now, putFile, setPing, wrap } from '../../../_chat.js';
 
 const AUDIO = { 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/wav': 'wav', 'audio/aac': 'aac' };
@@ -39,7 +40,7 @@ export const onRequestGet = ({ request, env }) => wrap(async () => {
     const pending = (await messages(env, s.id, "m.id > ? AND m.role = 'user'", [s.answered_upto], 20)).map(({ id, text, files, at }) => ({ id, text, files, at }));
     const lead = s.order_id ? await env.DB.prepare('SELECT number FROM orders WHERE id = ?').bind(s.order_id).first() : null;
     const c = await botCounts(env, s.id);
-    items.push({ sid: s.sid, lang: s.lang, page: s.page, state: s.state, lead: lead ? { number: lead.number } : null, lock_until: t + lock,
+    items.push({ sid: s.sid, channel: s.channel || 'web', lang: s.lang, page: s.page, state: s.state, lead: lead ? { number: lead.number } : null, lock_until: t + lock,
       last_user_id: s.last_user_id, budget: { answers_left: Math.max(0, X.convAnswers - c.answers), msgs_left: Math.max(0, X.convMsgs - s.msgs), voice_left: Math.max(0, X.voiceConv - c.voice) },
       history, pending });
   }
@@ -105,6 +106,7 @@ export const onRequestPost = ({ request, env }) => wrap(async () => {
     id = await addMessage(env, s, 'bot', text, { audio_id: audioId, audio_dur: dur, estimate });
     if (audioId) await env.DB.prepare('UPDATE chat_files SET message_id = ? WHERE id = ?').bind(id, audioId).run();
     await dayInc(env, 'answers');
+    if (s.channel === 'whatsapp') await waDeliver(env, s.id, id); // розмова з WhatsApp — відповідь і туди (лише в 24-годинному вікні, functions/_wa.js)
   }
   // атомарно: якщо поки ми писали, відвідувач надіслав ще — відповідь лишається, а розмова знову в черзі (answered_upto = reply_to)
   await env.DB.prepare("UPDATE chat_sessions SET answered_upto = MAX(answered_upto, ?), lock_until = NULL, typing_until = NULL, last_bot_at = datetime('now'), last_at = datetime('now') WHERE id = ?")

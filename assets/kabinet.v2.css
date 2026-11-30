@@ -286,6 +286,15 @@ a.kb-ord:hover{border-color:var(--brass)}
 .kb .acc-wait{color:var(--muted);font-size:var(--fs-small)}
 .kb .acc-err{color:#e07a6a;font-size:var(--fs-small)}
 .kb .acc-ph [hidden]{display:none!important}
+/* вхід через WhatsApp (29.11.2026): код великим, кнопка wa.me, QR — лише на ПК (на телефоні посилання відкриває WhatsApp одразу) */
+.kb .acc-wa{margin-top:14px}
+.kb .acc-wa .btn{display:flex;width:100%;margin-top:10px}
+.kb .acc-wa [hidden]{display:none!important}
+.kb .acc-wa-code{font-family:var(--fh);font-size:1.75rem;letter-spacing:.08em;text-align:center;margin:12px 0 0;color:var(--cream)}
+.kb .acc-wa-qr{margin:12px auto 0;text-align:center}
+.kb .acc-wa-qr img{display:block;margin:0 auto;width:200px;height:200px;border-radius:14px;background:#fff}
+.kb .acc-wa-qr figcaption{color:var(--muted);font-size:var(--fs-small);margin-top:6px}
+@media(max-width:767px),(pointer:coarse){.kb .acc-wa-qr{display:none}}
 
 /* мій обʼєкт: онлайн-контроль (/kabinet/obiekt) */
 .kb-objsw{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:var(--fs-small);text-decoration:none;color:var(--muted);min-height:36px;display:inline-flex;align-items:center}

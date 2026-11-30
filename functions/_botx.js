@@ -17,7 +17,7 @@ import { audit, noTable, orderScope, staffCtxTg } from './_roles.js';
 import { TOO_MANY, staffLimited } from './_rate.js';
 import { patchOne, visible } from './api/admin/crm.js';
 import { Bad, canSeeTasks, listTasks, setDone, stageTaskDone, taskRef, taskRow, tasksReady, updateTask } from './_tasks.js';
-import { ChatError, HANDOFF, REPLY_HINT, chatKb, leadFromChat, limits, readCapped, setChatState, staffFile, staffReply } from './_chat.js';
+import { ChatError, HANDOFF, REPLY_HINT, chatKb, leadFromChat, where, limits, readCapped, setChatState, staffFile, staffReply } from './_chat.js';
 import { LEADS_LABELS, LEADS_MODES, NOTIFY_LABELS, myPrefs, savePrefs } from './_tgprefs.js';
 import { LOST_REASONS, LOST_STATUS } from './_leads.js';
 import { MENU, cardKb, cardText, syncAlerts, undoKb } from './_bot.js';
@@ -77,7 +77,7 @@ export async function chatView(env, s) {
   const { results } = await env.DB.prepare("SELECT role, text, author FROM chat_messages WHERE session_id = ? AND role IN ('user', 'bot', 'staff') ORDER BY id DESC LIMIT 8").bind(s.id).all();
   const who = m => (m.role === 'user' ? '👤' : m.role === 'bot' ? '🤖' : '🧑‍💼 ' + esc(cut(m.author || 'людина', 30)) + ':');
   const lines = results.reverse().map(m => `${who(m)} ${esc(cut(m.text || '📎 файл', 300))}`);
-  return [[`💬 <b>Розмова #${s.id}</b> · ${esc(CS_LABEL[s.state] || s.state)} · ${esc((s.lang || 'uk').toUpperCase())} · ${esc(s.page || '/')}`,
+  return [[`💬 <b>Розмова #${s.id}</b> · ${esc(CS_LABEL[s.state] || s.state)} · ${esc((s.lang || 'uk').toUpperCase())} · ${esc(where(s))}`,
     s.handoff_reason && s.state === 'waiting' ? `Причина: ${esc(HANDOFF[s.handoff_reason] || s.handoff_reason)}` : null, '',
     ...(lines.length ? lines : ['Повідомлень ще немає.']), '', REPLY_HINT].filter(v => v != null).join('\n'), chatKb(s.id, true)];
 }
@@ -111,13 +111,13 @@ export async function chatsList(env, x) {
   if (!x.can('chat.view')) return ['Чат на сайті — для власника й менеджера.'];
   let rows;
   try {
-    rows = (await env.DB.prepare(`SELECT s.id, s.state, s.page, s.lang, s.last_at, s.handoff_reason, s.last_user_id, s.answered_upto,
+    rows = (await env.DB.prepare(`SELECT s.*,
         (SELECT m.text FROM chat_messages m WHERE m.session_id = s.id AND m.role = 'user' ORDER BY m.id DESC LIMIT 1) AS last_text
         FROM chat_sessions s WHERE s.msgs > 0 AND s.state IN ('waiting', 'staff') ORDER BY s.last_at DESC LIMIT 10`).all()).results;
   } catch (e) { if (noTable(e)) return ['Чат оновлюється — спробуйте за кілька хвилин.']; throw e; }
   const open = { inline_keyboard: [[{ text: '💬 Усі розмови', url: 'https://cas-develop.com/kabinet/admin#chat' }]] };
   if (!rows.length) return ['✅ Розмов, що чекають людину, немає. Нові й «потрібна людина» приходять сюди одразу.', open];
-  const line = s => `• <b>#${s.id}</b> · ${esc(CS_LABEL[s.state])}${s.last_user_id > s.answered_upto ? ' · ❗ без відповіді' : ''} · ${esc(cut(s.page || '/', 40))}${s.last_text ? ` · «${esc(cut(s.last_text, 80))}»` : ''}`;
+  const line = s => `• <b>#${s.id}</b> · ${esc(CS_LABEL[s.state])}${s.last_user_id > s.answered_upto ? ' · ❗ без відповіді' : ''} · ${esc(cut(where(s), 40))}${s.last_text ? ` · «${esc(cut(s.last_text, 80))}»` : ''}`;
   return [[`💬 <b>Чат на сайті: чекають людину й ведуть люди (${rows.length})</b>`, ...rows.map(line), '', 'Натисніть розмову — останні повідомлення; відповісти — reply на них.'].join('\n'),
     { inline_keyboard: [...rows.map(s => [{ text: `💬 #${s.id}${s.last_user_id > s.answered_upto ? ' ❗' : ''}`, callback_data: `c:${s.id}:v` }]), ...open.inline_keyboard] }];
 }

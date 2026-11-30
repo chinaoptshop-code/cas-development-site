@@ -427,5 +427,12 @@
  "Правки надіслано — етап повернувся в роботу": "Revisions sent — the stage is back in progress",
  "Ваші правки": "Your revisions",
  "Етап уже погоджено": "This stage has already been approved",
- "Опишіть, що змінити": "Describe what to change"
+ "Опишіть, що змінити": "Describe what to change",
+ "Увійти через WhatsApp": "Sign in with WhatsApp",
+ "Відкрити WhatsApp": "Open WhatsApp",
+ "Надішліть цей код у WhatsApp зі свого телефону — вхід підтвердиться сам. Чекаємо…": "Send this code on WhatsApp from your phone — sign-in will be confirmed automatically. Waiting…",
+ "Або відскануйте QR-код камерою телефона": "Or scan the QR code with your phone camera",
+ "Вхід через WhatsApp ще не налаштовано": "WhatsApp sign-in is not set up yet",
+ "Забагато спроб входу. Спробуйте через годину або увійдіть іншим способом.": "Too many sign-in attempts. Try again in an hour or sign in another way.",
+ "Спробуйте ще раз": "Please try again"
 }
