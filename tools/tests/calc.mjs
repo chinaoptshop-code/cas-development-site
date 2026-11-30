@@ -120,19 +120,19 @@ it('10 мов: калькулятор на сторінці, конфіг одн
     c.ht.forEach(h => { if (!h[1] || h[1].length > 40) throw new Error(f + ': назва типу ' + h[0]); });
     if (f !== 'kalkuliator-remontu' && f !== 'ru/kalkulyator-remonta' && /[А-Яа-яІіЇїЄєҐґ]/.test(c.hn + c.ht.map(h => h[1]).join(''))) throw new Error(f + ': кирилиця в назвах типів');
     if (!/<div role="group" aria-labelledby="cHtL" data-h="build" hidden><span class="cl" id="cHtL">[^<]{3,}<\/span><div class="seg g2 g3" id="cHt"><\/div><\/div>/.test(h)) throw new Error(f + ': немає ряду «Тип будинку»');
-    eq((h.match(/<button type="button" data-k="/g) || []).length, 6, f + ': плитки');
-    eq((h.match(/<button type="button" data-p="/g) || []).length, 10, f + ': варіанти (3 пакети + 5 ремонтів + 2 будівництва)');
+    eq((h.match(/<button type="button" data-k="/g) || []).length, 7, f + ': плитки');
+    eq((h.match(/<button type="button" data-p="/g) || []).length, 11, f + ': варіанти (3 пакети + 6 ремонтів + 2 будівництва)');
     eq((h.match(/<span data-x="(build|reno)" aria-hidden="true">[^<]{10,}<\/span>/g) || []).length, 2, f + ': обидва пояснення p.cx у розмітці');
     eq((h.match(/data-k="reno" aria-pressed="true"/g) || []).length, 1, f + ': типовий вибір — ремонт');
     if (/<select|id="cFurn"|id="cKind"/.test(h.slice(h.indexOf('<section id="calc"'), h.indexOf('id="cCfg"')))) throw new Error(f + ': лишився список/прапорець');
     ['id="cArea"', 'id="cLand"', 'id="cPick"', 'id="cIt"', 'id="cV"'].forEach(x => { if (!h.includes(x)) throw new Error(f + ': немає ' + x); });
     const tiles = h.slice(h.indexOf('id="cIt"'), h.indexOf('id="cV"'));
-    if (/≈/.test(tiles) || (tiles.match(/<small data-nofx>/g) || []).length !== 6) throw new Error(f + ': на плитках друга валюта (JS показує лише $ — текст стрибне) або немає data-nofx');
+    if (/≈/.test(tiles) || (tiles.match(/<small data-nofx>/g) || []).length !== 6 || (tiles.match(/<small data-nofx data-fix>[^<$]*300\u00a0[^<$]+<\/small>/g) || []).length !== 1) throw new Error(f + ': на плитках друга валюта (JS показує лише $ — текст стрибне) або немає data-nofx');
   });
-  eq(C.it.map(t => t[0]), ['design', 'reno', 'furn', 'build', 'arch', 'land']);
+  eq(C.it.map(t => t[0]), ['design', 'reno', 'furn', 'build', 'arch', 'land', 'china']);
   // варіанти = ставки rates.py + комерція без ставки (Михайло 23.11.2026: «ставки — лише наявні, решта за кошторисом»): нових сум немає
-  eq(C.it.flatMap(t => t[1]).sort(), [...Object.keys(R), 'rest', 'hotel', 'shop'].sort(), 'позиції — ставки rates.py + комерція без ставки');
-  ['rest', 'hotel', 'shop'].forEach(k => eq([ctx.casRate(k, 0), ctx.casRate(k, 1), casCost(k, 0, 100)], [null, null, null], k + ': без ставки'));
+  eq(C.it.flatMap(t => t[1]).sort(), [...Object.keys(R), 'rest', 'hotel', 'shop', 'comm', 'china'].sort(), 'позиції — ставки rates.py + комерція й Китай без ставки');
+  ['rest', 'hotel', 'shop', 'comm', 'china'].forEach(k => eq([ctx.casRate(k, 0), ctx.casRate(k, 1), casCost(k, 0, 100)], [null, null, null], k + ': без ставки'));
   eq(JSON.parse(JSON.stringify(C.xk)), [['reno', 'build', 'key', 'box']], 'несумісне — лише ремонт ↔ під ключ');
 });
 it('Європа: ремонт $850, дизайн мін. $4 000, меблювання $400; офіс, планувальний, повний, ландшафт — за кошторисом', () => {
@@ -175,6 +175,28 @@ it('комерція: ресторан / кафе, готель, магазин 
   eq([ctx.casCalcName(C, 'rest', ''), ctx.casCalcName(C, 'hotel', ''), ctx.casCalcName(C, 'shop', ''), ctx.casCalcName(C, 'reno', '')], ['Ремонт ресторану / кафе', 'Ремонт готелю', 'Ремонт магазину / салону', 'Ремонт квартири / будинку']);
   PAGES.forEach(f => { const c = cfg(f), sv = ctx.casCalcSvc(c, [c.rl.full, c.rl.shop, ctx.casCalcName(c, 'box', 'lstk'), c.rl.furn, c.rl.arch, c.rl.land], c.eu);
     if (sv.length > 200) throw new Error(f + ': data-service ' + sv.length); });
+});
+// «Комплектація з Китаю» та «Інша комерція» (Михайло 29.11.2026): без ставки → «за кошторисом»; Китай — для обʼєктів від 300–500 м² (площа, не ціна)
+it('Китай та «Інша комерція»: рядок «за кошторисом», сумісні з усіма позиціями; назви рядків і примітка — CAS_CI 10 мов; ?k=china / ?k=comm', () => {
+  for (const Rg of [0, 1]) {
+    const c = rows({ R: Rg, sel: { china: 'china' }, a: 500, s: 0 }); eq([brief(c), c.s, c.est, c.n], [[['china', null, false]], 0, true, 1], 'лише Китай/' + Rg);
+    const o = rows({ R: Rg, sel: { reno: 'comm' }, a: 200, s: 0 }); eq([brief(o), o.s, o.est], [[['comm', null, false]], 0, true], 'інша комерція/' + Rg);
+  }
+  const all = rows({ R: 0, sel: { design: 'dz', reno: 'comm', furn: 'furn', build: 'box', arch: 'arch', china: 'china' }, a: 400, s: 0 });
+  eq([brief(all), all.s, all.est], [[['dz', 12000, false], ['comm', null, false], ['furn', 100000, false], ['box', 240000, false], ['arch', 4800, false], ['china', null, false]], 356800, true], 'з усіма позиціями й меблюванням');
+  eq(JSON.parse(JSON.stringify(ctx.casCalcOff(C, { china: 'china', build: 'key', furn: 'furn' }))), {}, 'Китай ні з чим не конфліктує');
+  eq(pick('china'), { china: 'china' }); eq(pick('comm'), { reno: 'comm' }); eq(pick('furn,china,comm'), { furn: 'furn', china: 'china', reno: 'comm' });
+  eq(C.cm, 300, 'поріг площі');
+  const CI = JSON.parse(JSON.stringify(ctx.CAS_CI));
+  PAGES.forEach(f => { const c = ctx.casCalcRl(cfg(f), CI[cfg(f).lg]), h = html(f);
+    if (!c.rl.china || !c.rl.comm || new Set(Object.values(c.rl)).size !== Object.keys(c.rl).length) throw new Error(f + ': назви рядків Китай / інша комерція');
+    const n = CI[c.lg].cn; if (!/300[–-]500/.test(n) || !n.includes('{m}') || /\$\d|10\s?000|Оздоб|Ozdob/i.test(n)) throw new Error(f + ': примітка Китаю ' + n);
+    if (/Оздоб|Ozdob|10[\s\u00a0\u202f,]?000/.test(c.rl.china)) throw new Error(f + ': бренд/мінімум у назві');
+    if (!/data-p="comm"/.test(h) || !/data-k="china"/.test(h)) throw new Error(f + ': немає плитки Китаю або «Інша комерція»');
+    const sv = ctx.casCalcSvc(c, [c.rl.china, c.rl.comm, c.rl.furn], c.ua); if (sv.length > 200) throw new Error(f + ': data-service ' + sv.length);
+  });
+  eq([ctx.casCalcName(ctx.casCalcRl(JSON.parse(JSON.stringify(C)), CI.uk), 'china', ''), ctx.casCalcName(ctx.casCalcRl(JSON.parse(JSON.stringify(C)), CI.uk), 'comm', '')],
+     ['Комплектація напряму з фабрик Китаю', 'Ремонт іншого комерційного обʼєкта']);
 });
 it('ландшафт у сотках разом із позиціями за м²: своя площа, сума — разом', () => {
   const r = rows({ R: 0, sel: { build: 'key', arch: 'arch', design: 'dz', furn: 'furn', land: 'land' }, a: 120, s: 12.5 });
@@ -283,9 +305,9 @@ it('«що входить»: підпис є в позицій зі складо
   eq(Object.keys(CI).sort(), [...LG].sort());
   const WITH = ['reno', 'office', 'furn', 'plan', 'dz', 'full', 'box', 'key', 'arch'];
   LG.forEach(l => {
-    eq(Object.keys(CI[l]).sort(), [...WITH, 'pay'].sort(), l + ': ключі');
+    eq(Object.keys(CI[l]).sort(), [...WITH, 'pay', 'rl', 'cn'].sort(), l + ': ключі');
     WITH.forEach(k => { if (!CI[l][k] || CI[l][k].length < 8 || CI[l][k].length > 170) throw new Error(l + '/' + k + ': ' + CI[l][k]); if (/\$\d/.test(CI[l][k])) throw new Error(l + '/' + k + ': ціна в підписі'); });
-    ['land', 'rest', 'hotel', 'shop'].forEach(k => { if (CI[l][k]) throw new Error(l + '/' + k + ': підпис без складу'); });
+    ['land', 'rest', 'hotel', 'shop', 'comm', 'china'].forEach(k => { if (CI[l][k]) throw new Error(l + '/' + k + ': підпис без складу'); });
     if (!/50\/50.*50\/30\/20.*50\/40\/10.*10\s?%/.test(CI[l].pay)) throw new Error(l + ': схеми оплати ' + CI[l].pay);
     if (l !== 'uk' && l !== 'ru' && /[А-Яа-яІіЇїЄєҐґ]/.test(JSON.stringify(CI[l]))) throw new Error(l + ': кирилиця');
   });

@@ -205,6 +205,8 @@ await it('нагадування SLA: перше власнику — завжд
   const k = kyiv(new Date());
   const noon = new Date(Date.now() + ((12 - k.h) * 60 - k.m) * 60000); // 12:xx Київ — не тихі години
   await DB.prepare('UPDATE orders SET created_at = ? WHERE id = ?').bind(sqlTime(new Date(noon - 20 * 60000)), L.id).run();
+  // інші заявки стенду (створені «зараз») за 12:xx теж старші за 15 хв — їм нагадування вже «вичерпано», щоб рахувати лише цю
+  await DB.prepare('UPDATE orders SET reminders = 2 WHERE id <> ?').bind(L.id).run();
   const out = await runSla(env, noon);
   ok(out.sent.includes(L.number), JSON.stringify(out));
   eq([sends(bot.calls, 111).length, sends(bot.calls, 222).length], [1, 0]);

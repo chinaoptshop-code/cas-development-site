@@ -131,12 +131,13 @@
 .la-nav>:is(.la-prev,.sc-prev){order:1}.la-nav>:is(.la-next,.sc-next){order:3}
 /* ══ Ряд налаштувань сцени — chip design kit (Михайло 24.11.2026 до знімка сцени «Квартира»: «окремі налаштування фічі на усі сторінки» — один вигляд):
    «Будинок/Квартира» (.bz-mats, .bz-xb, .bz-cb), «Ландшафт/Ресторан/Будинок на воді» (.la-seg), «Комплекс» (.rp-ctl), «Пропустити анімацію» —
-   висота --chip-h (44 px), кегль 13 px, вага 500, pill, рамка --ln; вибраний — латунна заливка (рентген — бірюзова, як лінії мереж на кадрі). Ряд — над кадром, під заголовком */
+   висота --chip-h (44 px), кегль 13 px, вага 500, pill, рамка --ln; вибраний — латунна заливка (і «Рентген мереж» — латунний, як інші чипи; опитування 28.11.2026). Ряд — над кадром, під заголовком */
 .bz :is(.bz-mats button,.la-seg button,.rp-ctl button),.bz .bz-xb,.bz .bz-mats .bz-cb,.bz .bz-skip{box-sizing:border-box;min-height:var(--chip-h,44px);min-width:var(--chip-h,44px);padding:0 var(--chip-px,1rem);
   border:1px solid var(--ln,rgba(191,145,72,.3));border-radius:999px;background:rgba(16,14,12,.72);color:var(--tx,#EDE8DF);box-shadow:none;
   font:500 var(--chip-fs,.8125rem)/1.2 var(--ff,inherit);letter-spacing:0;line-height:1.2;display:inline-flex;align-items:center;justify-content:center}
 .bz :is(.bz-mats button,.la-seg button,.rp-ctl button)[aria-pressed=true]{background:var(--ac,#BF9148);border-color:var(--ac,#BF9148);color:#140f08}
-.bz .bz-xb{border-color:rgba(127,211,217,.5);color:#bfe9ec}.bz .bz-xb[aria-pressed=true]{background:#7fd3d9;border-color:#7fd3d9;color:#080709}
+.bz .bz-xb[aria-pressed=true]{background:var(--ac,#BF9148);border-color:var(--ac,#BF9148);color:#140f08}
+@media(hover:hover){.bz .bz-xb:not([aria-pressed=true]):not(:disabled):hover{border-color:var(--ac,#BF9148)}}
 .bz .bz-mats .bz-cb{border-color:var(--ac,#BF9148);color:var(--ac,#BF9148);display:block;line-height:calc(var(--chip-h,44px) - 2px)}
 .bz .bz-mats .bz-cb[aria-expanded=true]{background:var(--ac,#BF9148);color:#080709}
 .bz .bz-skip{border-color:var(--ac,#BF9148);background:var(--bg2,#100e0c)}

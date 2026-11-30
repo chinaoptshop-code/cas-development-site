@@ -43,6 +43,7 @@ body{padding-top:var(--sch-h)}
 .sch-lang span{color:var(--c-ac)}
 .sch-tel{display:none;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;color:var(--c-tx);text-decoration:none}
 .sch-tel svg,.sch-mtel svg{width:16px;height:16px;flex:none;fill:var(--c-ac)}
+.sch-wa{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none} /* WhatsApp у шапці ПК поруч зі слухавкою (28.11.2026) */
 .sch-cta{display:none;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid var(--c-ac);border-radius:999px;background:none;
   font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--c-ac);text-decoration:none;transition:background .2s,color .2s}
 .sch-cta:hover{background:var(--c-ac);color:#14120f}
@@ -91,7 +92,7 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}.sch--tools .sch-nav a{letter-spacing:.08em}.sch--tools .sch-act{gap:6px}}
 /* слухавка в шапці (28.11.2026): з 768 px — і на планшетах / ноутбуках (раніше лише з 1380 px; на 768…1379 подзвонити з шапки не було як — кружечки лише ≤ 767 px);
    виміряно 768…1380 px × 10 мов — меню не переноситься й не налазить. Тап-ціль ≥ 44 px і на широких (2.5rem < 44 px до ~1400 px) */
-@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+@media(min-width:768px){.sch:not(.sch--tools) :is(.sch-tel,.sch-wa){display:inline-flex}}
 
 /* ── повноекранне меню */
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
@@ -171,7 +172,7 @@ main details:not([class*="sch"])>summary{padding-block:12px;margin-block:-12px}
 /* старі правила m-fix */
 @media(max-width:767px){.scf .scf-tel{font-size:1.125rem!important}.scf .scf-brand .sch-logo{font-size:1.15rem!important}}
 /* Telegram Mini App */
-html.tg .sch-nav,html.tg .sch-lang,html.tg .sch-tel,html.tg .sch-cta,html.tg .sch-burger,html.tg .sch-menu,html.tg .scf{display:none!important}
+html.tg .sch-nav,html.tg .sch-lang,html.tg .sch-tel,html.tg .sch-wa,html.tg .sch-cta,html.tg .sch-burger,html.tg .sch-menu,html.tg .scf{display:none!important}
 @media print{.sch,.sch-menu,.scf-svc{display:none!important}body{padding-top:0}}
 @media(prefers-reduced-motion:reduce){.sch *,.scf *{transition:none!important}}
 
@@ -210,6 +211,10 @@ html:lang(ar) :is(h1,h2,h3,h4){font-family:"CAS NN","Manrope H","Noto Naskh Arab
 html:lang(ar) body{line-height:1.8}
 /* заголовки Manrope (24.11.2026): великі — злегка щільніше */
 :where(h1,h2){letter-spacing:-.015em}
+/* H1–H2 на крок жирніші (опитування 28.11.2026 «заголовки жирніші»): у CSS вага 300/400 (з часів Cormorant), а грань "Manrope H" (500 800) малювала 500 → тепер 600;
+   zh — 500 → 600, ar — 600 → 700; H3–H4, ціни й цифри — як були. Кабінет (main.acc) — без змін */
+:is(main:not(.acc),.fdl) :is(h1,h2){font-weight:600!important}
+html:lang(ar) :is(main:not(.acc),.fdl) :is(h1,h2){font-weight:700!important}
 /* курсиву в Manrope немає — без синтетичного нахилу (24.11.2026): em/i — звичайні, акцент у заголовках — кольором */
 :where(em,i,cite){font-style:normal}:where(h1,h2,h3) :where(em,i){color:var(--ac,#BF9148)}
 html:lang(ar) .sch-nav a,html:lang(ar) .sch-cta,html:lang(ar) .sch-ld>summary{letter-spacing:0}
@@ -251,6 +256,8 @@ details.o-more>summary::before{content:"+ "}details.o-more[open]>summary::before
 .js .lq-slot[data-form]:empty{margin-top:28px;min-height:250px}
 /* одна форма на сторінку: є form#of — місце .lq-slot стає кнопкою .lq-go (lead-form.v1.js), резерв — лише під кнопку */
 .js body:has(#of) .lq-slot[data-form]:empty{min-height:3.1rem!important}.lq-slot>.lq-go{display:inline-flex}.bz-cta:has(.lq-go)>h3,.js body:has(#of) .bz-cta:has(.lq-slot)>h3{display:none}.bz-cta:has(.lq-go),.js body:has(#of) .bz-cta:has(.lq-slot){padding:0;border:0;background:none;margin-top:16px} /* лише кнопка — без порожньої картки-рамки (16.11.2026); до появи кнопки блок уже такого ж вигляду й висоти (3.1rem ≈ кнопка) — вміст нижче не зсувається (Safari без scroll anchoring, 20.11.2026) */.js .lq-slot[data-form$="-end"]:empty{margin-top:0;min-height:130px}
+/* повна сцена «Будинок/Ремонт з нуля»: одна кнопка «Порахувати…» — заклик у панелі сцени (.bz-go відкриває вікно заявки через цю .lq-go); під сценою лише факти (опитування 28.11.2026) */
+.js .bz:not([data-bz-c]) .bz-cta>.lq-slot{display:none!important}
 @media(min-width:768px){.js .lq-slot[data-form]:empty{min-height:200px}html[lang=en].js .lq-slot[data-form]:empty{min-height:236px}html[lang=en].js .lq-slot[data-form$="-end"]:empty{min-height:78px}.js .lq-slot[data-form$="-end"]:empty{min-height:78px}}
 .lq-wide{max-width:1180px;padding:0 22px;margin:40px auto 0;box-sizing:border-box}
 /* мікровзаємодія кнопки й стани «надсилаємо…/дякуємо» */
@@ -799,7 +806,8 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
 #calc .cg{display:grid;gap:16px;max-width:640px}
 #calc .cl{display:block;margin-bottom:6px;font-size:var(--fs-small);color:var(--mu)}
 #calc .ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-@media(min-width:560px){#calc .ct{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#calc .ct button:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:560px){#calc .ct{grid-template-columns:repeat(3,minmax(0,1fr))}#calc .ct button:last-child:nth-child(odd){grid-column:auto}#calc .ct button:last-child:nth-child(3n+1){grid-column:1/-1}} /* 7 плиток (+ «Комплектація з Китаю», 29.11.2026): остання в неповному ряду — на всю ширину, без «сироти» */
 #calc .ct button{position:relative;min-height:4rem;padding:.625rem .75rem;padding-inline-end:2.5rem;border-radius:14px;border:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-size:var(--fs-small);line-height:1.25;text-align:start;cursor:pointer;overflow-wrap:anywhere}
 #calc .ct button small{display:block;margin-top:.125rem;color:var(--mu)}
 #calc .ct button::before{content:"";position:absolute;inset-block-start:.625rem;inset-inline-end:.625rem;width:1.25rem;height:1.25rem;box-sizing:border-box;border:1px solid rgba(191,145,72,.45);border-radius:.375rem}
@@ -842,6 +850,7 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
 #calc .sum li em{font-style:normal;color:var(--tx);white-space:nowrap}
 /* «що входить у ціну» під назвою рядка і схеми оплати під сумою (опитування 28.11.2026; тексти — CAS_CI у calc.v1.js); рядок оплати стоїть завжди — без ремонту / будівництва невидимий (висота та сама) */
 #calc .sum li span{flex:1 1 14rem;min-width:0}#calc .sum li .ci{display:block;margin-top:2px;font-size:var(--fs-small);line-height:1.35;opacity:.8}
+#calc .sum li .ci.gh{visibility:hidden} /* примітка Китаю при площі ≥ 300 м²: невидима, місце лишається (calc.v1.js) */
 #calc .sum #cPay{color:var(--tx)}#calc .sum #cPay.gh{visibility:hidden}
 
 /* ── Широкі екрани (Михайло 03.11.2026: «щоб усе читабельно було на різних девайсах»). Флюїдний масштаб:

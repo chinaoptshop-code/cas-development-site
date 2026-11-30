@@ -287,3 +287,7 @@ html body main>section.xs-spc>.w{max-width:none;padding-inline:0;margin-inline:0
 main>.hx-home~section{--sp-sec:5rem}
 @media(min-width:768px){main>.hx-home~section{--sp-sec:7rem}}
 main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem}
+/* сцена — остання секція головних перед футером (опитування 28.11.2026 «менше порожнечі під сценою»): знизу — менше повітря; низ панелі на телефоні вже
+   має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
+main>.hx-home~section.bz{padding-bottom:1.25rem!important} /* !important — загальне правило padding-block секцій main у site-chrome.v1.css має вищу специфічність */
+@media(min-width:768px){main>.hx-home~section.bz{padding-bottom:2.5rem!important}}
