@@ -37,6 +37,7 @@ body{padding-top:var(--sch-h)}
 .sch-lang span{color:var(--c-ac)}
 .sch-tel{display:none;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;color:var(--c-tx);text-decoration:none}
 .sch-tel svg,.sch-mtel svg{width:16px;height:16px;flex:none;fill:var(--c-ac)}
+.sch-wa{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none}
 .sch-cta{display:none;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid var(--c-ac);border-radius:999px;background:none;
   font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--c-ac);text-decoration:none;transition:background .2s,color .2s}
 .sch-cta:hover{background:var(--c-ac);color:#14120f}
@@ -86,7 +87,7 @@ body{padding-top:var(--sch-h)}
 @media(min-width:1240px) and (max-width:1379px){.sch--tools .sch-nav{gap:14px}
 .sch--tools .sch-nav a{letter-spacing:.08em}
 .sch--tools .sch-act{gap:6px}}
-@media(min-width:768px){.sch:not(.sch--tools) .sch-tel{display:inline-flex}}
+@media(min-width:768px){.sch:not(.sch--tools) :is(.sch-tel,.sch-wa){display:inline-flex}}
 .sch-menu{position:fixed;top:var(--sch-h);left:0;right:0;bottom:0;z-index:801;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-top:1px solid var(--c-ln)}
 .sch-menu[hidden]{display:none!important}
 .sch-menu-in{max-width:640px;min-height:100%;margin:0 auto;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
@@ -184,6 +185,8 @@ html:lang(ar) .sch-logo,html:lang(ar) .sch-logo *,html:lang(zh) .sch-logo,html:l
 html:lang(ar) :is(h1,h2,h3,h4){font-family:"CAS NN","Manrope H","Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif!important;font-weight:600;line-height:1.35}
 html:lang(ar) body{line-height:1.8}
 :where(h1,h2){letter-spacing:-.015em}
+:is(main:not(.acc),.fdl) :is(h1,h2){font-weight:600!important}
+html:lang(ar) :is(main:not(.acc),.fdl) :is(h1,h2){font-weight:700!important}
 :where(em,i,cite){font-style:normal}
 :where(h1,h2,h3) :where(em,i){color:var(--ac,#BF9148)}
 html:lang(ar) .sch-nav a,html:lang(ar) .sch-cta,html:lang(ar) .sch-ld>summary{letter-spacing:0}
@@ -466,7 +469,10 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
 #calc .cg{display:grid;gap:16px;max-width:640px}
 #calc .cl{display:block;margin-bottom:6px;font-size:var(--fs-small);color:var(--mu)}
 #calc .ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-@media(min-width:560px){#calc .ct{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#calc .ct button:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:560px){#calc .ct{grid-template-columns:repeat(3,minmax(0,1fr))}
+#calc .ct button:last-child:nth-child(odd){grid-column:auto}
+#calc .ct button:last-child:nth-child(3n+1){grid-column:1/-1}}
 #calc .ct button{position:relative;min-height:4rem;padding:.625rem .75rem;padding-inline-end:2.5rem;border-radius:14px;border:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-size:var(--fs-small);line-height:1.25;text-align:start;cursor:pointer;overflow-wrap:anywhere}
 #calc .ct button small{display:block;margin-top:.125rem;color:var(--mu)}
 #calc .ct button::before{content:"";position:absolute;inset-block-start:.625rem;inset-inline-end:.625rem;width:1.25rem;height:1.25rem;box-sizing:border-box;border:1px solid rgba(191,145,72,.45);border-radius:.375rem}

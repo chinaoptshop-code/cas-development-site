@@ -81,6 +81,29 @@ for (const [path, w, lab] of [['/', 1100, 'Подзвонити'], ['/', 1366, '
   must(!m.ov && !m.wrap && m.sw, 'шапка налазить або переноситься: ' + JSON.stringify(m));
 });
 
+// WhatsApp у шапці поруч зі слухавкою (опитування 28.11.2026): з 768 px, ≥ 44 px, wa.me того самого номера; 768…1380 × 10 мов — шапка не налазить і не переноситься
+for (const lp of ['/', '/ru/', '/en/', '/es/', '/zh/', '/pl/', '/de/', '/fr/', '/pt/', '/ar/'])
+  await test('шапка: WhatsApp поруч зі слухавкою, 768…1380', lp, 1380, async p => {
+  const bad = [];
+  for (const w of [768, 820, 900, 1024, 1100, 1180, 1280, 1366, 1380]) {
+    await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(120);
+    const m = await p.evaluate(() => {
+      const a = document.querySelector('.sch .sch-wa'), t = document.querySelector('.sch .sch-tel'), R = e => e.getBoundingClientRect();
+      if (!a) return { none: 1 };
+      const r = R(a), rt = R(t);
+      const els = [document.querySelector('.sch-logo'), ...document.querySelectorAll('.sch-nav a'), ...[...document.querySelector('.sch-act').children]]
+        .filter(e => e.offsetParent && R(e).width > 0).map(R).sort((x, y) => x.left - y.left);
+      let ov = 0; for (let i = 1; i < els.length; i++) if (els[i].left < els[i - 1].right - .5) ov++;
+      const wrap = [...document.querySelectorAll('.sch-nav a, .sch-cta')].filter(x => x.offsetParent).some(x => { const rg = document.createRange(); rg.selectNodeContents(x); return new Set([...rg.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top))).size > 1; });
+      return { vis: getComputedStyle(a).display !== 'none' && r.width > 0, w: Math.round(r.width), h: Math.round(r.height), href: a.getAttribute('href'), lab: a.getAttribute('aria-label'),
+        near: Math.abs(r.left - rt.right) < 24 || Math.abs(rt.left - r.right) < 24, ov, wrap, inside: r.left >= 0 && r.right <= innerWidth, sw: document.documentElement.scrollWidth <= innerWidth };
+    });
+    if (!(m.vis && m.w >= 44 && m.h >= 44 && m.inside && m.near && /^https:\/\/wa\.me\/380\d{9}$/.test(m.href) && m.lab === 'WhatsApp' && !m.ov && !m.wrap && m.sw)) bad.push(w + ': ' + JSON.stringify(m));
+  }
+  await p.setViewportSize({ width: 767, height: 900 }); await p.waitForTimeout(120);
+  if (await p.evaluate(() => getComputedStyle(document.querySelector('.sch .sch-wa')).display !== 'none')) bad.push('767: WhatsApp у шапці на телефоні');
+  must(!bad.length, bad.join(' | '));
+});
 await test('бургер: відкриття, фокус усередині, Tab по колу, Esc', '/', 402, async p => {
   await p.click('.sch-burger');
   await p.waitForSelector('#sch-menu:not([hidden])');
@@ -214,7 +237,7 @@ for (const [path, sel] of [['/', '.xs-cv'], ['/about', '.xs-bl'], ['/ar/', '.xs-
   must(await p.locator('#lb.on, .lb.on, [data-lb-open]').count() === 0, 'після перетягування відкрився лайтбокс');
 });
 // «Простора» карусель проєктів головних (Михайло 24.11.2026: «карусель в стилі першого екрану — маленький підпис проекту і відео зум анімація першого фото проекту»):
-// одразу під hero (стрічки малих фото й окремого блоку «Наші проєкти» внизу немає); телефон — один кадр на всю ширину ~72svh, ПК — великі кадри; підпис «назва + місто · площа»,
+// одразу під hero (стрічки малих фото й окремого блоку «Наші проєкти» внизу немає); телефон — один кадр на всю ширину ~72svh, ПК — великі кадри; підпис «назва + тип обʼєкта з даних кейсу» (28.11.2026),
 // кадр — посилання на кейс своєї мови; Ken Burns (scale > 1) лише на видимому кадрі й лише transform; ‹ › гортають; свайп не відкриває, тап — відкриває; без кнопки паузи
 for (const [path, w] of [['/', 402], ['/', 1440], ['/en/', 402], ['/ar/', 402], ['/de/', 1440]]) await test('простора карусель проєктів: кадр, підпис, посилання, Ken Burns, ‹ ›, свайп/тап', path, w, async p => {
   const pre = path === '/' ? '' : path.replace(/\/$/, '');
@@ -235,6 +258,7 @@ for (const [path, w] of [['/', 402], ['/', 1440], ['/en/', 402], ['/ar/', 402], 
       fs: parseFloat(getComputedStyle(a[0].querySelector('b')).fontSize), h1: parseFloat(getComputedStyle(document.querySelector('h1')).fontSize) };
   }, pre);
   must(r.n >= 4 && !r.bad, 'кадри без посилання на кейс своєї мови чи без підпису: ' + JSON.stringify(r));
+  must(r.n >= 10 && r.n <= 12, 'проєктів у каруселі не 10–12 (опитування 28.11.2026): ' + r.n);
   if (w < 600) must(Math.abs(r.w - r.W) <= 2 && r.h >= .6 * r.H && r.h <= .8 * r.H, 'телефон: кадр не на всю ширину / не ~72svh: ' + JSON.stringify(r));
   else must(r.h >= .55 * r.H && r.w >= .35 * r.W, 'ПК: кадр замалий: ' + JSON.stringify(r));
   must(r.fs < r.h1, 'підпис кадру не дрібніший за H1');
@@ -703,17 +727,30 @@ for (const [path, vp] of [['/konfigurator', [852, 393]], ['/konfigurator', [932,
   await p.locator('#kfSw .sw').nth(1).tap(); await p.waitForTimeout(300);
   must(await p.locator('#kfSw .sw').nth(1).getAttribute('aria-pressed') === 'true', 'матеріал не вибрано');
 });
+// повна сцена — одна кнопка «Порахувати…» (опитування 28.11.2026): заклик панелі .bz-go відкриває вікно через сховану .lq-go під сценою
+async function sceneGo(p) {
+  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
+  await p.locator('section.bz[data-bz] .bz-cta').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500);
+  const go = p.locator('section.bz[data-bz] .bz-side .bz-go').first();
+  await go.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {}); // заклик зʼявляється, коли сцена доходить до останнього етапу (casDrive згладжує)
+  return go;
+}
+await test('сцена: одна кнопка «Порахувати…» (заклик панелі, .lq-go під сценою схована)', '/remont-kvartyr-kyiv', 402, async p => {
+  await wakeup(p);
+  const go = await sceneGo(p);
+  must(await go.isVisible(), 'заклик панелі сцени не видно наприкінці сцени');
+  const n = await p.evaluate(() => [...document.querySelectorAll('section.bz[data-bz] :is(a,button)')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden' && /Порахувати/.test(e.textContent)).length);
+  must(n === 1, 'у сцені кнопок «Порахувати…»: ' + n);
+});
 await test('.lq-go → вікно заявки з контекстом сцени', '/budivnytstvo-budynkiv-kyiv', 1440, async p => {
   await wakeup(p);
-  const go = p.locator('.lq-go').first();
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
-  if (!(await go.count())) throw new Error('немає .lq-go');
-  await go.scrollIntoViewIfNeeded(); await go.click(); await p.waitForTimeout(1200);
+  const go = await sceneGo(p);
+  if (!(await go.count())) throw new Error('немає заклику сцени');
+  await go.click(); await p.waitForTimeout(1200);
   const y = await p.locator('#of').evaluate(e => e.getBoundingClientRect().top);
   must(await fdOpen(p) && y > -50 && y < 900, 'вікно заявки не відкрилось після .lq-go: ' + Math.round(y));
   must(await p.evaluate(() => document.activeElement.id === 'oPhone'), 'після .lq-go фокус не на телефоні');
-  const inScene = await go.evaluate(e => !!e.closest('section.bz[data-bz]'));
-  if (inScene) must((await p.inputValue('#oMsg')).length > 5, 'конфігурація сцени не перенесена в #oMsg');
+  must((await p.inputValue('#oMsg')).length > 5, 'конфігурація сцени не перенесена в #oMsg');
 });
 await test('квіз: крок і перехід до форми', '/remont-kvartyr-kyiv', 402, async p => {
   await wakeup(p);
@@ -854,7 +891,7 @@ for (const u of ['/ar/interior-design', '/ar/interior-design-worldwide', '/ar/ap
 const cSendEsc = async (p, ms = 300) => { await p.click('#cSend'); await p.waitForTimeout(ms); must(await fdOpen(p), 'калькулятор не відкрив вікно заявки'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); };
 const cTile = (p, k) => p.locator(`#cIt [data-k="${k}"]`), cNum = s => +String(s).replace(/\D/g, '');
 const cOn = async (p, k) => (await cTile(p, k).getAttribute('aria-pressed')) === 'true';
-const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
+const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land', 'china']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
 const cVar = async (p, k, v) => { await p.click(`#cV [data-k="${k}"] [data-p="${v}"]`); await p.waitForTimeout(100); };
 await test('калькулятор: 0 → «—», дизайн для 10 м² — мінімум $2 500, величезна площа обмежена', '/kalkuliator-remontu', 402, async p => {
   const set = async v => { await p.fill('#cArea', v); await p.dispatchEvent('#cArea', 'input'); await p.waitForTimeout(150); return p.textContent('#cSum'); };
@@ -907,7 +944,7 @@ await test('калькулятор: кома, помилка й стеля по�
   const set = async v => { await p.fill('#cArea', v); await p.waitForTimeout(120); };
   must(await p.getAttribute('#cArea', 'inputmode') === 'decimal' && await p.locator('label[for="cArea"]').count() === 1, 'поле площі без inputmode/підпису');
   must(await p.locator('#calc [role="group"][aria-labelledby="cItL"] #cIt').count() === 1 && (await p.textContent('#cItL')).trim().length > 3, 'плитки «Що порахувати» без підпису групи');
-  must(await p.locator('#cIt button[aria-pressed]').count() === 6 && await p.locator('#calc select, #calc input[type=checkbox]').count() === 0, 'плитки без aria-pressed або лишився список/прапорець');
+  must(await p.locator('#cIt button[aria-pressed]').count() === 7 && await p.locator('#calc select, #calc input[type=checkbox]').count() === 0, 'плитки без aria-pressed або лишився список/прапорець');
   await set('75,6'); must((await p.textContent('#cSum')).replace(/\D/g, '') === String(76 * 550), 'кома в площі: ' + await p.textContent('#cSum'));
   must(await p.locator('#cRows li').count() === 1 && /76 м² × \$550\/м²/.test(await p.textContent('#cRows')), 'розбивка без «площа × ставка»: ' + await p.textContent('#cRows'));
   await set('abc');
@@ -961,7 +998,7 @@ for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu',
 // комерція (Михайло 23.11.2026): ресторан / кафе, готель, магазин / салон — ставок немає → рядок «за кошторисом», без суми й без речення про нижню межу
 for (const [path, w, rx] of [['/kalkuliator-remontu', 402, /Ремонт ресторану \/ кафе/], ['/kalkuliator-remontu', 1440, /Ремонт ресторану \/ кафе/], ['/en/renovation-cost-calculator', 402, /Restaurant \/ café renovation/], ['/ar/renovation-calculator', 402, /تجديد مطعم/]])
   await test('калькулятор: комерція — ресторан «за кошторисом», дизайн за ставкою; тип обʼєкта — у заявці', path, w, async p => {
-  must(await p.locator('#cV [data-k="reno"] [data-p]').count() === 5, 'варіантів ремонту не 5');
+  must(await p.locator('#cV [data-k="reno"] [data-p]').count() === 6, 'варіантів ремонту не 6');
   const g = await p.evaluate(() => [...document.querySelectorAll('#cV [data-k="reno"] [data-p]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), r.right <= innerWidth + 1 && r.left >= -1]; }));
   must(g.every(([h, ok]) => h >= 44 && ok), 'варіанти ремонту < 44 px або за краєм: ' + JSON.stringify(g));
   await cVar(p, 'reno', 'rest');
@@ -983,6 +1020,37 @@ for (const [path, w, rx] of [['/kalkuliator-remontu', 402, /Ремонт рес�
   await p.click('#cSend'); await p.waitForTimeout(600);
   const sv = await p.getAttribute('#of', 'data-service'); must(rx.test(sv) && sv.length <= 200, 'тип обʼєкта не в data-service: ' + sv);
   must(rx.test(await p.inputValue('#oMsg')), 'тип обʼєкта не в коментарі');
+});
+// «Комплектація з Китаю» (плитка) й «Інша комерція» (варіант ремонту) — Михайло 29.11.2026: без ставки → «за кошторисом»; Китай — для обʼєктів від 300–500 м²:
+// площа < 300 — примітка під рядком (меблювання від $250/м²), ≥ 300 — невидима, висота блоку та сама; сітки плиток і варіантів — без «сироти» в останньому ряду
+for (const [path, w] of [['/kalkuliator-remontu', 402], ['/kalkuliator-remontu', 1440], ['/en/renovation-cost-calculator', 344], ['/ar/renovation-calculator', 402], ['/de/renovierungskosten-rechner', 760]])
+  await test('калькулятор: «Комплектація з Китаю» й «Інша комерція» — за кошторисом, примітка до 300 м² без стрибка висоти, сітки без сироти, заявка', path, w, async p => {
+  const C = await p.evaluate(() => { const c = JSON.parse(document.getElementById('cCfg').textContent), ci = CAS_CI[c.lg]; return { est: c.est, cm: c.cm, cn: ci.cn, china: ci.rl.china, comm: ci.rl.comm }; });
+  const grid = sel => p.evaluate(sel => { const bs = [...document.querySelectorAll(sel)].filter(b => b.offsetParent), rows = {}, W = bs[0].parentElement.getBoundingClientRect().width;
+    bs.forEach(b => { const r = b.getBoundingClientRect(), t = Math.round(r.top); (rows[t] = rows[t] || []).push([Math.round(r.width), Math.round(r.height)]); });
+    const rs = Object.values(rows); return { rs, W: Math.round(W), ok: rs.every(r => r.length === rs[0].length || (r.length === 1 && Math.abs(r[0][0] - W) <= 1)), h44: bs.every(b => b.getBoundingClientRect().height >= 44) }; }, sel);
+  const tg = await grid('#cIt button'); must(tg.ok && tg.h44, 'плитки: сирота в останньому ряду або < 44 px: ' + JSON.stringify(tg));
+  const tile = await cTile(p, 'china').textContent(); must(/300/.test(tile) && tile.includes(C.est) && !/\$|10[\s\u00a0\u202f,]?000|Оздоб|Ozdob/i.test(tile), 'підпис плитки Китаю: ' + tile);
+  await cOnly(p, 'china'); await p.fill('#cArea', '120'); await p.waitForTimeout(150);
+  const st = () => p.evaluate(() => { const li = [...document.querySelectorAll('#cRows li')], n = document.querySelector('#cRows li .ci'); return { rows: li.map(l => l.textContent), sum: document.getElementById('cSum').textContent,
+    nv: n ? getComputedStyle(n).visibility : '', nt: n ? n.textContent : '', na: n ? n.getAttribute('aria-hidden') : null, top: Math.round(document.getElementById('cSend').getBoundingClientRect().top + scrollY), sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+  const a = await st();
+  must(a.rows.length === 1 && a.rows[0].includes(C.china) && a.rows[0].includes(C.est) && a.sum.trim() === C.est, 'лише Китай — не «за кошторисом»: ' + JSON.stringify(a));
+  must(a.nv === 'visible' && a.na === null && /300[–-]500/.test(a.nt) && /\$250\/(м²|m²|م²)/.test(a.nt.replace(/[\u2066-\u2069]/g, '')) && a.sw, '120 м²: немає примітки «від 300–500 м²»: ' + JSON.stringify(a));
+  await p.fill('#cArea', '500'); await p.waitForTimeout(150); const b = await st();
+  must(b.nv === 'hidden' && b.na === 'true' && b.top === a.top, `500 м²: примітка видна або висота стрибнула ${a.top} → ${b.top}: ` + JSON.stringify(b));
+  await cTile(p, 'furn').click(); await p.waitForTimeout(150); // сумісна з меблюванням: 500 м² × $250 = $125 000 + Китай за кошторисом
+  must(cNum(await p.textContent('#cSum')) === 125000 && await p.locator('#cRows li').count() === 2 && await p.locator('#cPlus').isVisible(), 'Китай + меблювання: ' + await p.textContent('#cSumP'));
+  await cTile(p, 'reno').click(); await p.waitForTimeout(150); await cVar(p, 'reno', 'comm');
+  const vg = await grid('#cV [data-k="reno"] [data-p]'); must(vg.ok && vg.h44 && vg.rs.length >= 2, 'варіанти ремонту: сирота або < 44 px: ' + JSON.stringify(vg));
+  const r = await st(); must(r.rows.length === 3 && r.rows.some(x => x.includes(C.comm) && x.includes(C.est)) && cNum(r.sum) === 125000, 'інша комерція: ' + JSON.stringify(r));
+  await p.click('#cSend'); await p.waitForTimeout(600);
+  const sv = await p.getAttribute('#of', 'data-service'), ms = await p.inputValue('#oMsg');
+  must(sv.includes(C.china) && sv.includes(C.comm) && sv.length <= 200, 'data-service: ' + sv);
+  must(ms.includes(C.china) && ms.includes(C.comm), 'коментар: ' + ms);
+});
+await test('калькулятор, посилання ?k=china,comm: вибирає плитку Китаю й «Іншу комерцію»', '/kalkuliator-remontu?k=china,comm#calc', 402, async p => {
+  must(await cOn(p, 'china') && await cOn(p, 'reno') && (await p.getAttribute('#cV [data-k="reno"] [data-p="comm"]', 'aria-pressed')) === 'true', '?k=china,comm не вибрав позиції');
 });
 // ar (RTL): ціна в рядку результату й примітці — «$» ліворуч від числа (як на плитках і в сумі), не «2 500$»
 await test('калькулятор (ar, RTL): мінімум дизайну — «$2 500», знак $ ліворуч від числа', '/ar/renovation-calculator?k=design', 402, async p => {
@@ -1114,11 +1182,10 @@ await test('калькулятор → форма: коментар з розр�
 });
 await test('.lq-go у сцені → лід: form і source …#місце, конфігурація будинку в коментарі', '/budivnytstvo-budynkiv-kyiv', 1440, async p => {
   await wakeup(p);
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
-  const go = p.locator('section.bz[data-bz] .lq-go').first();
-  if (!(await go.count())) throw new Error('немає .lq-go у сцені');
-  const place = (await go.getAttribute('data-form')).replace(/^quick-/, '');
-  await go.scrollIntoViewIfNeeded(); await go.click(); await p.waitForTimeout(1200);
+  const go = await sceneGo(p);
+  if (!(await go.count())) throw new Error('немає заклику сцени');
+  await go.click(); await p.waitForTimeout(1200);
+  const place = (await p.locator('section.bz[data-bz] .lq-go').first().getAttribute('data-form')).replace(/^quick-/, '');
   const b = await submitOf(p);
   must(b.form === 'quick-' + place && b.source.endsWith('#' + place), 'місце .lq-go не в заявці: ' + b.form + ' | ' + b.source);
   must(b.message.length > 10 && b.service, 'конфігурація/послуга не в заявці: ' + JSON.stringify(b));
@@ -1303,7 +1370,7 @@ for (const w of [402, 1440]) {
     must(await cOn(p, 'reno') && await p.locator('#cIt button[aria-pressed="true"]').count() === 1 && num(await p.textContent('#cSum')) === 33000, 'типовий вибір — не ремонт 60 м²: ' + await p.textContent('#cSum'));
     // плитки: ≥ 44 px, без горизонтальної прокрутки, стан — не лише кольором (галочка) і aria-pressed
     const g = await p.evaluate(() => [...document.querySelectorAll('#cIt button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-    must(g.length === 6 && g.every(x => x[0] >= 44 && x[1] >= 44), 'плитки менші за 44 px: ' + JSON.stringify(g));
+    must(g.length === 7 && g.every(x => x[0] >= 44 && x[1] >= 44), 'плитки менші за 44 px: ' + JSON.stringify(g));
     const mark = k => p.evaluate(k => { const b = document.querySelector(`#cIt [data-k="${k}"]`); return getComputedStyle(b, '::after').content !== 'none'; }, k);
     must(await mark('reno') && !(await mark('design')), 'галочка не відрізняє вибрану плитку');
     const y0 = await top(), sy0 = await p.evaluate(() => scrollY);
@@ -1525,7 +1592,7 @@ for (const [path, w] of [['/', 402], ['/', 1440], ['/en/', 1440], ['/ar/', 402],
   must(!ph.num && /^tel:/.test(ph.first || '') && ph.lab && ph.hd, 'номер текстом у шапці/футері або немає іконки дзвінка: ' + JSON.stringify(ph));
   const r = await p.evaluate(() => { const f = document.querySelector('.scf-top'), b = f.querySelector('.scf-cta'), br = b.getBoundingClientRect(), lg = f.querySelector('.sch-logo').getBoundingClientRect(), ad = f.querySelector('address').getBoundingClientRect();
     return { txt: f.innerText, p: f.querySelectorAll('.scf-brand p, .scf-col > b').length, h: Math.round(br.height), bg: getComputedStyle(b).backgroundColor, href: b.getAttribute('href'), lab: b.textContent.trim(), lx: Math.round(lg.left), ax: Math.round(ad.left), lr: Math.round(lg.right), ar: Math.round(ad.right), rtl: document.documentElement.dir === 'rtl',
-      icons: [...document.querySelectorAll('a.bi')].filter(a => a.offsetParent && !a.closest('.scf, .sch-menu, .mbar')).length, sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+      icons: [...document.querySelectorAll('a.bi')].filter(a => a.offsetParent && !a.closest('.scf, .sch-menu, .mbar') && !a.matches('.sch .sch-wa')).length /* WhatsApp у шапці ПК — опитування 28.11.2026 */, sw: document.documentElement.scrollWidth <= innerWidth + 1 }; });
   must(!r.p && !NOTAG.test(r.txt) && !/^(?:Контакти|Контакты|Contacts?|Contacto|Kontakt|Contactos|联系方式|التواصل)$/m.test(r.txt), 'у футері лишився підпис студії або «Контакти»: ' + r.txt.slice(0, 200));
   must(r.h >= 44 && r.bg !== 'rgba(0, 0, 0, 0)' && r.href === '#zayavka' && r.lab, 'кнопка футера: ' + JSON.stringify(r));
   must(r.rtl ? Math.abs(r.lr - r.ar) <= 2 : Math.abs(r.lx - r.ax) <= 2, 'логотип і адреса не на одній лінії: ' + JSON.stringify(r));

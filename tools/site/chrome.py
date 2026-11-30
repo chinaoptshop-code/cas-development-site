@@ -231,6 +231,7 @@ LANG_CODE = {l: i18n.meta(l)['code'] for l in LANGS}
 LANG_NAME = {l: i18n.meta(l)['name'] for l in LANGS}
 MSG = [('telegram', 'Telegram', 'https://t.me/+380978667755'), ('viber', 'Viber', 'viber://chat?number=%2B380978667755'),
        ('whatsapp', 'WhatsApp', 'https://wa.me/380978667755'), ('instagram', 'Instagram', 'https://www.instagram.com/cas_development/')]
+WA_URL = next(u for k, _n, u in MSG if k == 'whatsapp')  # шапка ПК (.sch-wa)
 # іконки месенджерів і соцмереж у шапці/футері — фоном через CSS (.bi-<name> у /assets/site-chrome.v1.css), без <img> у HTML
 BRAND_IMG = {'instagram': '/assets/brand/instagram-96.png'}  # решта — /assets/brand/<name>.svg
 # соцмережі у футері (іконки-посилання з aria-label): Instagram + YouTube з tools/site/media.json
@@ -466,6 +467,8 @@ def header(lang, path, alts, tools='', cta_href=None):
         f'  <div class="sch-act">{tools_html}'
         f'<div class="sch-lang" role="group" aria-label="{t["lang_label"]}">{lang_menu(lang, alts, t["lang_label"])}</div>{kab}'
         f'<a class="sch-tel" href="tel:{PHONE}" aria-label="{_call_l(lang)}" title="{_call_l(lang)}">{PHONE_SVG}</a>'
+        # WhatsApp поруч зі слухавкою (опитування 28.11.2026): ПК і планшети з 768 px, ≥ 44 px, той самий номер, що в MSG
+        f'<a class="sch-wa bi bi-whatsapp" href="{WA_URL}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"></a>'
         f'<a class="sch-cta" href="{cta}">{t["cta"]}</a>'
         f'<button class="sch-burger" type="button" aria-expanded="false" aria-controls="sch-menu" aria-label="{t["menu_open"]}"'
         f' data-open="{t["menu_open"]}" data-close="{t["menu_close"]}">{BURGER}</button></div>\n'

@@ -39,7 +39,7 @@
      "srcset": "/img/p/1N5oaUn_7eYM7i-400.webp 400w, /img/p/1N5oaUn_7eYM7i-900.webp 900w",
      "alt": "带壁炉的客厅 — Petrivtsi House, CAS Development 项目",
      "name": "Petrivtsi House",
-     "loc": "佩特里夫齐 · 320 m²"
+     "loc": "私人住宅"
     },
     {
      "href": "/proekty/hoda-estate",
@@ -47,7 +47,7 @@
      "srcset": "/img/p/1f3m1_qf4mDosh-400.webp 400w, /img/p/1f3m1_qf4mDosh-900.webp 900w",
      "alt": "客厅 — Hoda Estate, CAS Development 项目",
      "name": "Hoda Estate",
-     "loc": "喀尔巴阡山 · 180 m²"
+     "loc": "乡间住宅"
     },
     {
      "href": "/proekty/usa-house",
@@ -55,7 +55,7 @@
      "srcset": "/img/p/1vWmbYVTmViGgW-400.webp 400w, /img/p/1vWmbYVTmViGgW-900.webp 900w",
      "alt": "客厅 — USA House, CAS Development 项目",
      "name": "USA House",
-     "loc": "美国 · 420 m²"
+     "loc": "私人住宅"
     },
     {
      "href": "/proekty/pidgirland",
@@ -63,7 +63,7 @@
      "srcset": "/img/p/1IPpJjg5VkUVC8-400.webp 400w, /img/p/1IPpJjg5VkUVC8-900.webp 900w",
      "alt": "客厅 — Pidgirland, CAS Development 项目",
      "name": "Pidgirland",
-     "loc": "基辅州 · 260 m²"
+     "loc": "私人住宅"
     },
     {
      "href": "/proekty/hodos-villa",
@@ -71,7 +71,7 @@
      "srcset": "/img/p/1xskjqBvCXgXuL-400.webp 400w, /img/p/1xskjqBvCXgXuL-900.webp 900w",
      "alt": "餐厅 — Hodos Villa, CAS Development 项目",
      "name": "Hodos Villa",
-     "loc": "基辅 · 500 m²"
+     "loc": "别墅"
     },
     {
      "href": "/proekty/linden-penthouse",
@@ -79,7 +79,55 @@
      "srcset": "/img/p/1WCwE-qMQJujwW-400.webp 400w, /img/p/1WCwE-qMQJujwW-900.webp 900w",
      "alt": "客厅 — Linden Penthouse, CAS Development 项目",
      "name": "Linden Penthouse",
-     "loc": "基辅 · 210 m²"
+     "loc": "顶层复式"
+    },
+    {
+     "href": "/proekty/tetris-hall",
+     "img": "img/p/1xqY1KZo2JY5xq-900.webp",
+     "srcset": "/img/p/1xqY1KZo2JY5xq-400.webp 400w, /img/p/1xqY1KZo2JY5xq-900.webp 900w",
+     "alt": "Tetris Hall —— 由 CAS Development 落地的公寓",
+     "name": "Tetris Hall",
+     "loc": "公寓"
+    },
+    {
+     "href": "/proekty/monpark",
+     "img": "img/p/1jKOiN3xyCjZCL-900.webp",
+     "srcset": "/img/p/1jKOiN3xyCjZCL-400.webp 400w, /img/p/1jKOiN3xyCjZCL-900.webp 900w",
+     "alt": "Monpark —— Monpark 餐厅",
+     "name": "Monpark",
+     "loc": "餐厅与露台"
+    },
+    {
+     "href": "/proekty/office-chicago",
+     "img": "img/p/16fKqdFifd2emf-900.webp",
+     "srcset": "/img/p/16fKqdFifd2emf-400.webp 400w, /img/p/16fKqdFifd2emf-900.webp 900w",
+     "alt": "Office Chicago，基辅 Chicago 住宅区 —— 带绿植墙、无实墙分区的办公室",
+     "name": "Office Chicago",
+     "loc": "办公室"
+    },
+    {
+     "href": "/proekty/smart-villa",
+     "img": "img/p/1kHF6cjS291puf-900.webp",
+     "srcset": "/img/p/1kHF6cjS291puf-400.webp 400w, /img/p/1kHF6cjS291puf-900.webp 900w",
+     "alt": "Smart Villa —— 带泳池和休闲区的 170 m² 别墅",
+     "name": "Smart Villa",
+     "loc": "别墅"
+    },
+    {
+     "href": "/proekty/dubai-villa",
+     "img": "img/p/1uBxYPk7W36Rp0-900.webp",
+     "srcset": "/img/p/1uBxYPk7W36Rp0-400.webp 400w, /img/p/1uBxYPk7W36Rp0-900.webp 900w",
+     "alt": "Dubai Villa，阿联酋迪拜 —— 迪拜别墅",
+     "name": "Dubai Villa",
+     "loc": "别墅"
+    },
+    {
+     "href": "/proekty/kitana-beach",
+     "img": "img/p/1A9yy4nI-gf9h3-900.webp",
+     "srcset": "/img/p/1A9yy4nI-gf9h3-400.webp 400w, /img/p/1A9yy4nI-gf9h3-900.webp 900w",
+     "alt": "Kitana Beach，土耳其博德鲁姆 —— 海滨度假村",
+     "name": "Kitana Beach",
+     "loc": "海滨度假村"
     }
    ],
    "spacious": true
@@ -109,21 +157,6 @@
      "alt": "带木梁和全景窗的客餐厅效果图 — CAS Development 设计方案"
     },
     {
-     "h": "设计方案落地",
-     "href": "/zh/design-implementation",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "装修 $550 / m² 起 · 软装 $250 / m² 起",
-     "p": "按照您的设计方案（我方或其他设计师）施工，效果与效果图一致。",
-     "links": [
-      [
-       "/zh/design-implementation",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "已落地的基辅 Office Chicago：开放办公区，工位之间设有绿植岛"
-    },
-    {
      "h": "交钥匙装修",
      "href": "/zh/turnkey-renovation",
      "img": "img/svc-renovation-600.webp",
@@ -137,21 +170,6 @@
       ]
      ],
      "alt": "带落地窗的明亮客厅 — CAS Development 完成装修的 Tetris Hall 公寓"
-    },
-    {
-     "h": "住宅建造",
-     "href": "/zh/house-construction",
-     "img": "img/svc-construction-600.webp",
-     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "主体结构 $600 / m² 起 · 含装修交钥匙 $1 100 / m² 起",
-     "p": "私人住宅与别墅：从地基、屋面到室内装修与庭院景观。",
-     "links": [
-      [
-       "/zh/house-construction",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "带车棚的单层住宅外立面 — House 150 项目"
     },
     {
      "h": "家具软装交钥匙",
@@ -169,19 +187,34 @@
      "alt": "配软体家具和浅色柜门的客厅与开放式厨房 — CAS Development 的 Edelweiss 设计项目"
     },
     {
-     "h": "商业空间交钥匙",
-     "href": "/zh/business-fit-out",
-     "img": "img/svc-commercial-600.webp",
-     "price": "设计 $30 / m² 起 · 配置 $10 000 起",
-     "p": "咖啡馆、餐厅、美容沙龙、门店与办公室：设计、施工、配置与开业一站式完成。",
+     "h": "住宅建造",
+     "href": "/zh/house-construction",
+     "img": "img/svc-construction-600.webp",
+     "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
+     "price": "主体结构 $600 / m² 起 · 含装修交钥匙 $1 100 / m² 起",
+     "p": "私人住宅与别墅：从地基、屋面到室内装修与庭院景观。",
      "links": [
       [
-       "/zh/business-fit-out",
+       "/zh/house-construction",
        "了解详情 →"
       ]
      ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "开业后的 Monpark 餐厅大厅 — CAS Development 落地项目"
+     "alt": "带车棚的单层住宅外立面 — House 150 项目"
+    },
+    {
+     "h": "景观设计",
+     "href": "/zh/landscape-design",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "price": "每100 m² $50 起",
+     "p": "花园与庭院的设计和营造。",
+     "links": [
+      [
+       "/zh/landscape-design",
+       "了解详情 →"
+      ]
+     ],
+     "alt": "地块景观：草坪、沿围栏的侧柏、休闲区和烧烤区 — Smart Villa 项目"
     }
    ]
   }

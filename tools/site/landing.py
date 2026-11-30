@@ -12,7 +12,7 @@
    "cards": [["Заголовок", ["пункт", ...]], ...], "about": [["h2", ["абзац", ...]], ...],
    "gallery": [["img/p/<id>-900.webp", "Назва проєкту", "alt (необовʼязково)"], ...], "steps": [["Крок", "опис"], ...],
    "stages": {"h2": "Етапи робіт", "items": [["img/p/<id>-900.webp", "підпис", "alt"], ...]} (необовʼязково — ілюстрації етапів після «Що входить»,
-       галерея .gal без кнопки портфоліо; підписи нейтральні — це не проєкти CAS),
+       галерея .gal.gst без кнопки портфоліо й без «сироти» в ряду; підписи нейтральні — це не проєкти CAS; alt — «Візуалізація етапу: …» автоматично),
    "faq": [["питання", "відповідь"], ...], "rel": [["/url", "назва"], ...], "extra": "<html після hero>",
    "guarantees": true (необовʼязково — блок «Гарантії» після «Як працюємо»; для лендингів ремонту/під ключ),
    "parent": ["/url", "назва"] (необовʼязково — проміжна ланка хлібних крихт замість «Послуги», напр. хаб ЖК),
@@ -462,15 +462,37 @@ def groups_html(p):
     return o
 
 
-def gallery_html(lang, items, h2=None, more=True):
+# «Етапи робіт» (stages): кадри — AI-візуалізації з банку зображень, не фото обʼєктів CAS (29.11.2026, зауваги координатора сайту) —
+# alt починається з «Візуалізація етапу: …» мовою сторінки; підписи лишаються нейтральні (рішення Михайла — без позначок AI)
+STAGE_ALT = dict(uk='Візуалізація етапу: ', ru='Визуализация этапа: ', en='Stage visualization: ', es='Visualización de la etapa: ',
+                 zh='阶段效果图：', pl='Wizualizacja etapu: ', de='Visualisierung der Bauphase: ', fr='Visualisation de l’étape : ',
+                 pt='Visualização da etapa: ', ar='تصور المرحلة: ')
+# сітка етапів без «сироти» в останньому ряду: телефон і планшет — 2 колонки (непарна кількість — останній кадр на весь ряд),
+# з 1024 px — --gc колонок (gal_cols: 4 → 4, 5 → 5, 6 → 3 × 2, 8 → 4 × 2…)
+STAGES_CSS = ('<style>.gal.gst{grid-template-columns:repeat(2,minmax(0,1fr))}.gal.gst[data-odd]>:last-child{grid-column:1/-1}'
+              '@media(min-width:1024px){.gal.gst{grid-template-columns:repeat(var(--gc),minmax(0,1fr))}.gal.gst[data-odd]>:last-child{grid-column:auto}}</style>')
+
+
+def gal_cols(n):
+    """Колонок на ПК: увесь ряд заповнений (n ≤ 5 — один ряд; далі — дільник 3/4/5), інакше — останній ряд ≥ 2 кадрів."""
+    if n <= 5:
+        return n
+    return next((c for c in (3, 4, 5) if n % c == 0), next((c for c in (4, 3, 5) if n % c >= 2), 4))
+
+
+def gallery_html(lang, items, h2=None, more=True, stages=False):
     t = L[lang]
     figs = []
     for g in items:
         src, cap = g[0], g[1]
         alt = g[2] if len(g) > 2 else cap + t['alt']  # 3-й елемент — змістовний alt
+        if stages:
+            alt = STAGE_ALT.get(lang, STAGE_ALT['en']) + (alt[:1].lower() + alt[1:] if lang not in ('zh', 'ar') else alt)
         w, h = Image.open(os.path.join(ROOT, src)).size
         figs.append(f'<figure><img src="/{src}" loading="lazy" decoding="async" width="{w}" height="{h}" alt="{a(alt)}"><figcaption>{e(cap)}</figcaption></figure>')
-    return ['<section><div class="w">', f'  <h2>{e(h2 or t["proj"])}</h2>', '  <div class="gal">' + ''.join(figs) + '</div>'] + (
+    n = len(figs)
+    grid = (f'  {STAGES_CSS}<div class="gal gst" style="--gc:{gal_cols(n)}"' + (' data-odd' if n % 2 else '') + '>') if stages else '  <div class="gal">'
+    return ['<section><div class="w">', f'  <h2>{e(h2 or t["proj"])}</h2>', grid + ''.join(figs) + '</div>'] + (
         [f'  <p style="margin-top:18px"><a class="btn" href="{pf}"{hl}>{t["all_portfolio"]}</a></p>'
          for pf in ['/' + i18n.meta(lang)['prefix'] + 'portfolio' if i18n.exists('/' + i18n.meta(lang)['prefix'] + 'portfolio') else '/portfolio']
          for hl in ['' if pf != '/portfolio' else ' hreflang="uk"']] if more else []) + ['</div></section>\n']
@@ -733,7 +755,7 @@ def main_html(p):
               '  <div class="grid">' + ''.join(f'<div class="card"><h3>{e(h)}</h3><ul>' + ''.join(f'<li>{e(i)}</li>' for i in li) + '</ul></div>' for h, li in p['cards']) + '</div>',
               '</div></section>\n']
     if p.get('stages'):  # ілюстрації етапів (не проєкти CAS — без «Усе портфоліо»)
-        o += gallery_html(p['lang'], p['stages']['items'], p['stages'].get('h2'), more=False)
+        o += gallery_html(p['lang'], p['stages']['items'], p['stages'].get('h2'), more=False, stages=True)
     if p.get('places'):
         o.append(places_html(p['places']))
     for h, ps in p.get('about', []):
