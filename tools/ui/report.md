@@ -6,7 +6,7 @@
 
 - **Без Clarity** (10): ar/tury.html, de/tury.html, en/tury.html, es/tury.html, fr/tury.html, pl/tury.html, pt/tury.html, ru/tury.html, tury.html, zh/tury.html
 - **Непідтверджені ціни** (134): ar/apartment-renovation-cost.html['$22 000 ', '$27 500'], ar/apartment-renovation.html['$22 000', '$44 000', '$66 000'], ar/house-construction-cost.html['$165 000 ', '$90 000 '], ar/interior-design-cost.html['$12 000 '], ar/major-renovation.html['$33 000'], ar/renovation-calculator.html['$165 000 ', '$33 000 '], ar/renovation-construction-europe.html['$4 000    12 '], biznes-pid-kliuch-kyiv.html['$52 500'], blog.html['$3 600 '], blog/akustyka-open-space-bez-hluhykh-peregorodok.html['$35 000 '], blog/bryf-dlia-dyzainera-interieru.html['$44 000'], blog/budivnytstvo-budynku-pid-kliuch-etapy-biudzhet.html['$165 000 ', '$90 000 '] …
-- **Класи поза /styleguide/ (warning, `ui.py classes`)** (49): .acc-box, .ba-g, .bt-l, .btags, .btp, .cover, .dw, .gst, .hx, .hx-bg, .hxl, .kb-lng …
+- **Класи поза /styleguide/ (warning, `ui.py classes`)** (50): .acc-box, .ba-g, .bt-l, .btags, .btp, .cover, .dw, .gst, .hx, .hx-bg, .hxl, .kb-lng …
 
 ## Токени
 
@@ -18,16 +18,16 @@
 
 | сторінка | тип | HTML КБ | gzip КБ | CSS КБ | JS КБ | розмірів шрифту | тегів |
 |---|---|---|---|---|---|---|---|
-| portfolio.html | main | 220.7 | 25.5 | 0.0 | 0.6 | 0 | 1937 |
-| ru/portfolio.html | main | 216.7 | 24.4 | 0.0 | 0.6 | 0 | 1889 |
-| ar/portfolio.html | main | 216.2 | 23.9 | 0.0 | 0.6 | 0 | 1880 |
-| es/portfolio.html | main | 207.2 | 23.2 | 0.0 | 0.6 | 0 | 1882 |
-| pt/portfolio.html | main | 206.9 | 23.3 | 0.0 | 0.6 | 0 | 1881 |
-| fr/portfolio.html | main | 206.0 | 23.3 | 0.0 | 0.6 | 0 | 1881 |
-| pl/portfolio.html | main | 205.4 | 23.2 | 0.0 | 0.6 | 0 | 1883 |
-| zh/portfolio.html | main | 204.4 | 23.7 | 0.0 | 0.6 | 0 | 1880 |
-| en/portfolio.html | main | 204.2 | 22.9 | 0.0 | 0.6 | 0 | 1884 |
-| de/portfolio.html | main | 203.6 | 23.0 | 0.0 | 0.6 | 0 | 1882 |
+| portfolio.html | main | 220.8 | 25.6 | 0.0 | 0.6 | 0 | 1938 |
+| ru/portfolio.html | main | 216.7 | 24.4 | 0.0 | 0.6 | 0 | 1890 |
+| ar/portfolio.html | main | 216.2 | 23.9 | 0.0 | 0.6 | 0 | 1881 |
+| es/portfolio.html | main | 207.3 | 23.2 | 0.0 | 0.6 | 0 | 1883 |
+| pt/portfolio.html | main | 206.9 | 23.3 | 0.0 | 0.6 | 0 | 1882 |
+| fr/portfolio.html | main | 206.1 | 23.3 | 0.0 | 0.6 | 0 | 1882 |
+| pl/portfolio.html | main | 205.5 | 23.2 | 0.0 | 0.6 | 0 | 1884 |
+| zh/portfolio.html | main | 204.4 | 23.7 | 0.0 | 0.6 | 0 | 1881 |
+| en/portfolio.html | main | 204.2 | 22.9 | 0.0 | 0.6 | 0 | 1885 |
+| de/portfolio.html | main | 203.7 | 23.1 | 0.0 | 0.6 | 0 | 1883 |
 | ozdoba/prais.html | other | 118.5 | 28.7 | 5.8 | 1.1 | 9 | 3030 |
 | ozdoba/komplekty.html | other | 106.0 | 25.4 | 32.1 | 1.5 | 14 | 1531 |
 | ozdoba.html | other | 96.0 | 21.9 | 29.8 | 0.8 | 13 | 765 |
@@ -1402,7 +1402,7 @@
 | de/innenarchitektur-renovierung-bila-zerkwa.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 402 |
 | de/innenarchitektur-renovierung-browary.html | land | 28.8 | 7.9 | 0.0 | 0.6 | 0 | 401 |
 | en/bathroom-renovation.html | land | 28.8 | 7.6 | 0.0 | 0.6 | 0 | 429 |
-| en/services.html | land | 28.8 | 7.3 | 0.0 | 0.6 | 0 | 402 |
+| en/services.html | land | 28.8 | 7.4 | 0.0 | 0.6 | 0 | 402 |
 | es/diseno-reforma-chernivtsi.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 396 |
 | es/diseno-reforma-poltava.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 396 |
 | es/diseno-reforma-ternopil.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 397 |

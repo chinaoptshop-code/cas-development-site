@@ -745,10 +745,16 @@ def main_html(p):
     if p.get('groups'):
         return '\n'.join(o + groups_html(p))
     if p.get('sections'):
+        grp = False  # фільтр портфоліо + картки project після нього — в одному контейнері .pf-g (CSS :has() на ньому, не на main)
         for x in p['sections']:
+            if grp and x['t'] != 'project':
+                o.append('</div>\n'); grp = False
             if x['t'] == 'pfilter':  # фільтр портфоліо: лічильники за типами з карток project цієї сторінки
                 x = dict(x, n=richsec.pf_counts(p['sections'], p['lang']))
+                o.append('<div id="p-filter" class="pf-g">\n'); grp = True  # main>div[id^="p-"] — секції всередині мають ті самі відступи/сітку, що й у main
             o += section_html(p['lang'], x)
+        if grp:
+            o.append('</div>\n')
         return '\n'.join(o)
     if p.get('cards'):  # регіональні сторінки — без типових карток (унікальний зміст, tools/site/pages/*-dyzain-i-remont-*)
         o += ['<section><div class="w">', f'  <h2>{t["inc"]}</h2>',

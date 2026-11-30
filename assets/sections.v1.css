@@ -287,7 +287,7 @@ html body main>section.xs-spc>.w{max-width:none;padding-inline:0;margin-inline:0
 main>.hx-home~section{--sp-sec:5rem}
 @media(min-width:768px){main>.hx-home~section{--sp-sec:7rem}}
 main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem}
-/* Фільтр портфоліо за типом обʼєкта (rich.pfilter, 30.11.2026): радіокнопки-«пігулки» — Tab у групу, ←/→ між типами; без JS — CSS :has().
+/* Фільтр портфоліо за типом обʼєкта (rich.pfilter, 30.11.2026): радіокнопки-«пігулки» — Tab у групу, ←/→ між типами; без JS — CSS :has() на .pf-g (спільний контейнер фільтра й карток, не main — CLAUDE.md).
    Тап-ціль — уся пігулка (input на всю площу, прозорий). Без підтримки :has() видно всі проєкти. */
 .xs-pf{--sp-sec:1.75rem}
 .xs-pf+.xs-proj{border-top:0;--sp-sec:2rem}
@@ -300,9 +300,9 @@ main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem
 .pf-c:hover{border-color:var(--ac,#BF9148)}
 .pf-c:has(input:checked){border-color:var(--ac,#BF9148);color:var(--ac,#BF9148);background:rgba(191,145,72,.1)}
 .pf-c:has(input:focus-visible){outline:2px solid var(--ac,#BF9148);outline-offset:2px}
-main:has(.pf input[value=flat]:checked) .xs-proj:not([data-k~=flat]),main:has(.pf input[value=house]:checked) .xs-proj:not([data-k~=house]),
-main:has(.pf input[value=comm]:checked) .xs-proj:not([data-k~=comm]),main:has(.pf input[value=land]:checked) .xs-proj:not([data-k~=land]),
-main:has(.pf input[value=abroad]:checked) .xs-proj:not([data-k~=abroad]),main:has(.pf input[value=tour]:checked) .xs-proj:not([data-k~=tour]){display:none}
+.pf-g:has(.pf input[value=flat]:checked) .xs-proj:not([data-k~=flat]),.pf-g:has(.pf input[value=house]:checked) .xs-proj:not([data-k~=house]),
+.pf-g:has(.pf input[value=comm]:checked) .xs-proj:not([data-k~=comm]),.pf-g:has(.pf input[value=land]:checked) .xs-proj:not([data-k~=land]),
+.pf-g:has(.pf input[value=abroad]:checked) .xs-proj:not([data-k~=abroad]),.pf-g:has(.pf input[value=tour]:checked) .xs-proj:not([data-k~=tour]){display:none}
 /* «3D-тур 360°» на картці проєкту — латунна пігулка поруч із «Відкрити →» */
 .xs-ha{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
 .xs-head a.xs-tour{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--ac,#BF9148);border-radius:999px;white-space:nowrap}
