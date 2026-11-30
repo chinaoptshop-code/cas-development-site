@@ -91,6 +91,7 @@ it('квіз: 10 мов мають reg/rg/ne, нотатки й мінімум �
 
 // конфіг калькулятора — той, що стоїть на сторінці (uk) і в усіх 10 мовах. Кілька позицій одразу (Михайло 20.11.2026):
 // sel = {позиція: ключ ставки варіанта}, a — площа м² (усі, крім ландшафту), s — сотки (ландшафт); кожна позиція — один рядок
+const LVL = ['uk']; // мови з рівнями ремонту (прототип 30.11.2026, landing.TIERS)
 const PAGES = ['kalkuliator-remontu', 'ru/kalkulyator-remonta', 'en/renovation-cost-calculator', 'es/calculadora-reforma', 'zh/renovation-calculator',
   'pl/kalkulator-remontu', 'de/renovierungskosten-rechner', 'fr/calculateur-renovation', 'pt/calculadora-obras', 'ar/renovation-calculator'];
 const html = f => read(f + '.html');
@@ -305,7 +306,7 @@ it('«що входить»: підпис є в позицій зі складо
   eq(Object.keys(CI).sort(), [...LG].sort());
   const WITH = ['reno', 'office', 'furn', 'plan', 'dz', 'full', 'box', 'key', 'arch'];
   LG.forEach(l => {
-    eq(Object.keys(CI[l]).sort(), [...WITH, 'pay', 'rl', 'cn'].sort(), l + ': ключі');
+    eq(Object.keys(CI[l]).sort(), [...WITH, 'pay', 'rl', 'cn', ...(LVL.includes(l) ? ['lv'] : [])].sort(), l + ': ключі'); // lv — рівні ремонту (прототип, лише uk)
     WITH.forEach(k => { if (!CI[l][k] || CI[l][k].length < 8 || CI[l][k].length > 170) throw new Error(l + '/' + k + ': ' + CI[l][k]); if (/\$\d/.test(CI[l][k])) throw new Error(l + '/' + k + ': ціна в підписі'); });
     ['land', 'rest', 'hotel', 'shop', 'comm', 'china'].forEach(k => { if (CI[l][k]) throw new Error(l + '/' + k + ': підпис без складу'); });
     if (!/50\/50.*50\/30\/20.*50\/40\/10.*10\s?%/.test(CI[l].pay)) throw new Error(l + ': схеми оплати ' + CI[l].pay);
@@ -319,6 +320,44 @@ it('«що входить»: підпис є в позицій зі складо
   execFileSync('python3', [join(ROOT, 'tools/site/calc.py'), '--check'], { stdio: 'pipe', cwd: join(ROOT, 'tools/site') });
 });
 const SRV = await import(join(ROOT, 'functions/_rates.js'));
+// Рівні ремонту квартири (ПРОТОТИП 30.11.2026, гілка feat/reno-tiers; на сайт — після «так» власника): ціни — Михайло 29.11.2026, лише Україна;
+// Європа — без рівнів, $850. Ставки — rates.RENO_LV → CAS_LV у rates-блоці й functions/_rates.js; назви й склад — CAS_CI lv (лише uk).
+it('рівні ремонту: ставки = CLAUDE.md (базовий $550, «Комфорт» $650, «Преміум» $750), лише Україна; Європа — $850 без рівнів', () => {
+  eq(JSON.parse(JSON.stringify(ctx.CAS_LV)), { base: 550, comfort: 650, premium: 750 });
+  eq(['base', 'comfort', 'premium'].map(t => ctx.casRate('reno', 0, t)), [550, 650, 750]);
+  eq(['base', 'comfort', 'premium', ''].map(t => ctx.casRate('reno', 1, t)), [850, 850, 850, 850], 'Європа');
+  eq([ctx.casRate('office', 0, 'premium'), ctx.casRate('box', 0, 'premium'), ctx.casRate('reno', 0, 'nope'), ctx.casRate('reno', 0, '__proto__')], [350, 600, 550, 550], 'рівень діє лише на ремонт квартири');
+  eq([SRV.rateOf('reno', false, 'comfort'), SRV.rateOf('reno', true, 'comfort'), SRV.cost('reno', false, 100, 'premium')], [650, 850, 75000], 'сервер');
+  const py = JSON.parse(execFileSync('python3', ['-c', `
+import sys, json; sys.path.insert(0, ${JSON.stringify(join(ROOT, 'tools/site'))})
+import rates
+print(json.dumps([rates.RENO_LV, [[rates.cost('reno', R, 100, t) for t in ('base', 'comfort', 'premium', '')] for R in (0, 1)]]))`]).toString());
+  eq(py, [{ base: 550, comfort: 650, premium: 750 }, [[55000, 65000, 75000, 55000], [85000, 85000, 85000, 85000]]], 'Python = JS');
+});
+it('рівні ремонту в калькуляторі: рядок «… · Комфорт» зі ставкою рівня; офіс, комерція, Європа — без рівня; ?lv= — лише зі списку; склад рівня — у CAS_CI', () => {
+  const CI = JSON.parse(JSON.stringify(ctx.CAS_CI)), c = JSON.parse(JSON.stringify(C));
+  ctx.casCalcRl(c, CI.uk);
+  eq(c.lv, [['base', 'Базовий'], ['comfort', 'Комфорт'], ['premium', 'Преміум']]);
+  eq(['comfort', ' Premium ', '', null, 'nope', '__proto__', 'comfort,premium'].map(q => ctx.casCalcLv(c, q)), ['comfort', 'premium', 'base', 'base', 'base', 'base', 'base']);
+  eq(ctx.casCalcLv(C, 'comfort'), '', 'мова без рівнів (конфіг без lv) — рівня немає, як раніше');
+  const r = o => JSON.parse(JSON.stringify(ctx.casCalcRows(c, o))).rows.map(x => [x.key, x.r, x.v, x.lv || '']);
+  eq(r({ R: 0, sel: { reno: 'reno', design: 'dz' }, a: 100, s: 0, lv: 'comfort' }), [['dz', 30, 3000, ''], ['reno', 650, 65000, 'comfort']]);
+  eq(r({ R: 0, sel: { reno: 'reno' }, a: 100, s: 0 }), [['reno', 550, 55000, 'base']], 'типово — базовий, суми як раніше');
+  eq(r({ R: 1, sel: { reno: 'reno' }, a: 100, s: 0, lv: 'premium' }), [['reno', 850, 85000, '']], 'Європа — без рівня');
+  eq(r({ R: 0, sel: { reno: 'office' }, a: 100, s: 0, lv: 'premium' }), [['office', 350, 35000, '']], 'офіс — без рівня');
+  eq(r({ R: 0, sel: { reno: 'rest' }, a: 100, s: 0, lv: 'premium' }), [['rest', null, null, '']], 'комерція — за кошторисом');
+  eq(r({ R: 0, sel: { reno: 'reno', build: 'box' }, a: 100, s: 0, lv: 'premium', t: 'frame' }), [['reno', 750, 75000, 'premium'], ['box', 350, 35000, '']], 'коробка + ремонт: тип і рівень незалежні');
+  eq(ctx.casCalcName(c, 'reno', 'comfort'), 'Ремонт квартири / будинку · Комфорт');
+  eq([ctx.casCalcName(c, 'office', 'comfort'), ctx.casCalcName(c, 'box', 'comfort')], ['Ремонт офісу', 'Будівництво будинку (коробка)'], 'назва рівня — лише в ремонту');
+  eq(ctx.casCalcSvc(c, [ctx.casCalcName(c, 'reno', 'premium'), c.rl.dz], 'Україна'), 'Калькулятор: Ремонт квартири / будинку · Преміум + Дизайн-проєкт інтерʼєру · Україна');
+  eq(CI.uk.lv.i, { base: 'стіни під фарбування, типові стелі, стандартна розкладка плитки й підлоги',
+    comfort: '+ приховані двері й плінтус, тіньові шви, стелі з підсвіткою, тепла підлога, більше сценаріїв світла',
+    premium: '+ великоформатний керамограніт і камінь, декоративні покриття й панелі, приховане кондиціонування й вентиляція, розумний дім' }, 'склад — дослівно CLAUDE.md');
+  Object.keys(CI).filter(l => !LVL.includes(l)).forEach(l => { if (CI[l].lv) throw new Error(l + ': рівні лише в uk (прототип)'); });
+  const h = html('kalkuliator-remontu');
+  if (!/<div role="group" aria-labelledby="cLvL" data-l="reno"><span class="cl" id="cLvL">Рівень<\/span><div class="seg g3" id="cLv"><\/div><\/div>/.test(h)) throw new Error('uk: немає ряду «Рівень»');
+  PAGES.filter(f => f !== 'kalkuliator-remontu').forEach(f => { if (/id="cLv"/.test(html(f))) throw new Error(f + ': ряд «Рівень» лише в uk'); });
+});
 it('сервер (functions/_rates.js): HOUSE = rates-блок; rateOf / cost з типом = casRate / casCost; без типу — як раніше', () => {
   eq(JSON.parse(JSON.stringify(SRV.HOUSE)), JSON.parse(JSON.stringify(ctx.CAS_HT)), 'HOUSE');
   eq([SRV.rateOf('box', false), SRV.rateOf('key', true), SRV.cost('key', false, 150), SRV.cost('dz', true, 10), SRV.rateOf('nope', false), SRV.rateOf('constructor', false)], [600, 1700, 165000, 4000, null, null]);

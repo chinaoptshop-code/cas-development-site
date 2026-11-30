@@ -1413,8 +1413,8 @@ for (const w of [402, 1440]) {
     // → форма: усі позиції, площа, сума; основна позиція — перша вибрана (ремонт); успіх лише після 2xx
     await p.click('#cSend'); await p.waitForTimeout(1200);
     const sv = await p.getAttribute('#of', 'data-service'), ms = nb(await p.inputValue('#oMsg'));
-    must(/^Калькулятор: Ремонт квартири \/ будинку \+ Дизайн-проєкт інтерʼєру \+ Меблювання й комплектація · Україна$/.test(sv) && sv.length <= 200, 'data-service: ' + sv);
-    must(/Дизайн-проєкт інтерʼєру: мінімум \$2 500/.test(ms) && /Ремонт квартири \/ будинку · 60 м² × \$550\/м²: \$33 000/.test(ms) && /Меблювання й комплектація · 60 м² × \$250\/м²: \$15 000/.test(ms) && /= від \$50 500/.test(ms) && /Україна/.test(ms), 'коментар: ' + ms);
+    must(/^Калькулятор: Ремонт квартири \/ будинку(?: · Базовий)? \+ Дизайн-проєкт інтерʼєру \+ Меблювання й комплектація · Україна$/.test(sv) && sv.length <= 200, 'data-service: ' + sv);
+    must(/Дизайн-проєкт інтерʼєру: мінімум \$2 500/.test(ms) && /Ремонт квартири \/ будинку(?: · Базовий)? · 60 м² × \$550\/м²: \$33 000/.test(ms) && /Меблювання й комплектація · 60 м² × \$250\/м²: \$15 000/.test(ms) && /= від \$50 500/.test(ms) && /Україна/.test(ms), 'коментар: ' + ms);
     must((await p.inputValue('#oArea')) === '60' && (await p.getAttribute('#of', 'data-form')) === 'calc', 'площа/місце не в формі');
     posts = []; apiStatus = 500;
     await p.fill('#oPhone', '0671234567'); await p.click('#oBtn'); await p.waitForTimeout(1500);
@@ -1466,6 +1466,30 @@ for (const [path, w, wantLab] of [['/kalkuliator-remontu', 402, 'Тип буди
     await cTile(p, 'build').click(); await p.waitForTimeout(150);
     must(!(await cHtBox(p)).vis, 'ряд «Тип будинку» лишився без будівництва');
   });
+// Рівні ремонту (ПРОТОТИП 30.11.2026, гілка feat/reno-tiers; на сайт — після «так» власника): ряд «Рівень» лише з ремонтом квартири / будинку в Україні
+await test('калькулятор, рівень ремонту: Базовий / Комфорт / Преміум — один вибір, ставка рівня в рядку й заявці; офіс і Європа — ряд невидимий без стрибка висоти', '/kalkuliator-remontu', 402, async p => {
+  await cOnly(p, 'reno');
+  const box = () => p.evaluate(() => { const g = document.querySelector('#cV [data-l="reno"]'), b = [...g.querySelectorAll('button')];
+    return { shown: !g.hidden && getComputedStyle(g).visibility === 'visible', n: b.length, on: b.filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v), minH: Math.min(...b.map(x => x.getBoundingClientRect().height)), h: document.getElementById('cV').getBoundingClientRect().height }; });
+  let a = await box();
+  must(a.shown && a.n === 3 && JSON.stringify(a.on) === '["base"]' && a.minH >= 44 && (await cDigits(p)) === String(60 * 550), 'типово — Базовий, $550: ' + JSON.stringify(a));
+  const h0 = a.h;
+  await p.click('#cLv [data-v="comfort"]'); await p.waitForTimeout(150); a = await box();
+  let rows = cNb(await p.locator('#cRows li').allTextContents().then(x => x.join(' | ')));
+  must(JSON.stringify(a.on) === '["comfort"]' && (await cDigits(p)) === String(60 * 650) && /Ремонт квартири \/ будинку · Комфорт · 60 м² × \$650\/м²/.test(rows) && /приховані двері й плінтус/.test(rows), 'Комфорт: ' + rows);
+  must(cNb(await cTile(p, 'reno').locator('small').textContent()) === 'від $650/м²', 'плитка ремонту — ставка рівня');
+  await cVar(p, 'reno', 'office'); a = await box();
+  must(!a.shown && Math.abs(a.h - h0) <= 1 && (await cDigits(p)) === String(60 * 350), 'офіс: ряд рівня видно або висота стрибнула: ' + JSON.stringify(a));
+  await cVar(p, 'reno', 'reno'); await p.click('#cReg [data-r="1"]'); await p.waitForTimeout(150); a = await box();
+  must(!a.shown && Math.abs(a.h - h0) <= 1 && (await cDigits(p)) === String(60 * 850), 'Європа: ряд рівня видно / висота / не $850: ' + JSON.stringify(a));
+  await p.click('#cReg [data-r="0"]'); await p.waitForTimeout(150);
+  await cSendEsc(p);
+  const sv = await p.getAttribute('#of', 'data-service');
+  must(sv === 'Калькулятор: Ремонт квартири / будинку · Комфорт · Україна', 'data-service: ' + sv);
+});
+await test('калькулятор, посилання ?k=remont&lv=premium: рівень з адреси', '/kalkuliator-remontu?k=remont&lv=premium#calc', 402, async p => {
+  must((await cDigits(p)) === String(60 * 750) && (await p.getAttribute('#cLv [data-v="premium"]', 'aria-pressed')) === 'true', 'lv=premium: ' + await p.textContent('#cSum'));
+});
 await test('калькулятор, тип будинку зі ставкою: рядок з назвою типу, решта рахується; заявка містить тип; без ставки (фікстура) — «за кошторисом»; «ще не визначились» — сума як раніше', '/kalkuliator-remontu', 402, async p => {
   await cOnly(p, 'build', 'arch');
   must((await cDigits(p)) === String(60 * 600 + 60 * 12), 'без типу: ' + await p.textContent('#cSum'));
