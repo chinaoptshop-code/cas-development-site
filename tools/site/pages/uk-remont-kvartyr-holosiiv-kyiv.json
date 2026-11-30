@@ -1,0 +1,131 @@
+{
+ "slug": "remont-kvartyr-holosiiv-kyiv",
+ "lang": "uk",
+ "pair": "remont-kvartir-goloseevo-kiev",
+ "service": "Ремонт квартир під ключ у Голосіївському районі",
+ "title": "Ремонт квартир під ключ у Голосіївському районі Києва",
+ "description": "Ремонт квартир під ключ у Голосіївському районі Києва: нові ЖК і вторинне житло. Ремонт від $550/м², дизайн від $30/м², гарантія 12 міс.",
+ "h1": "Ремонт квартир під ключ у Голосіївському районі",
+ "price": "від $550/м² · дизайн, ремонт і меблі в одному договорі",
+ "lead": "Голосіїв: нові ЖК бізнес-класу, квартири після забудовника й вторинне житло. Дизайн, ремонт і меблі робить одна команда.",
+ "facts": false,
+ "sections": [
+  {
+   "t": "svc",
+   "h2": "Що робимо",
+   "items": [
+    {
+     "h": "Ремонт під ключ",
+     "href": "/remont-kvartyr-kyiv",
+     "img": "img/svc-renovation-600.webp",
+     "srcset": "/img/svc-renovation-400.webp 400w, /img/svc-renovation-600.webp 600w",
+     "price": "від $550/м²",
+     "alt": "Світла вітальня з панорамними вікнами — квартира Tetris Hall після ремонту CAS Development",
+     "p": "Роботи й чорнові матеріали. Чистові матеріали, меблі й техніка — окремо, за кошторисом."
+    },
+    {
+     "h": "Дизайн-проєкт",
+     "href": "/dyzain-interieru-kvartyry-kyiv",
+     "img": "img/svc-design-600.webp",
+     "srcset": "/img/svc-design-400.webp 400w, /img/svc-design-600.webp 600w",
+     "price": "від $30/м² · мін. $2 500",
+     "alt": "Візуалізація вітальні-їдальні з деревʼяними балками й панорамними вікнами — дизайн-проєкт CAS Development",
+     "p": "Планування, 3D-візуалізації й робочі креслення для бригади."
+    },
+    {
+     "h": "Меблювання",
+     "href": "/mebliuvannia-kvartyry-kyiv",
+     "img": "img/svc-furnishing-600.webp",
+     "srcset": "/img/svc-furnishing-400.webp 400w, /img/svc-furnishing-600.webp 600w",
+     "price": "від $250/м²",
+     "alt": "Кухня-вітальня з мʼякими меблями й світлими фасадами — дизайн-проєкт Edelweiss, CAS Development",
+     "p": "Меблі й побутова техніка під проєкт, доставка й монтаж."
+    }
+   ]
+  },
+  {
+   "t": "text",
+   "h2": "Ремонт у Голосієві",
+   "p": [
+    "У нових ЖК району роботи погоджуємо з керуючою компанією й ведемо за графіком будинку, у вторинному житлі спершу перевіряємо інженерію — це враховуємо в кошторисі до старту. Коли ремонт робить CAS, підсумок тримаємо в межах ±5% від кошторису. Строки фіксуємо в договорі, фотозвіти надсилаємо раз на 1–2 тижні, на роботи — гарантія 12 місяців.",
+    "Окремо — ЖК [A136 Highlight Tower](/remont-kvartyry-zhk-a136-highlight-tower), [Montreal House](/remont-kvartyry-zhk-montreal-house), [Senat](/remont-kvartyry-zhk-senat), [Life Story](/remont-kvartyry-zhk-life-story) і [Respublika](/remont-kvartyry-zhk-respublika)."
+   ]
+  },
+  {
+   "t": "covers",
+   "h2": "Наші проєкти",
+   "more": [
+    "/portfolio",
+    "Усі проєкти →"
+   ],
+   "items": [
+    {
+     "href": "/proekty/tetris-hall",
+     "img": "img/p/1nzb-w0NOCS1VA-900.webp",
+     "srcset": "/img/p/1nzb-w0NOCS1VA-400.webp 400w, /img/p/1nzb-w0NOCS1VA-900.webp 900w",
+     "alt": "Вітальня — Tetris Hall, проєкт CAS Development",
+     "name": "Tetris Hall",
+     "loc": "Київ · реалізовано"
+    },
+    {
+     "href": "/proekty/linden-penthouse",
+     "img": "img/p/1rJCChE1lDiB_j-900.webp",
+     "srcset": "/img/p/1rJCChE1lDiB_j-400.webp 400w, /img/p/1rJCChE1lDiB_j-900.webp 900w",
+     "alt": "Вітальня — Linden Penthouse, проєкт CAS Development",
+     "name": "Linden Penthouse",
+     "loc": "Київ · 210 м²"
+    },
+    {
+     "href": "/proekty/edelweiss",
+     "img": "img/p/1DL1BY7Tg6L5B5-900.webp",
+     "srcset": "/img/p/1DL1BY7Tg6L5B5-400.webp 400w, /img/p/1DL1BY7Tg6L5B5-900.webp 900w",
+     "alt": "Вітальня — Edelweiss, дизайн-проєкт квартири CAS Development",
+     "name": "Edelweiss",
+     "loc": "Квартира · 108 м²"
+    },
+    {
+     "href": "/proekty/diamond",
+     "img": "img/p/17c1WWHOs1rMHM-900.webp",
+     "srcset": "/img/p/17c1WWHOs1rMHM-400.webp 400w, /img/p/17c1WWHOs1rMHM-900.webp 900w",
+     "alt": "Вітальня — Diamond, проєкт CAS Development",
+     "name": "Diamond",
+     "loc": "Квартира"
+    },
+    {
+     "href": "/proekty/office-chicago",
+     "img": "img/p/11Hotk9uWWN_pE-900.webp",
+     "srcset": "/img/p/11Hotk9uWWN_pE-400.webp 400w, /img/p/11Hotk9uWWN_pE-900.webp 900w",
+     "alt": "Опенспейс офісу — Office Chicago, проєкт CAS Development",
+     "name": "Office Chicago",
+     "loc": "ЖК Chicago, Київ"
+    },
+    {
+     "href": "/proekty/hodos-villa",
+     "img": "img/p/1xskjqBvCXgXuL-900.webp",
+     "srcset": "/img/p/1xskjqBvCXgXuL-400.webp 400w, /img/p/1xskjqBvCXgXuL-900.webp 900w",
+     "alt": "Їдальня — Hodos Villa, проєкт CAS Development",
+     "name": "Hodos Villa",
+     "loc": "Київ · 500 м²"
+    }
+   ]
+  },
+  {
+   "t": "cta",
+   "h2": "Порахувати ремонт квартири",
+   "p": [
+    "Консультація по телефону й попередній кошторис за планом — безкоштовно. Замір — платний, вартість індивідуально."
+   ],
+   "btns": [
+    [
+     "/kalkuliator-remontu",
+     "Розрахувати проєкт",
+     "main"
+    ],
+    [
+     "tel:+380978667755",
+     "Подзвонити"
+    ]
+   ]
+  }
+ ]
+}

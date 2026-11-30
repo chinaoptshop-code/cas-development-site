@@ -285,6 +285,27 @@ html body main>section.xs-spc>.w{max-width:none;padding-inline:0;margin-inline:0
 @media(prefers-reduced-motion:reduce){.xs-cvsp img,.xs-cvsp>a.kb img{transform:none;transition:none}}
 /* простір головних (той самий запит): 5rem телефон / 7rem ПК — з 30.11.2026 це загальна шкала --sp-sec усіх сторінок (:root, site-chrome.v1.css; аудит 29.11.2026) */
 main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem}
+/* Фільтр портфоліо за типом обʼєкта (rich.pfilter, 30.11.2026): радіокнопки-«пігулки» — Tab у групу, ←/→ між типами; без JS — CSS :has() на .pf-g (спільний контейнер фільтра й карток, не main — CLAUDE.md).
+   Тап-ціль — уся пігулка (input на всю площу, прозорий). Без підтримки :has() видно всі проєкти. */
+.xs-pf{--sp-sec:1.75rem}
+.xs-pf+.xs-proj{border-top:0;--sp-sec:2rem}
+.xs-pf .pf{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.xs-pf legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pf-c{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ln,rgba(191,145,72,.3));border-radius:999px;
+ font-size:var(--fs-small);letter-spacing:.02em;color:var(--tx);cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
+.pf-c input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pf-c small{color:var(--mu);font-size:inherit;margin-inline-start:2px}
+.pf-c:hover{border-color:var(--ac,#BF9148)}
+.pf-c:has(input:checked){border-color:var(--ac,#BF9148);color:var(--ac,#BF9148);background:rgba(191,145,72,.1)}
+.pf-c:has(input:focus-visible){outline:2px solid var(--ac,#BF9148);outline-offset:2px}
+.pf-g:has(.pf input[value=flat]:checked) .xs-proj:not([data-k~=flat]),.pf-g:has(.pf input[value=house]:checked) .xs-proj:not([data-k~=house]),
+.pf-g:has(.pf input[value=comm]:checked) .xs-proj:not([data-k~=comm]),.pf-g:has(.pf input[value=land]:checked) .xs-proj:not([data-k~=land]),
+.pf-g:has(.pf input[value=abroad]:checked) .xs-proj:not([data-k~=abroad]),.pf-g:has(.pf input[value=tour]:checked) .xs-proj:not([data-k~=tour]){display:none}
+/* «3D-тур 360°» на картці проєкту — латунна пігулка поруч із «Відкрити →» */
+.xs-ha{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.xs-head a.xs-tour{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--ac,#BF9148);border-radius:999px;white-space:nowrap}
+.xs-head a.xs-tour:hover{text-decoration:none;background:rgba(191,145,72,.1)}
+.xs-tour svg{width:1.15em;height:1.15em;flex:none}
 /* сцена — остання секція головних перед футером (опитування 28.11.2026 «менше порожнечі під сценою»): знизу — менше повітря; низ панелі на телефоні вже
    має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
 main>.hx-home~section.bz{padding-bottom:1.25rem!important} /* !important — загальне правило padding-block секцій main у site-chrome.v1.css має вищу специфічність */

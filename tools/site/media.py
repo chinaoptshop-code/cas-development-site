@@ -25,7 +25,7 @@ TOURS = os.path.join(ROOT, 'tools/tours/tours')
 SLUG = re.compile(r'^[a-z0-9-]+$')
 YT_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 YT_CH = re.compile(r'^https://www\.youtube\.com/(@[A-Za-z0-9_.\-]+|channel/UC[A-Za-z0-9_-]{22})$')
-BLOCKS = re.compile(r'\n?<!--(tour360|tours|yt|soc)-->.*?<!--/\1-->', re.S)
+BLOCKS = re.compile(r'\n?(?:  (?=<!--tourbtn))?<!--(tour360|tourbtn|tours|yt|soc)-->.*?<!--/\1-->', re.S)
 ASSETS = '<link rel="stylesheet" href="/assets/media.v1.css"><script src="/assets/media.v1.js" defer></script>'
 
 T = {
@@ -195,6 +195,12 @@ def apply(s, rel, c, pub=None):
         k = mk.start() if mk else -1
         blk = project_tour(s, slug, lang, bool(pub))
         s = s[:k].rstrip('\n') + blk + '\n' + s[k:] if k >= 0 else insert(s, blk, ('</main>',))
+        # кнопка «Відкрити тур 360°» на першому екрані — під рядком статусу hero (опитування 28.11.2026: «3D-тури помітніше»);
+        # те саме вікно туру, що й постер нижче (media.v1.js, a[data-tour])
+        hp = re.search(r'<div class="w hero"[^>]*>\n  <h1>.*?</h1>\n  <div class="price">.*?</div>', s)
+        if hp:
+            b = (f'\n  <!--tourbtn--><p style="margin:0 0 22px"><a class="btn" href="/tury/{slug}" data-tour>{html.escape(T[lang]["tour_btn"])}</a></p><!--/tourbtn-->')
+            s = s[:hp.end()] + b + s[hp.end():]
     vids = list(c.get('videos') or []) if rel in (c.get('video_pages') or []) else []
     vids = [v for v in vids + extra.get('videos', []) if YT_ID.match(v.get('id', ''))]
     if vids:

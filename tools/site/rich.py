@@ -18,7 +18,12 @@
   cta      — заклик: {"h2"?, "score"?, "p": [...], "btns": [[url, текст, "main"?], ...], "msgs": true?}
   contacts — контакти: {"h2", "p", "rows": [[мітка, текст, href, примітка?], ...], "msgs": true}
   team     — команда: {"h2", "items": [{"h", "role", "p"}], "crew": {"h3", "p", "groups": [{"label", "p", "people": [[імʼя, роль]]}]}}
-  project  — проєкт портфоліо: {"id", "h2", "href", "status", "meta", "p"?, "items": [{"img", "srcset", "alt"}]}
+  project  — проєкт портфоліо: {"id", "h2", "href", "status", "meta", "p"?, "k": [тип, ...]?, "items": [{"img", "srcset", "alt"}]}
+              "k" — типи обʼєкта для фільтра (PF_KEYS: flat, house, comm, land, abroad — лише з даних кейсу); тип "tour" і кнопку
+              «3D-тур» біля «Відкрити →» картка дістає сама, якщо в tools/site/media.json (tour360) є відкритий тур проєкту
+  pfilter  — фільтр портфоліо за типом обʼєкта: {"t": "pfilter"} перед карточками project; підписи — PF_T мовою сторінки,
+              лічильники — pf_counts() (landing.py). Радіокнопки (стрілки ←/→ у групі, Tab), без JS і перезавантаження:
+              приховування — CSS :has() на обгортці .pf-g (landing.py: фільтр + картки project після нього) у sections.v1.css (.xs-pf); без :has() видно всі проєкти
   pmap     — «Карта проєктів» (tools/site/casmap.py)
   brands   — «Бренди, з якими працюємо»: {"t": "brands"} — заголовок мовою сторінки й один ряд назв (BRANDS нижче), що їде сам
               (marquee() у ui-polish.v1.js); на сервісних лендингах — "brands": true у JSON сторінки (landing.py)
@@ -29,7 +34,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSS = 'assets/sections.v1.css'
-TYPES = {'svc', 'covers', 'strip', 'split', 'facts', 'cta', 'contacts', 'team', 'project', 'pmap', 'brands'}
+TYPES = {'svc', 'covers', 'strip', 'split', 'facts', 'cta', 'contacts', 'team', 'project', 'pmap', 'brands', 'pfilter'}
 e = lambda s: html.escape(s, quote=False)
 a = lambda s: html.escape(s, quote=True)
 MDLINK = re.compile(r'\[([^\]]+)\]\((/[^)\s]*|https?://[^)\s]+|tel:[^)\s]+|#[^)\s]*)\)')
@@ -311,16 +316,85 @@ def _wd(c):
     return ' class="wd"' if w / h >= 1.5 else ''
 
 
-def project(x):
+# Фільтр портфоліо і кнопка «3D-тур» на картках (опитування Михайла 28.11.2026: «Портфоліо: фільтр за типом, 3D-тури помітніше»).
+# Типи — лише з даних кейсів (Коротко / casetext.json): квартири, будинки й вілли, комерція (ресторани, офіси, салони, відпочинок),
+# ландшафт (де в кейсі є ділянка чи двір), за кордоном (США, ОАЕ, Туреччина); «з 3D-туром» — з media.json.
+PF_KEYS = ('flat', 'house', 'comm', 'land', 'abroad', 'tour')
+PF_T = {  # легенда (для читачів екрана), «Усі», далі PF_KEYS
+    'uk': ('Тип обʼєкта', 'Усі', 'Квартири', 'Будинки й вілли', 'Комерція', 'Ландшафт', 'За кордоном', 'З 3D-туром'),
+    'ru': ('Тип объекта', 'Все', 'Квартиры', 'Дома и виллы', 'Коммерция', 'Ландшафт', 'За рубежом', 'С 3D-туром'),
+    'en': ('Project type', 'All', 'Apartments', 'Houses & villas', 'Commercial', 'Landscape', 'Abroad', 'With a 3D tour'),
+    'es': ('Tipo de proyecto', 'Todos', 'Pisos', 'Casas y villas', 'Comercial', 'Paisajismo', 'En el extranjero', 'Con tour 3D'),
+    'pl': ('Typ obiektu', 'Wszystkie', 'Mieszkania', 'Domy i wille', 'Komercyjne', 'Krajobraz', 'Za granicą', 'Ze spacerem 3D'),
+    'de': ('Objektart', 'Alle', 'Wohnungen', 'Häuser und Villen', 'Gewerbe', 'Landschaft', 'Ausland', 'Mit 3D-Rundgang'),
+    'fr': ('Type de projet', 'Tous', 'Appartements', 'Maisons et villas', 'Commercial', 'Paysage', 'À l’étranger', 'Avec visite 3D'),
+    'zh': ('项目类型', '全部', '公寓', '住宅与别墅', '商业空间', '景观', '海外', '含360°全景'),
+    'ar': ('نوع المشروع', 'الكل', 'شقق', 'منازل وفلل', 'تجاري', 'تنسيق الحدائق', 'خارج أوكرانيا', 'مع جولة 360°'),
+    'pt': ('Tipo de projeto', 'Todos', 'Apartamentos', 'Casas e moradias', 'Comercial', 'Paisagismo', 'No estrangeiro', 'Com visita 3D'),
+}
+TOUR_T = {'uk': '3D-тур 360°', 'ru': '3D-тур 360°', 'en': '360° tour', 'es': 'Tour 360°', 'pl': 'Spacer 360°', 'de': '360°-Rundgang',
+          'fr': 'Visite 360°', 'zh': '360°全景', 'ar': 'جولة 360°', 'pt': 'Visita 360°'}
+ICO360 = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c-5 0-9 3.1-9 7s4 7 9 7" fill="none" '
+          'stroke="currentColor" stroke-width="1.6"/><path d="M12 19c5 0 9-3.1 9-7s-4-7-9-7" fill="none" stroke="currentColor" stroke-width="1.6" '
+          'stroke-dasharray="2 2.6"/><path d="m9.5 16.5 2.5 2.5-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>')
+_TOURS = {}
+
+
+def tour_of(href, lang='uk'):
+    """Шлях власного туру 360° проєкту мовою сторінки (/[мова/]tury/<slug>) з tools/site/media.json → tour360, або None (тур прихований чи сторінки нема)."""
+    if not _TOURS:
+        import json
+        c = json.load(open(os.path.join(ROOT, 'tools/site/media.json'), encoding='utf-8')).get('tour360') or {}
+        for proj, slug in c.items():
+            f = os.path.join(ROOT, 'tools/tours/tours', f'{slug}.json') if slug else ''
+            if f and os.path.exists(f) and not json.load(open(f, encoding='utf-8')).get('hidden'):
+                _TOURS[proj] = slug
+        _TOURS.setdefault('', '')
+    m = re.search(r'/proekty/([\w-]+)$', href or '')
+    slug = _TOURS.get(m.group(1)) if m else None
+    if not slug:
+        return None
+    pre = '' if lang == 'uk' else lang + '/'
+    return f'/{pre}tury/{slug}' if os.path.exists(os.path.join(ROOT, pre + 'tury', slug + '.html')) else None
+
+
+def pf_keys(x, lang='uk'):
+    return [k for k in x.get('k', []) if k in PF_KEYS] + (['tour'] if tour_of(x.get('href'), lang) else [])
+
+
+def pf_counts(sections, lang='uk'):
+    ps = [x for x in sections if x['t'] == 'project']
+    n = {'all': len(ps)}
+    for x in ps:
+        for k in pf_keys(x, lang):
+            n[k] = n.get(k, 0) + 1
+    return n
+
+
+def pfilter(x, lang='uk'):
+    t = PF_T.get(lang) or PF_T['en']
+    n = x.get('n') or {}
+    chip = lambda v, lab, on='': (f'<label class="pf-c"><input type="radio" name="pf" value="{v}"{on}><span>{e(lab)}'
+                                  + (f' <small>{n[v]}</small>' if n.get(v) else '') + '</span></label>')
+    o = chip('all', t[1], ' checked') + ''.join(chip(k, t[2 + i]) for i, k in enumerate(PF_KEYS) if not n or n.get(k))
+    return f'<section class="xs-pf"><div class="w"><fieldset class="pf"><legend>{e(t[0])}</legend>{o}</fieldset></div></section>\n'
+
+
+def project(x, lang='uk'):
     # «· сторінка проєкту →» у рядку статусу — лише коли біля H2 немає кнопки «Відкрити →»: H2, кнопка й це посилання вели на одну сторінку
     # (Михайло 24.11.2026: «прибирай дублювання»)
     op = '' if x.get('btn') else f' · <a href="{a(x["href"])}">{e(x["open"])}</a>'
     meta = f'<p class="xs-meta"><span class="xs-stat">{e(x["status"])}</span>{e(x["meta"])}{op}</p>'
+    tu = tour_of(x.get('href'), lang)
+    tour = f'<a class="xs-tour" href="{a(tu)}">{ICO360}{e(TOUR_T.get(lang) or TOUR_T["en"])}</a>' if tu else ''
+    acts = (tour + (f'<a href="{a(x["href"])}">{e(x["btn"])}</a>' if x.get('btn') else ''))
     o = (f'<div class="xs-head"><h2><a href="{a(x["href"])}">{e(x["h2"])}</a></h2>'
-         + (f'<a href="{a(x["href"])}">{e(x["btn"])}</a>' if x.get('btn') else '') + '</div>' + meta + ''.join(f'<p>{rich(p)}</p>' for p in x.get('p', [])))
+         + (f'<span class="xs-ha">{acts}</span>' if tour else acts) + '</div>' + meta + ''.join(f'<p>{rich(p)}</p>' for p in x.get('p', [])))
     o += (f'<div class="xs-st" tabindex="0" role="region" aria-label="{a(x["label"])}">'
           + ''.join(f'<a href="{a(x["href"])}"{_wd(c)}>{img(c, None, "(max-width:767px) 60vw, 300px")}</a>' for c in x['items']) + '</div>')
-    return wrap(x, o, 'xs-proj')
+    ks = pf_keys(x, lang)  # типи для фільтра (.xs-pf): <section data-k="flat tour" …>
+    s = wrap(x, o, 'xs-proj')
+    return s.replace('<section ', f'<section data-k="{" ".join(ks)}" ', 1) if ks else s
 
 
 def pmap(x, lang='uk'):
@@ -388,6 +462,8 @@ def render(lang, x):
         return [pmap(x, lang)]
     if x['t'] == 'strip':
         return [strip(x, lang)]
+    if x['t'] in ('project', 'pfilter'):
+        return [globals()[x['t']](x, lang)]
     return [globals()[x['t']](x)]
 
 

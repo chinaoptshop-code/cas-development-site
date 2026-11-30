@@ -494,12 +494,18 @@
    ]
   },
   {
+   "t": "pfilter"
+  },
+  {
    "t": "project",
    "id": "p-yacht-restaurant",
    "h2": "Yacht Restaurant",
    "href": "/ru/proekty/yacht-restaurant",
    "status": "Дизайн-проект",
    "meta": "Ресторан · премиум",
+   "k": [
+    "comm"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Yacht Restaurant",
@@ -627,6 +633,9 @@
    "href": "/ru/proekty/linden-penthouse",
    "status": "Дизайн-проект",
    "meta": "Киев · 210 м²",
+   "k": [
+    "flat"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Linden Penthouse",
@@ -1126,6 +1135,9 @@
    "href": "/ru/proekty/hoda-estate",
    "status": "Дизайн-проект",
    "meta": "Карпаты · 180 м²",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Hoda Estate",
@@ -1379,6 +1391,9 @@
    "href": "/ru/proekty/petrivtsi-house",
    "status": "Дизайн-проект",
    "meta": "Петровцы · 320 м²",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Petrivtsi House",
@@ -1992,6 +2007,10 @@
    "href": "/ru/proekty/usa-house",
    "status": "Дизайн-проект",
    "meta": "США · 420 м²",
+   "k": [
+    "house",
+    "abroad"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: USA House",
@@ -2143,6 +2162,9 @@
    "href": "/ru/proekty/pidgirland",
    "status": "Дизайн-проект",
    "meta": "Киевская обл. · 260 м²",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Pidgirland",
@@ -2576,6 +2598,9 @@
    "href": "/ru/proekty/hodos-villa",
    "status": "Дизайн-проект",
    "meta": "Киев · 500 м²",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Hodos Villa",
@@ -2955,6 +2980,9 @@
    "href": "/ru/proekty/diamond",
    "status": "Дизайн-проект",
    "meta": "Квартира",
+   "k": [
+    "flat"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Diamond",
@@ -3154,6 +3182,9 @@
    "href": "/ru/proekty/edelweiss",
    "status": "Дизайн-проект",
    "meta": "Квартира",
+   "k": [
+    "flat"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Edelweiss",
@@ -3395,6 +3426,10 @@
    "href": "/ru/proekty/yacht-vip",
    "status": "Дизайн-проект",
    "meta": "Особняк · премиум",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Yacht VIP",
@@ -3624,6 +3659,9 @@
    "href": "/ru/proekty/a-frame-house",
    "status": "Дизайн-проект",
    "meta": "Архитектура",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: A-Frame House",
@@ -3697,6 +3735,9 @@
    "href": "/ru/proekty/monpark",
    "status": "Дизайн-проект",
    "meta": "Ресторан и терраса",
+   "k": [
+    "comm"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Monpark",
@@ -3794,6 +3835,9 @@
    "href": "/ru/proekty/yablu-rest",
    "status": "Дизайн-проект",
    "meta": "Ресепшен · отдых · конференции",
+   "k": [
+    "comm"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Yablu Rest",
@@ -3849,6 +3893,10 @@
    "href": "/ru/proekty/smart-villa",
    "status": "Дизайн-проект",
    "meta": "Вилла · 170 м²",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Smart Villa",
@@ -3916,6 +3964,9 @@
    "href": "/ru/proekty/house-150",
    "status": "Дизайн-проект",
    "meta": "Дом · 150 м²",
+   "k": [
+    "house"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: House 150",
@@ -3977,6 +4028,10 @@
    "href": "/ru/proekty/kitana-beach",
    "status": "Дизайн-проект",
    "meta": "Бодрум, Турция · Пляжный комплекс",
+   "k": [
+    "comm",
+    "abroad"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Kitana Beach",
@@ -4110,6 +4165,11 @@
    "href": "/ru/proekty/dubai-villa",
    "status": "Дизайн-проект",
    "meta": "Дубай · Вилла",
+   "k": [
+    "house",
+    "land",
+    "abroad"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Dubai Villa",
@@ -4243,6 +4303,9 @@
    "href": "/ru/proekty/tetris-hall",
    "status": "Реализовано",
    "meta": "",
+   "k": [
+    "flat"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Tetris Hall",
@@ -4364,6 +4427,9 @@
    "href": "/ru/proekty/dolls-salon",
    "status": "Реализовано",
    "meta": "",
+   "k": [
+    "comm"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Dolls Salon",
@@ -4431,6 +4497,9 @@
    "href": "/ru/proekty/office-chicago",
    "status": "Реализовано",
    "meta": "ЖК Chicago, Киев",
+   "k": [
+    "comm"
+   ],
    "open": "страница проекта →",
    "btn": "Открыть →",
    "label": "Фото: Office Chicago",

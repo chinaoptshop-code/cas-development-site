@@ -494,12 +494,18 @@
    ]
   },
   {
+   "t": "pfilter"
+  },
+  {
    "t": "project",
    "id": "p-yacht-restaurant",
    "h2": "Yacht Restaurant",
    "href": "/ar/proekty/yacht-restaurant",
    "status": "مشروع تصميم",
    "meta": "مطعم · فاخر",
+   "k": [
+    "comm"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Yacht Restaurant",
@@ -627,6 +633,9 @@
    "href": "/ar/proekty/linden-penthouse",
    "status": "مشروع تصميم",
    "meta": "كييف · 210 م²",
+   "k": [
+    "flat"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Linden Penthouse",
@@ -1126,6 +1135,9 @@
    "href": "/ar/proekty/hoda-estate",
    "status": "مشروع تصميم",
    "meta": "جبال الكاربات · 180 م²",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Hoda Estate",
@@ -1379,6 +1391,9 @@
    "href": "/ar/proekty/petrivtsi-house",
    "status": "مشروع تصميم",
    "meta": "بيتريفتسي · 320 م²",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Petrivtsi House",
@@ -1992,6 +2007,10 @@
    "href": "/ar/proekty/usa-house",
    "status": "مشروع تصميم",
    "meta": "الولايات المتحدة · 420 م²",
+   "k": [
+    "house",
+    "abroad"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: USA House",
@@ -2143,6 +2162,9 @@
    "href": "/ar/proekty/pidgirland",
    "status": "مشروع تصميم",
    "meta": "منطقة كييف · 260 م²",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Pidgirland",
@@ -2576,6 +2598,9 @@
    "href": "/ar/proekty/hodos-villa",
    "status": "مشروع تصميم",
    "meta": "كييف · 500 م²",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Hodos Villa",
@@ -2955,6 +2980,9 @@
    "href": "/ar/proekty/diamond",
    "status": "مشروع تصميم",
    "meta": "شقة",
+   "k": [
+    "flat"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Diamond",
@@ -3154,6 +3182,9 @@
    "href": "/ar/proekty/edelweiss",
    "status": "مشروع تصميم",
    "meta": "شقة",
+   "k": [
+    "flat"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Edelweiss",
@@ -3395,6 +3426,10 @@
    "href": "/ar/proekty/yacht-vip",
    "status": "مشروع تصميم",
    "meta": "مسكن · فاخر",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Yacht VIP",
@@ -3624,6 +3659,9 @@
    "href": "/ar/proekty/a-frame-house",
    "status": "مشروع تصميم",
    "meta": "العمارة",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: A-Frame House",
@@ -3697,6 +3735,9 @@
    "href": "/ar/proekty/monpark",
    "status": "مشروع تصميم",
    "meta": "مطعم وتراس",
+   "k": [
+    "comm"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Monpark",
@@ -3794,6 +3835,9 @@
    "href": "/ar/proekty/yablu-rest",
    "status": "مشروع تصميم",
    "meta": "استقبال · استجمام · مؤتمرات",
+   "k": [
+    "comm"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Yablu Rest",
@@ -3849,6 +3893,10 @@
    "href": "/ar/proekty/smart-villa",
    "status": "مشروع تصميم",
    "meta": "فيلا · 170 م²",
+   "k": [
+    "house",
+    "land"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Smart Villa",
@@ -3916,6 +3964,9 @@
    "href": "/ar/proekty/house-150",
    "status": "مشروع تصميم",
    "meta": "منزل · 150 م²",
+   "k": [
+    "house"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: House 150",
@@ -3977,6 +4028,10 @@
    "href": "/ar/proekty/kitana-beach",
    "status": "مشروع تصميم",
    "meta": "بودروم، تركيا · منتجع شاطئي",
+   "k": [
+    "comm",
+    "abroad"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Kitana Beach",
@@ -4110,6 +4165,11 @@
    "href": "/ar/proekty/dubai-villa",
    "status": "مشروع تصميم",
    "meta": "دبي · فيلا",
+   "k": [
+    "house",
+    "land",
+    "abroad"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Dubai Villa",
@@ -4243,6 +4303,9 @@
    "href": "/ar/proekty/tetris-hall",
    "status": "منفَّذ",
    "meta": "",
+   "k": [
+    "flat"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Tetris Hall",
@@ -4364,6 +4427,9 @@
    "href": "/ar/proekty/dolls-salon",
    "status": "منفَّذ",
    "meta": "",
+   "k": [
+    "comm"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Dolls Salon",
@@ -4431,6 +4497,9 @@
    "href": "/ar/proekty/office-chicago",
    "status": "منفَّذ",
    "meta": "مجمع شيكاغو السكني، كييف",
+   "k": [
+    "comm"
+   ],
    "open": "صفحة المشروع →",
    "btn": "فتح →",
    "label": "الصور: Office Chicago",
