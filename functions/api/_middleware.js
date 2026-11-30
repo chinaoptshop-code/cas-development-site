@@ -17,7 +17,7 @@
 // Відповіді API: nosniff, заборона фреймів, CSP default-src 'none', no-store — JSON не може стати сторінкою.
 
 const OWN = ['https://cas-develop.com', 'https://www.cas-develop.com'];
-const BIG = { '/api/admin/repo': 31 * 1024 * 1024, '/api/team/upload': 2.3 * 1024 * 1024, '/api/chat/upload': 50 * 1024 * 1024 + 4096, '/api/admin/chat-upload': 10 * 1024 * 1024 + 4096, '/api/bot/chat': 9 * 1024 * 1024, '/api/lead-file': 1.5 * 1024 * 1024 + 4096 };
+const BIG = { '/api/admin/repo': 31 * 1024 * 1024, '/api/team/upload': 2.3 * 1024 * 1024, '/api/chat/upload': 50 * 1024 * 1024 + 4096, '/api/admin/chat-upload': 10 * 1024 * 1024 + 4096, '/api/bot/chat': 9 * 1024 * 1024, '/api/lead-file': 10 * 1024 * 1024 + 4096 };
 const RAW = new Set(['/api/chat/upload', '/api/admin/chat-upload', '/api/lead-file']); // тіло — не JSON (файл чату: відвідувача й людини з адмінки, 29.11.2026; файл до заявки — прототип 01.12.2026)
 const MAX = 64 * 1024;
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);

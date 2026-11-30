@@ -281,7 +281,10 @@ export const r2Cap = env => lim(env).r2CapGB * 1024 ** 3;
 export async function r2Used(env, t = Date.now()) {
   if (!hasR2(env)) return 0;
   if (R2C.t && t - R2C.t < 300000) return R2C.used;
-  const r = await env.DB.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM chat_files WHERE r2_key IS NOT NULL').first();
+  // разом із файлами вікна заявки в R2 (lead_files.r2_key, migrations/0027 — прототип 01.12.2026): одна стеля на все сховище; без таблиці — лише чат
+  let r;
+  try { r = await env.DB.prepare('SELECT (SELECT COALESCE(SUM(size), 0) FROM chat_files WHERE r2_key IS NOT NULL) + (SELECT COALESCE(SUM(size), 0) FROM lead_files WHERE r2_key IS NOT NULL) AS n').first(); }
+  catch { r = await env.DB.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM chat_files WHERE r2_key IS NOT NULL').first(); }
   R2C.t = t; R2C.used = Number(r && r.n) || 0;
   return R2C.used;
 }

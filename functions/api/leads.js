@@ -21,7 +21,7 @@ const GLOBAL_PER_HOUR = 300;
 export const REPLY = { call: 'Дзвінок', telegram: 'Telegram', whatsapp: 'WhatsApp', viber: 'Viber' };
 export const CTIME = { now: 'зараз', m: '10:00–13:00', d: '13:00–17:00', e: '17:00–20:00' };
 const own = (o, k) => (typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null);
-export const windowLines = d => [own(REPLY, d.reply) ? `Як відповісти: ${own(REPLY, d.reply)}` : null, own(CTIME, d.ctime) ? `Зручний час дзвінка: ${own(CTIME, d.ctime)}` : null];
+export const windowLines = d => [own(REPLY, d.reply) ? `Як відповісти: ${own(REPLY, d.reply)}` : null, own(CTIME, d.ctime) ? `${own(REPLY, d.reply) && d.reply !== 'call' ? 'Зручний час' : 'Зручний час дзвінка'}: ${own(CTIME, d.ctime)}` : null]; // месенджер — «Зручний час», дзвінок — «…дзвінка»
 export const BAD_KEY_PER_HOUR = 20; // невірних ключів x-lead-key з однієї адреси на годину (далі 429) — як у /api/bot/*
 const noColumn = e => /no such column|has no column/i.test(String(e && e.message));
 // лише шлях того самого сайту: «/…», не «//host», без схеми, query, hash, пробілів, керівних символів і < > " ' \ ; ≤ 160 символів

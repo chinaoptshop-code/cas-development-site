@@ -32,14 +32,15 @@ await it('reply / ctime — рядками коментаря (CRM, CSV) і в �
   const r = await lead({ phone: '0670007001', reply: 'telegram', ctime: 'd', files: 2 });
   eq(r.status, 200); ok(r.data.ft, 'токен файлів');
   A = await q1('SELECT * FROM orders WHERE number = ?', r.data.number); tok = r.data.ft;
-  ok(/Як відповісти: Telegram/.test(A.comment) && /Зручний час дзвінка: 13:00–17:00/.test(A.comment), A.comment);
+  ok(/Як відповісти: Telegram/.test(A.comment) && /Зручний час: 13:00–17:00/.test(A.comment) && !/Зручний час дзвінка/.test(A.comment), A.comment);
   const tg = bot.calls.filter(c => c.method === 'sendMessage').map(c => c.text).join('\n');
   ok(/Як відповісти: Telegram/.test(tg) && /Прикріплює файлів: 2/.test(tg), 'Telegram: ' + tg.slice(0, 300));
   const r2 = await lead({ phone: '0670007002', reply: '__proto__', ctime: '<b>', files: 99 });
   const B2 = await q1('SELECT comment FROM orders WHERE number = ?', r2.data.number);
   ok(!/Як відповісти|Зручний час/.test(B2.comment || ''), 'сміття не потрапило');
-  const r3 = await lead({ phone: '0670007003', reply: 'call' });
+  const r3 = await lead({ phone: '0670007003', reply: 'call', ctime: 'now' });
   ok(!r3.data.ft, 'без файлів — без токена');
+  ok(/Як відповісти: Дзвінок\nЗручний час дзвінка: зараз/.test((await q1('SELECT comment FROM orders WHERE number = ?', r3.data.number)).comment), 'дзвінок — «Зручний час дзвінка»');
 });
 await it('токен: лише своя заявка, 30 хв; підробка — 403', async () => {
   eq(await checkToken(env, tok), A.id);
@@ -95,6 +96,34 @@ await it('зберігання: 180 днів; файли видаленої на
   await DB.prepare("INSERT INTO lead_files (id, order_id, name, mime, kind, size, data) VALUES ('aaaaaaaaaaaaaaaaaaaaaaaa', 999999, 'x.jpg', 'image/jpeg', 'image', 1, X'00')").run();
   await runLeadFilesCleanup(env);
   eq(await q1("SELECT id FROM lead_files WHERE id = 'aaaaaaaaaaaaaaaaaaaaaaaa'"), null, 'файл заявки, якої вже немає');
+});
+
+describe('Вікно заявки: файли в R2 (binding MEDIA), як у чаті');
+await it('ліміт для вікна: без R2 — 1,5 МБ, з R2 — 10 МБ; GET без запитів до D1', async () => {
+  eq((await call(env, 'GET', '/api/lead-file', { headers: { ip: ip() } })).data, { max: 1.5 * 1024 * 1024, r2: false });
+  const m = new Map(), R2 = { m, async put(k, v) { m.set(k, new Uint8Array(v)); }, async get(k) { return m.has(k) ? { body: m.get(k) } : null; }, async delete(k) { m.delete(k); } };
+  const e2 = { ...env, MEDIA: R2 };
+  await call(e2, 'GET', '/api/lead-file', { headers: { ip: ip() } }); // перший — перерахунок обсягу R2 (як у чаті), далі — кеш у памʼяті 5 хв
+  const sqls = [], prep = DB.prepare.bind(DB);
+  DB.prepare = q => { sqls.push(q); return prep(q); };
+  const g = await call(e2, 'GET', '/api/lead-file', { headers: { ip: ip() } });
+  DB.prepare = prep;
+  eq(g.data, { max: 10 * 1024 * 1024, r2: true });
+  eq(sqls, [], 'повторний показ — без запитів до D1');
+  const r = await call(e2, 'POST', '/api/leads', { body: { phone: '0670007020', files: 2, t_ms: 9000 }, headers: { ip: ip() } });
+  const big = new Uint8Array(5 * 1024 * 1024); big.set([0xff, 0xd8, 0xff, 0xe0]);
+  const u = await call(e2, 'POST', '/api/lead-file', { raw: big, headers: { ip: ip(), 'x-lead-token': r.data.ft, 'x-file-name': 'plan.jpg', 'content-type': 'image/jpeg' } });
+  eq(u.status, 200);
+  const row = await q1('SELECT r2_key, data, size FROM lead_files WHERE id = ?', u.data.id);
+  ok(row.r2_key && row.data == null && row.size === big.length && R2.m.has(row.r2_key), 'у R2, не в D1');
+  eq((await call(e2, 'POST', '/api/lead-file', { raw: new Uint8Array(10 * 1024 * 1024 + 10), headers: { ip: ip(), 'x-lead-token': r.data.ft, 'x-file-name': 'huge.jpg', 'content-type': 'image/jpeg' } })).status, 413);
+  const d = await call(e2, 'GET', '/api/admin/lead-file?id=' + u.data.id, { cookie: ck.OWNER });
+  eq([d.status, d.buf.length], [200, big.length]);
+  ok(/^attachment;/.test(d.headers.get('content-disposition')));
+  eq((await call(env, 'POST', '/api/lead-file', { raw: big, headers: { ip: ip(), 'x-lead-token': r.data.ft, 'x-file-name': 'plan2.jpg', 'content-type': 'image/jpeg' } })).status, 413, 'без R2 — 5 МБ не приймаємо');
+  await DB.prepare("UPDATE lead_files SET created_at = datetime('now', '-181 days') WHERE id = ?").bind(u.data.id).run();
+  await runLeadFilesCleanup(e2);
+  ok(!R2.m.has(row.r2_key) && !(await q1('SELECT 1 FROM lead_files WHERE id = ?', u.data.id)), 'прибирання — і R2, і рядок');
 });
 
 if (process.argv[1] && process.argv[1].endsWith('leadfiles.mjs')) process.exit(report() ? 1 : 0);

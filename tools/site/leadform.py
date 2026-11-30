@@ -427,37 +427,37 @@ def af_js():
 # Поля будує lead-form.v1.js (у HTML сторінок їх немає — бюджет 64 КБ); тексти 10 мов — LW → блок /*lw*/ у lead-form.v1.js (sync_js).
 # rp — «Як відповісти», ro — Дзвінок / Telegram / WhatsApp / Viber (значення call/telegram/whatsapp/viber — REPLY у functions/api/leads.js);
 # tm — «Зручний час» (нейтрально: і для дзвінка, і для месенджера), to — зараз / 10–13 / 13–17 / 17–20 (Пн–Пт 10:00–20:00; now/m/d/e — CTIME там же; строків відповіді не обіцяємо);
-# at — кнопка файлу, ah — підказка під нею: «Надішліть план — попередній кошторис безкоштовно, за 24 години в робочі дні» (Михайло 30.11.2026), rm — «прибрати», big / bad / max — помилки, up — «надсилаємо файли», nf — файли не дійшли.
+# at — кнопка файлу, ah — підказка під нею: «Надішліть план — попередній кошторис безкоштовно, за 24 години в робочі дні» (Михайло 30.11.2026), rm — «прибрати», big / bad / max — помилки ({m} у big — ліміт файлу з GET /api/lead-file: R2 — 10 МБ, D1 — 1,5 МБ), up — «надсилаємо файли», nf — файли не дійшли.
 LW = {
     'uk': dict(rp='Як відповісти', ro=['Дзвінок', 'Telegram', 'WhatsApp', 'Viber'], tm='Зручний час', to=['Зараз', '10–13', '13–17', '17–20'],
-               at='Прикріпити план або фото', ah='Надішліть план — попередній кошторис безкоштовно, за 24 години в робочі дні', rm='Прибрати', big='Файл завеликий (до 1,5 МБ)', bad='Лише фото або PDF',
+               at='Прикріпити план або фото', ah='Надішліть план — попередній кошторис безкоштовно, за 24 години в робочі дні', rm='Прибрати', big='Файл завеликий (до {m} МБ)', bad='Лише фото або PDF',
                max='Не більше 3 файлів', up='Надсилаємо файли…', nf='Файли не надіслано — надішліть їх у Telegram'),
     'ru': dict(rp='Как ответить', ro=['Звонок', 'Telegram', 'WhatsApp', 'Viber'], tm='Удобное время', to=['Сейчас', '10–13', '13–17', '17–20'],
-               at='Прикрепить план или фото', ah='Пришлите план — предварительная смета бесплатно, за 24 часа в рабочие дни', rm='Убрать', big='Файл слишком большой (до 1,5 МБ)', bad='Только фото или PDF',
+               at='Прикрепить план или фото', ah='Пришлите план — предварительная смета бесплатно, за 24 часа в рабочие дни', rm='Убрать', big='Файл слишком большой (до {m} МБ)', bad='Только фото или PDF',
                max='Не больше 3 файлов', up='Отправляем файлы…', nf='Файлы не отправлены — пришлите их в Telegram'),
     'en': dict(rp='How should we reply', ro=['Call', 'Telegram', 'WhatsApp', 'Viber'], tm='Convenient time', to=['Now', '10–13', '13–17', '17–20'],
-               at='Attach a plan or photo', ah='Send a plan — a free preliminary estimate within 24 hours on working days', rm='Remove', big='File is too large (max 1.5 MB)', bad='Photos or PDF only',
+               at='Attach a plan or photo', ah='Send a plan — a free preliminary estimate within 24 hours on working days', rm='Remove', big='File is too large (max {m} MB)', bad='Photos or PDF only',
                max='No more than 3 files', up='Sending files…', nf='Files were not sent — please send them via Telegram'),
     'es': dict(rp='Cómo responderle', ro=['Llamada', 'Telegram', 'WhatsApp', 'Viber'], tm='Hora conveniente', to=['Ahora', '10–13', '13–17', '17–20'],
-               at='Adjuntar plano o foto', ah='Envíe un plano: presupuesto preliminar gratis en 24 horas en días laborables', rm='Quitar', big='Archivo demasiado grande (máx. 1,5 MB)', bad='Solo fotos o PDF',
+               at='Adjuntar plano o foto', ah='Envíe un plano: presupuesto preliminar gratis en 24 horas en días laborables', rm='Quitar', big='Archivo demasiado grande (máx. {m} MB)', bad='Solo fotos o PDF',
                max='No más de 3 archivos', up='Enviando archivos…', nf='No se enviaron los archivos: envíelos por Telegram'),
     'zh': dict(rp='回复方式', ro=['电话', 'Telegram', 'WhatsApp', 'Viber'], tm='方便的时间', to=['现在', '10–13', '13–17', '17–20'],
-               at='附上平面图或照片', ah='发送平面图 — 工作日 24 小时内免费提供初步预算', rm='移除', big='文件过大（最大 1.5 MB）', bad='仅限照片或 PDF',
+               at='附上平面图或照片', ah='发送平面图 — 工作日 24 小时内免费提供初步预算', rm='移除', big='文件过大（最大 {m} MB）', bad='仅限照片或 PDF',
                max='最多 3 个文件', up='正在发送文件…', nf='文件未发送，请通过 Telegram 发送'),
     'pl': dict(rp='Jak odpowiedzieć', ro=['Telefon', 'Telegram', 'WhatsApp', 'Viber'], tm='Dogodna pora', to=['Teraz', '10–13', '13–17', '17–20'],
-               at='Dołącz plan lub zdjęcie', ah='Wyślij plan — wstępny kosztorys bezpłatnie, w 24 godziny w dni robocze', rm='Usuń', big='Plik jest za duży (do 1,5 MB)', bad='Tylko zdjęcia lub PDF',
+               at='Dołącz plan lub zdjęcie', ah='Wyślij plan — wstępny kosztorys bezpłatnie, w 24 godziny w dni robocze', rm='Usuń', big='Plik jest za duży (do {m} MB)', bad='Tylko zdjęcia lub PDF',
                max='Nie więcej niż 3 pliki', up='Wysyłamy pliki…', nf='Nie wysłano plików — prześlij je na Telegramie'),
     'de': dict(rp='Wie sollen wir antworten', ro=['Anruf', 'Telegram', 'WhatsApp', 'Viber'], tm='Passende Zeit', to=['Jetzt', '10–13', '13–17', '17–20'],
-               at='Grundriss oder Foto anhängen', ah='Grundriss senden — vorläufiger Kostenvoranschlag kostenlos, binnen 24 Stunden an Werktagen', rm='Entfernen', big='Datei zu groß (max. 1,5 MB)', bad='Nur Fotos oder PDF',
+               at='Grundriss oder Foto anhängen', ah='Grundriss senden — vorläufiger Kostenvoranschlag kostenlos, binnen 24 Stunden an Werktagen', rm='Entfernen', big='Datei zu groß (max. {m} MB)', bad='Nur Fotos oder PDF',
                max='Höchstens 3 Dateien', up='Dateien werden gesendet…', nf='Dateien nicht gesendet — bitte per Telegram schicken'),
     'fr': dict(rp='Comment vous répondre', ro=['Appel', 'Telegram', 'WhatsApp', 'Viber'], tm='Horaire qui vous convient', to=['Maintenant', '10–13', '13–17', '17–20'],
-               at='Joindre un plan ou une photo', ah='Envoyez un plan : devis préliminaire gratuit sous 24 heures les jours ouvrés', rm='Retirer', big='Fichier trop volumineux (1,5 Mo max.)', bad='Photos ou PDF uniquement',
+               at='Joindre un plan ou une photo', ah='Envoyez un plan : devis préliminaire gratuit sous 24 heures les jours ouvrés', rm='Retirer', big='Fichier trop volumineux ({m} Mo max.)', bad='Photos ou PDF uniquement',
                max='3 fichiers maximum', up='Envoi des fichiers…', nf='Fichiers non envoyés — envoyez-les via Telegram'),
     'pt': dict(rp='Como responder', ro=['Chamada', 'Telegram', 'WhatsApp', 'Viber'], tm='Hora conveniente', to=['Agora', '10–13', '13–17', '17–20'],
-               at='Anexar planta ou foto', ah='Envie uma planta — orçamento preliminar gratuito em 24 horas nos dias úteis', rm='Remover', big='Ficheiro demasiado grande (máx. 1,5 MB)', bad='Apenas fotos ou PDF',
+               at='Anexar planta ou foto', ah='Envie uma planta — orçamento preliminar gratuito em 24 horas nos dias úteis', rm='Remover', big='Ficheiro demasiado grande (máx. {m} MB)', bad='Apenas fotos ou PDF',
                max='No máximo 3 ficheiros', up='A enviar ficheiros…', nf='Os ficheiros não foram enviados — envie-os pelo Telegram'),
     'ar': dict(rp='طريقة الرد', ro=['اتصال', 'Telegram', 'WhatsApp', 'Viber'], tm='الوقت المناسب', to=['الآن', '10–13', '13–17', '17–20'],
-               at='إرفاق مخطط أو صورة', ah='أرسل المخطط — تقدير أولي مجاني خلال 24 ساعة في أيام العمل', rm='إزالة', big='الملف كبير جدًا (حتى 1.5 ميغابايت)', bad='صور أو PDF فقط',
+               at='إرفاق مخطط أو صورة', ah='أرسل المخطط — تقدير أولي مجاني خلال 24 ساعة في أيام العمل', rm='إزالة', big='الملف كبير جدًا (حتى {m} ميغابايت)', bad='صور أو PDF فقط',
                max='3 ملفات كحد أقصى', up='جارٍ إرسال الملفات…', nf='لم تُرسل الملفات — أرسلها عبر Telegram'),
 }
 LW_RX = re.compile(r'/\*lw\*/.*?/\*/lw\*/', re.S)

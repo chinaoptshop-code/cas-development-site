@@ -378,7 +378,7 @@ await check('403 без Google — «Telegram id або номер»', 'CL', '/k
     await p.reload({ waitUntil: 'networkidle' });
     await p.locator(`.kn-card[data-id="${LID}"] b`).first().click();
     await see(p, 'dialog[open] .lfiles', /plan-kvartyry\.pdf/);
-    await see(p, 'dialog[open]', /Як відповісти: Telegram[\s\S]*Зручний час дзвінка: 13:00–17:00/);
+    await see(p, 'dialog[open]', /Як відповісти: Telegram[\s\S]*Зручний час: 13:00–17:00/);
     const hrefs = await p.$$eval('dialog[open] .lfiles a', as => as.map(a => [a.getAttribute('href'), a.hasAttribute('download'), a.textContent]));
     if (hrefs.length !== 2 || !hrefs.every(h => /^\/api\/admin\/lead-file\?id=[0-9a-f]{24}$/.test(h[0]) && h[1])) throw new Error('посилання файлів: ' + JSON.stringify(hrefs));
     if (!hrefs.some(h => h[2].includes('img src=x'))) throw new Error('імʼя файлу не текстом');
