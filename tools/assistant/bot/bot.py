@@ -44,6 +44,7 @@ import capabilities  # noqa: E402  що встановлено на машині
 import local_mode  # noqa: E402  локальний режим, коли Claude недоступний
 import menu  # noqa: E402  команди, постійна клавіатура й inline-кнопки — без моделі (23.11)
 import actions  # noqa: E402  брифінг, ліди, «Так/Ні/Пізніше», reply = дія з обʼєктом — без моделі (29.11)
+import estimate_cmd  # noqa: E402  /кошторис — попередній кошторис лише Михайлу, без Claude (30.11)
 ROUTER = local_mode.Router()
 capabilities.LOG = lambda *a: LOG("[caps]", *a)
 if os.environ.get("ASSISTANT_CAPS_AUTOALLOW") == "1":   # одне місце: локальні інструменти реєстру — у дозволені, платні MCP — геть
@@ -365,6 +366,8 @@ def handle(msg, state):
         send_text(f"Режим: {ROUTER.describe()}.\n/local on — завжди локально, /local off — завжди Claude, /local auto — автоматично."); return
     if text.startswith("/new"):
         state["day"] = ""; state.pop("sid", None); send_text("Нова розмова. Пам'ять збережена, контекст чату очищено."); return
+    if handle_estimate(msg, state):                          # /кошторис … — без Claude, лише Михайлу (30.11)
+        return
     reply_ctx, qid = "", None
     rt = msg.get("reply_to_message") or {}
     if rt and (rt.get("from") or {}).get("id") != OWNER:     # reply на повідомлення помічника (29.11): дія з тим обʼєктом
@@ -455,6 +458,51 @@ def handle(msg, state):
         threading.Thread(target=voice_only, daemon=True).start()
     else:
         deliver(out)
+
+
+def handle_estimate(msg, state):
+    """/кошторис <опис> | фото/PDF плану з підписом «/кошторис …» | голосове з таким підписом;
+    «/кошторис» без опису — чекаю наступне повідомлення 10 хв. True — оброблено (30.11.2026)."""
+    text, cap = msg.get("text") or "", msg.get("caption") or ""
+    gid, groups = msg.get("media_group_id"), state.setdefault("estimate_groups", [])
+    if gid and gid in groups:                                # решта фото того ж альбому — не в Claude
+        LOG("кошторис: ще фото з альбому — пропускаю"); return True
+    arg = estimate_cmd.match(text or cap)
+    waiting = time.time() - float(state.get("estimate_wait") or 0) < estimate_cmd.WAIT_SEC
+    if arg is None:
+        if not waiting:
+            return False
+        if text.startswith("/") or menu.parse(text):         # інша команда чи кнопка — очікування скасовано
+            state.pop("estimate_wait", None); return False
+        arg = text.strip()
+    state.pop("estimate_wait", None)
+    media = next((k for k in ("photo", "document", "voice", "audio") if k in msg), None)
+    if not arg and not media:
+        state["estimate_wait"] = time.time()
+        send_text(estimate_cmd.USAGE); return True
+    plan, desc = None, arg
+    if media == "photo":
+        plan = str(download(msg["photo"][-1]["file_id"], "plan.jpg"))
+    elif media == "document":
+        name = msg["document"].get("file_name") or "plan"
+        if not name.lower().endswith(estimate_cmd.PLAN_EXT):
+            send_text("Для кошторису потрібен план у PDF, PNG чи JPG (або опис текстом)."); return True
+        plan = str(download(msg["document"]["file_id"], name))
+    elif media in ("voice", "audio"):
+        a = msg[media]
+        path = download(a["file_id"], a.get("file_name") or "voice.ogg")
+        heard = estimate_cmd.transcribe(path, REPO / "tools/assistant/bin/transcribe.sh")
+        if not heard and not arg:
+            send_text("Не розібрав голосове — напиши опис текстом: /кошторис …"); return True
+        desc = (arg + " " + heard).strip()
+        if heard:
+            send_text("🎙 Почув: " + heard[:600])
+    if gid:
+        groups.append(gid); del groups[:-20]
+    LOG("кошторис →", (desc or "")[:80], "| план:", bool(plan))
+    remember("Михайло", f"[кошторис] {desc}" + (" + план" if plan else ""))
+    estimate_cmd.start(desc, plan, lambda t: send_text(t), lambda p, c: send_file(p, c), run_background, LOG)
+    return True
 
 
 # Пісні — без Claude й Ollama-відповідей: бот сам запускає пакетний генератор (тексти — локальна модель, музика — ACE-Step).
@@ -848,6 +896,11 @@ def role_of(uid, state):
 
 def handle_external(msg, state):
     in_group = msg["chat"].get("type") in ("group", "supergroup")
+    if estimate_cmd.match(msg.get("text") or msg.get("caption") or "") is not None:   # кошториси — лише Михайлу (30.11)
+        LOG("кошторис: недоступно для", who(msg), "у", msg["chat"].get("id"))
+        if not in_group:
+            send_text("Ця команда недоступна.", msg["chat"]["id"])
+        return
     text = addressed(msg) if in_group else (msg.get("text") or msg.get("caption") or "").strip()
     if text is None:
         return

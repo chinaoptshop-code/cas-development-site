@@ -61,7 +61,7 @@ class ParseTests(MenuBase):
     def test_every_menu_command_has_handler(self):
         listed = {c for c, _ in self.M.COMMANDS}
         self.assertTrue({"today", "tomorrow", "inbox", "tasks", "remind", "money", "mail", "help"} <= listed)
-        for c in listed - {"new", "status"}:              # /new і /status обробляє bot.py, як раніше
+        for c in listed - {"new", "status", "estimate"}:  # /new, /status і /estimate (кошторис, 30.11) обробляє bot.py
             self.assertIn(c, self.M.LOCAL)
         for c, d in self.M.COMMANDS:
             self.assertRegex(c, r"^[a-z0-9_]{1,32}$")
