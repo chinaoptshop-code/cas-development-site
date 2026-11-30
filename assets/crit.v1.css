@@ -466,6 +466,9 @@ main :is(p,li,figcaption) a:not(.btn){overflow-wrap:anywhere}
 @media(max-width:767px){html:root{--fs-small:.8125rem}
 html body :is(.btn,.lq-b){font-size:.875rem}}
 html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]),.pmap,#karta,#faq){padding-block:var(--sp-sec)}
+html body :is(main,main>div[id^="p-"])>section.xs-gls:not(#_){padding-block:1rem}
+html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]),.pmap,#karta,#faq,.xs-gls)+section.xs-gls{margin-top:calc(.5rem - var(--sp-sec))}
+.xs-gl{margin:0}
 #calc .cg{display:grid;gap:16px;max-width:640px}
 #calc .cl{display:block;margin-bottom:6px;font-size:var(--fs-small);color:var(--mu)}
 #calc .ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
