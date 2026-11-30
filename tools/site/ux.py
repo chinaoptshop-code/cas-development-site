@@ -188,7 +188,7 @@ CALC_RX = re.compile(r'\n?\s*<a class="btn ux-calc" href="[^"]*">[^<]*</a>')
 def _tile_ok(sid, body):
     if re.search(r'zayavka|"calc"|kalkulyator', sid) or not re.match(r'\s*(?:<style>.*?</style>\s*)?<h2\b', body, re.S):
         return False
-    return not re.search(r'<form\b|gd-slot|class="bz|data-quiz|class="lq"|href="tel:', body)
+    return not re.search(r'<form\b|gd-slot|class="bz|data-quiz|class="lq"|href="tel:|class="pk pk-v"', body)  # рівні ремонту — ціни видно одразу (28.11.2026), не плиткою
 
 
 def _summary(body):

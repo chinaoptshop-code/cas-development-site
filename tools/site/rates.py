@@ -47,6 +47,11 @@ HOUSE = {
 }
 HOUSE_KEYS = ('box', 'key')  # ключі ставок RATES, які тип будинку замінює
 
+# Рівні ремонту квартири (ПРОТОТИП 30.11.2026, гілка feat/reno-tiers — на сайт лише після «так» власника): ціни — Михайло 29.11.2026, склад — 30.11.2026.
+# Лише Україна, $ за м²: у всіх рівнях роботи + чорнові матеріали (чистові, меблі й техніка — окремо), різниця — складність робіт.
+# Для Європи цін рівнів власник не називав — там рівень не діє, ставка RATES['reno'][1] ($850). Ключ — ?lv=… калькулятора й t у casRate('reno', 0, t).
+RENO_LV = {'base': 550, 'comfort': 650, 'premium': 750}
+
 CONSUMERS = ['assets/calc.v1.js', 'assets/quiz-core.v1.js', 'assets/build-anim.v1.js', 'assets/land-anim.v1.js',
              'assets/resort-plan.v1.js', 'assets/restaurant-anim.v1.js', 'assets/water-house.v1.js']
 FUNC = 'functions/_rates.js'
@@ -56,6 +61,8 @@ RX = re.compile(r'/\*rates\*/.*?/\*/rates\*/', re.S)
 def rate(k, region, t=None):
     """Те саме, що casRate у JS: ставка «від» регіону. Тип будинку t (ключ HOUSE) замінює ставки коробки / під ключ своїми —
     і None теж (за кошторисом); без типу або з невідомим типом — базові RATES."""
+    if k == 'reno' and not region and t in RENO_LV:  # рівень ремонту — лише Україна
+        return RENO_LV[t]
     h = HOUSE.get(t) if t else None
     r = h[k] if h and k in h else RATES.get(k)
     return r[1 if region else 0] if r else None
@@ -76,9 +83,12 @@ def js():
     d = json.dumps(RATES, separators=(',', ':'))
     return ('/*rates*/ /* ЗГЕНЕРОВАНО tools/site/rates.py — ставки CLAUDE.md [Україна, Європа], null — за кошторисом; руками не правити */\n'
             f'var CAS_RATES = {d}, CAS_DMIN = {json.dumps(DMIN)}, CAS_DZ = {json.dumps(list(DESIGN))},\n'
-            f'  CAS_HT = {json.dumps(HOUSE, separators=(",", ":"))}; /* типи будинку: свої ставки коробки / під ключ */\n'
-            '/* ставка регіону: тип будинку t (CAS_HT) замінює ставки коробки / під ключ своїми — і null теж; без типу чи з невідомим — CAS_RATES */\n'
-            'function casRate(k, R, t) { var h = t && Object.prototype.hasOwnProperty.call(CAS_HT, t) ? CAS_HT[t] : null,'
+            f'  CAS_HT = {json.dumps(HOUSE, separators=(",", ":"))}, /* типи будинку: свої ставки коробки / під ключ */\n'
+            f'  CAS_LV = {json.dumps(RENO_LV, separators=(",", ":"))}; /* рівні ремонту квартири — лише Україна */\n'
+            '/* ставка регіону: тип будинку t (CAS_HT) замінює ставки коробки / під ключ своїми — і null теж; рівень ремонту t (CAS_LV) — ставку ремонту лише в Україні;\n'
+            '   без типу чи з невідомим — CAS_RATES */\n'
+            'function casRate(k, R, t) { if (k === \'reno\' && !R && t && Object.prototype.hasOwnProperty.call(CAS_LV, t)) return CAS_LV[t];'
+            ' var h = t && Object.prototype.hasOwnProperty.call(CAS_HT, t) ? CAS_HT[t] : null,'
             ' r = h && Object.prototype.hasOwnProperty.call(h, k) ? h[k] : CAS_RATES[k], v = r ? r[R ? 1 : 0] : null; return typeof v === \'number\' ? v : null; }\n'
             '/* сума рядка: ставка × площа (дизайн — не менше мінімуму), округлена; null — ставки немає (за кошторисом) або площа ≤ 0; t — тип будинку */\n'
             'function casCost(k, R, a, t) { var i = R ? 1 : 0, v = casRate(k, R, t); if (v == null || !(a > 0) || !isFinite(a)) return null;'
@@ -97,8 +107,11 @@ def module():
             f'export const DESIGN = {json.dumps(list(DESIGN))};\n'
             '// типи будинку: свої ставки коробки / під ключ [Україна, Європа] (Михайло 21.11.2026; Європа — ×1,5 за його правилом); null — за кошторисом\n'
             f'export const HOUSE = {json.dumps(HOUSE, separators=(",", ":"))};\n'
-            '// ставка регіону (eu — Європа, ~+50%) або null; t — тип будинку (HOUSE): замінює ставки коробки / під ключ своїми, без типу чи з невідомим — RATES\n'
-            'export const rateOf = (k, eu, t) => { const h = t && Object.hasOwn(HOUSE, t) ? HOUSE[t] : null, r = h && Object.hasOwn(h, k) ? h[k] : (Object.hasOwn(RATES, k) ? RATES[k] : null);'
+            '// рівні ремонту квартири, $ за м² — лише Україна (у Європі — RATES.reno)\n'
+            f'export const RENO_LV = {json.dumps(RENO_LV, separators=(",", ":"))};\n'
+            '// ставка регіону (eu — Європа, ~+50%) або null; t — тип будинку (HOUSE): замінює ставки коробки / під ключ своїми, без типу чи з невідомим — RATES;\n'
+            '// t — рівень ремонту (RENO_LV): ставка ремонту лише в Україні\n'
+            'export const rateOf = (k, eu, t) => { if (k === \'reno\' && !eu && t && Object.hasOwn(RENO_LV, t)) return RENO_LV[t]; const h = t && Object.hasOwn(HOUSE, t) ? HOUSE[t] : null, r = h && Object.hasOwn(h, k) ? h[k] : (Object.hasOwn(RATES, k) ? RATES[k] : null);'
             ' const v = r ? r[eu ? 1 : 0] : null; return typeof v === \'number\' ? v : null; };\n'
             '// сума «від»: ставка × площа (дизайн — не менше мінімуму), округлена; null — ставки немає або площа ≤ 0 (як casCost)\n'
             'export function cost(k, eu, a, t) { const v = rateOf(k, eu, t); if (v == null || !(a > 0) || !Number.isFinite(a)) return null;'

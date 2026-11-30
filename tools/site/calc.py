@@ -287,8 +287,13 @@ def inc(lang):
     lv = lambda n: sep.join(x for x, l in pk if l == n)
     # rl — назви рядків результату «Комплектація з Китаю» та «Інша комерція» (calc.v1.js дописує їх у C.rl: не в конфігу — бюджет HTML);
     # cn — примітка під рядком Китаю при площі < CN_MIN ({m} — ставка меблювання регіону, ставить calc.v1.js)
-    return dict(reno=t['r'], office=t['r'], furn=t['f'], box=t['b'], key=t['k'], arch=t['a'], plan=lv(0), dz='+ ' + lv(1), full='+ ' + lv(2), pay=t['pay'],
-                rl={CN: t['cr'], 'comm': t['co']}, cn=t['cn'].replace('500 ', '500\u00a0'))
+    d = dict(reno=t['r'], office=t['r'], furn=t['f'], box=t['b'], key=t['k'], arch=t['a'], plan=lv(0), dz='+ ' + lv(1), full='+ ' + lv(2), pay=t['pay'],
+             rl={CN: t['cr'], 'comm': t['co']}, cn=t['cn'].replace('500 ', '500\u00a0'))
+    tr = landing.TIERS.get(lang)
+    if tr:  # рівні ремонту квартири (ПРОТОТИП, лише мови з landing.TIERS): n — підпис ряду, k — [ключ, назва], i — склад рівня (що додає до попереднього)
+        li = lambda n: sep.join(x for x, l in tr['items'] if l == n)
+        d['lv'] = dict(n=tr.get('row', 'Рівень'), k=[[k, nm] for nm, k in tr['pk']], i={k: ('+ ' if n else '') + li(n) for n, (_, k) in enumerate(tr['pk'])})
+    return d
 
 
 CI_RX = re.compile(r'/\*calc-i18n\*/.*?/\*/calc-i18n\*/', re.S)
@@ -341,6 +346,21 @@ def house(t):
             f'<div class="seg g2 g3" id="cHt"></div></div>')
 
 
+LV_ITEM = 'reno'  # позиція, якій належить ряд «Рівень» (варіант 'reno' — квартира / будинок; рівні — rates.RENO_LV, лише Україна)
+
+
+def level(lang):
+    """Ряд «Рівень» (ПРОТОТИП 30.11.2026, на сайт — після «так» власника): Базовий / Комфорт / Преміум, один вибір, типово — Базовий.
+    У розмітці — підпис і порожній #cLv (кнопки й «від $…/м²» будує calc.v1.js з CAS_CI lv: бюджет HTML). Видно з ремонтом квартири / будинку
+    в Україні; офіс, комерція чи Європа — ряд невидимий (місце те саме: висота не стрибає). Мова без рівнів — нічого."""
+    import landing
+    tr = landing.TIERS.get(lang)
+    if not tr:
+        return ''
+    return (f'<div role="group" aria-labelledby="cLvL" data-l="{LV_ITEM}"{"" if LV_ITEM in DEFAULT else " hidden"}><span class="cl" id="cLvL">{tr.get("row", "Рівень")}</span>'
+            '<div class="seg g3" id="cLv"></div></div>')
+
+
 def block(lang):
     t = T[lang]
     usd = lambda n: i18n.usd(n, lang)
@@ -365,7 +385,7 @@ def block(lang):
                     f'<small data-nofx{" data-fix" if i == CN else ""}>{tsub(i, ks, d)}</small></button>' for i, ks, d in ITEMS)
     opts = ''.join(f'<div role="group" aria-labelledby="cVL-{i}" data-k="{i}"{"" if i in DEFAULT else " hidden"}><span class="cl" id="cVL-{i}">{tile[i]}</span>'
                    f'<div class="seg g2{" g3" if len(ks) >= 3 else ""}">' + ''.join(f'<button type="button" data-p="{k}" aria-pressed="{on(n == d)}">{var[k]}<small>{vlab(k)}</small></button>'
-                                                    for n, k in enumerate(ks)) + '</div></div>' + (house(t) if i == HT_ITEM else '')
+                                                    for n, k in enumerate(ks)) + '</div></div>' + (house(t) if i == HT_ITEM else '') + (level(lang) if i == LV_ITEM else '')
                    for i, ks, d in ITEMS if len(ks) > 1)
     # пояснення, коли несумісний вибір (XK: «під ключ» ↔ ремонт) змінив іншу позицію: обидва варіанти вже в розмітці (приховані, в одній клітинці сітки) —
     # місце зарезервоване, блок не змінює висоту; data-x — позиція, яку змінили; текст для читача екрана — у #cEx (aria-live), його ставить calc.v1.js

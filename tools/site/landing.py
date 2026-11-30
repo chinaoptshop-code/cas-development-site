@@ -327,6 +327,43 @@ def packages_html(lang):
             '</div></section><!--/cas:packages-->\n')
 
 
+# Три рівні ремонту квартири (ПРОТОТИП 30.11.2026 для знімків власнику — на сайт лише після «так» власника; гілка feat/reno-tiers).
+# Ціни рівнів — Михайло 29.11.2026, склад — Михайло 30.11.2026 («да» на чернетку): в усіх трьох — роботи + чорнові матеріали;
+# чистові матеріали, меблі й техніка — окремо; різниця — у складності робіт. Для Європи цін рівнів немає — лише «від $850/м²».
+# Ставки — rates.RENO_LV (одне джерело з калькулятором); картка показує лише те, що додає до попереднього рівня (як PACKAGES). Лише uk.
+# Розмітка — ті самі .pk-картки, що в пакетах дизайну (+ .pk-v: на телефоні колонкою, не свайпом), без кнопок посеред сторінки.
+TIERS = {
+    'uk': dict(h='Три рівні ремонту квартири',
+               pk=[('Базовий', 'base'), ('Комфорт', 'comfort'), ('Преміум', 'premium')],
+               items=[('стіни під фарбування', 0), ('типові стелі', 0), ('стандартна розкладка плитки й підлоги', 0),
+                      ('приховані двері й плінтус', 1), ('тіньові шви', 1), ('стелі з підсвіткою', 1), ('тепла підлога', 1), ('більше сценаріїв світла', 1),
+                      ('великоформатний керамограніт і камінь', 2), ('декоративні покриття й панелі', 2), ('приховане кондиціонування й вентиляція', 2), ('розумний дім', 2)],
+               plus='Усе з рівня «{}», а також:', frm='від', m2='м²',
+               note='У всіх трьох рівнях — роботи + чорнові матеріали; чистові матеріали, меблі й техніка — окремо, за кошторисом. '
+                    'Різниця — у складності робіт. Для обʼєктів у Європі — від {eu}/м², без поділу на рівні.'),
+}
+
+
+def tiers_html(lang):
+    """Три рівні ремонту квартири: Базовий / Комфорт / Преміум — назва, «від $…/м²» (rates.RENO_LV), що додає до попереднього рівня.
+    Мова без TIERS — порожньо (збірка інших мов не змінюється)."""
+    d = TIERS.get(lang)
+    if not d:
+        return ''
+    import rates
+    cards = ''
+    for i, (name, key) in enumerate(d['pk']):
+        plus = f'<li><b>{e(d["plus"].format(d["pk"][i - 1][0]))}</b></li>' if i else ''
+        yes = plus + ''.join(f'<li>{e(t)}</li>' for t, lvl in d['items'] if lvl == i)
+        cards += (f'<div class="card pk-c"><h3>{e(name)}</h3><p class="pk-p">{d["frm"]} {i18n.usd(rates.RENO_LV[key], lang)}/{d["m2"]}</p>'
+                  f'<ul class="pk-l">{yes}</ul></div>')
+    note = d['note'].format(eu=i18n.usd(rates.RATES['reno'][1], lang))
+    return ('<!--cas:tiers--><section id="rivni"><div class="w">\n' f'  <h2>{e(d["h"])}</h2>\n'
+            f'  <div class="pk pk-v">{cards}</div>\n'
+            f'  <p class="pk-m"><small>{e(note)}</small></p>\n'
+            '</div></section><!--/cas:tiers-->\n')
+
+
 def _prices_cfg(block):
     """Конфіг таблиці цін з уже вставленого блоку ручної сторінки: h2, вступ (з посиланнями) і рядки."""
     import ux
@@ -360,6 +397,8 @@ def sync_manual(generated):
             n = re.sub(r'<!--cas:packages-->.*?<!--/cas:packages-->\n?', lambda x: packages_html(lang), n, flags=re.S)
         if lang in GEO:  # блок «Географія» (посилання на сторінки міст)
             n = re.sub(r'<!--cas:geo:(kyiv|ua|hubs)-->.*?<!--/cas:geo-->\n?', lambda x: geo_html(lang, x.group(1)), n, flags=re.S)
+        if lang in TIERS:  # три рівні ремонту (прототип): маркер <!--cas:tiers-->…<!--/cas:tiers--> на ручній сторінці
+            n = re.sub(r'<!--cas:tiers-->.*?<!--/cas:tiers-->\n?', lambda x: tiers_html(lang), n, flags=re.S)
         if lang in PRICES:  # заголовок і вступ — з наявного блоку, рядки — за ставками в data-est
             n = re.sub(r'<!--cas:prices-->.*?<!--/cas:prices-->\n?', lambda x: prices_html(lang, _prices_cfg(x.group(0))), n, flags=re.S)
         if n != s:
@@ -806,6 +845,8 @@ def main_html(p):
         o.append(budget_html(p['lang'], p['budget']))
     if p.get('prices'):
         o.append(prices_html(p['lang'], p['prices']))
+    if p.get('tiers'):  # три рівні ремонту (прототип, лише uk — TIERS)
+        o.append(tiers_html(p['lang']))
     if p.get('gallery'):
         o += gallery_html(p['lang'], p['gallery'])
     o += (['<section><div class="w">', f'  <h2>{t["steps"]}</h2>',
