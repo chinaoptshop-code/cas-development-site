@@ -200,7 +200,8 @@ class BotRoutingTests(Base):
         self.bot.handle({"text": "/local on"}, state)
         self.bot.handle({"text": "що ти вмієш"}, state)
         self.assertFalse(self.calls.exists())                          # Claude навіть не пробували
-        self.assertIn("локальний режим", self.sent[-1][0].lower())
+        # з 23.11 «що ти вмієш» показує ще й підказку /caps окремим повідомленням — шукаємо в усіх
+        self.assertTrue(any("локальний режим" in t.lower() for t, _ in self.sent), self.sent)
 
 
 # ---------- Ollama ----------

@@ -10,7 +10,7 @@ ASSISTANT_REPO, CLAUDE_BIN, CLAUDE_MODEL, CLAUDE_ALLOWED_TOOLS, CLAUDE_MAX_TURNS
 Локальний режим без Claude (ліміт/підписка/вхід): bot/local_mode.py, змінні ASSISTANT_LOCAL_MODEL, ASSISTANT_OLLAMA_URL,
 ASSISTANT_CLAUDE_RETRY_MIN, ASSISTANT_STATE_DIR; команда /local on|off|auto.
 """
-import json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.parse, datetime, pathlib, shutil, uuid
+import json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error, urllib.parse, datetime, pathlib, shutil, uuid
 
 TOKEN = os.environ.get("ASSISTANT_BOT_TOKEN") or sys.exit("Задайте ASSISTANT_BOT_TOKEN")
 OWNER = int(os.environ.get("ASSISTANT_CHAT_ID") or sys.exit("Задайте ASSISTANT_CHAT_ID (ваш числовий id)"))
@@ -1343,12 +1343,30 @@ def single_instance():
         LOG("уже працює інший екземпляр бота — виходжу"); sys.exit(0)
 
 
+def wait_for_telegram():
+    """01.12: після перезавантаження Mac бот стартує раніше, ніж піднімаються мережа й DNS. getMe падав з
+    «nodename nor servname provided» — процес помирав із трасуванням (27 разів у bot.err), launchd піднімав його
+    знову й знову. Тепер чекаємо мережу тут (пауза 5 → 60 с), один рядок у лог. Відмова самого Telegram
+    (HTTP 401/404 — поганий токен) — одразу падаємо, як і раніше: чекати марно."""
+    n = 0
+    while True:
+        try:
+            return api("getMe")
+        except urllib.error.HTTPError:
+            raise
+        except OSError as e:                      # URLError, таймаут, обрив — мережа ще не готова
+            n += 1
+            if n == 1:
+                LOG("Telegram недоступний на старті — чекаю мережу:", str(e)[:120])
+            time.sleep(min(60, 5 * n))
+
+
 def main():
     MEMORY.mkdir(parents=True, exist_ok=True)
     single_instance()
     state = load_state()
     global ME
-    ME = api("getMe"); LOG(f"бот @{ME['username']} запущено; власник {OWNER}; групи {sorted(GROUPS)}; пам'ять {MEMORY}")
+    ME = wait_for_telegram(); LOG(f"бот @{ME['username']} запущено; власник {OWNER}; групи {sorted(GROUPS)}; пам'ять {MEMORY}")
     sync_commands()
     for t in [t for t in state.get("tasks", {}).values() if t.get("status") == "work"]:
         LOG("продовжую обірвану задачу", t["n"])                # перезапуск бота посеред роботи
