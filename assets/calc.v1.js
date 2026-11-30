@@ -224,12 +224,16 @@ function casCalcInit() {
     if (S[id]) off(id); else ex = on(id);
     excl(ex); calc();
   });
+  /* перерахунок після кадру (INP, як у плиток uxSet): тап одразу міняє лише aria-pressed натиснутої кнопки й сусідів, решту — наступною задачею */
+  var LATER = 0;
+  function later() { if (LATER) return; LATER = 1; requestAnimationFrame(function () { setTimeout(function () { LATER = 0; calc(); }, 0); }); }
   VV.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    var b = e.target.closest('button'), sb, i; if (!b) return;
+    sb = b.parentNode.children; for (i = 0; i < sb.length; i++) sb[i].setAttribute('aria-pressed', String(sb[i] === b));
     if (b.hasAttribute('data-t')) H = casCalcType(C, b.getAttribute('data-t')); /* тип будинку — один вибір */
     else if (b.hasAttribute('data-v')) L = casCalcLv(C, b.getAttribute('data-v')); /* рівень ремонту — один вибір */
-    else { excl(on(b.closest('[data-k]').getAttribute('data-k'), b.getAttribute('data-p'))); calc(); return; }
-    excl(''); calc();
+    else { excl(on(b.closest('[data-k]').getAttribute('data-k'), b.getAttribute('data-p'))); later(); return; }
+    excl(''); later();
   });
   ['cArea', 'cLand'].forEach(function (i) {
     $(i).addEventListener('input', calc); $(i).addEventListener('change', calc);

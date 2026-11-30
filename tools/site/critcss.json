@@ -178,6 +178,8 @@
 ".pk-c .btn",
 ".pk-h",
 ".pk-m",
+".pk-v .pk-c",
+".pk.pk-v",
 ".pk>.pk-c",
 ".rv,.mo-rv",
 ".mo-sr",

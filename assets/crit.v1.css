@@ -231,6 +231,8 @@ details.o-more>*+*{margin-top:12px}
 .pk-c .btn{align-self:flex-start;margin-top:auto}
 .pk-h{display:none;color:var(--mu,#8a837c);font-size:var(--fs-small,.8125rem);margin:-12px 0 12px}
 .pk-m{color:var(--mu,#8a837c);margin:16px 0 0;max-width:62ch}
+.pk-v .pk-c{border-radius:14px}
+@media(max-width:759px){.pk.pk-v{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;padding-bottom:0}}
 @media(max-width:759px){.pk{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding-bottom:10px}
 .pk>.pk-c{scroll-snap-align:start}
 .pk-h{display:block}}
