@@ -177,9 +177,9 @@ function casCalcInit() {
     var ul = $('cRows'); ul.textContent = '';
     labs.forEach(function (l, i) { var li = document.createElement('li'), sp = document.createElement('span'), em = document.createElement('em'), x = res.rows[i], ci = x.v != null && CI[x.key]; sp.textContent = iso(l[0]); em.textContent = iso(l[1]);
       if (ci) { var sm = document.createElement('small'); sm.className = 'ci'; sm.textContent = ci; sp.appendChild(sm); } /* що входить — лише для рядка зі ставкою */
-      if (x.id === 'china' && CI.cn) { var cn = document.createElement('small'), lo = x.a < (C.cm || 300); cn.className = lo ? 'ci' : 'ci gh'; if (!lo) cn.setAttribute('aria-hidden', 'true');
-        cn.textContent = iso(CI.cn.replace('{m}', f(casRate('furn', R)) + '/' + C.m2)); sp.appendChild(cn); } /* Китай: площа < 300 м² — примітка; інакше невидима (місце те саме) */
-      li.appendChild(sp); li.appendChild(em); ul.appendChild(li); });
+      var cn = null, lo; if (x.id === 'china' && CI.cn) { cn = document.createElement('small'); lo = x.a < (C.cm || 300); cn.className = lo ? 'ci' : 'ci gh'; if (!lo) cn.setAttribute('aria-hidden', 'true');
+        cn.textContent = iso(CI.cn.replace('{m}', f(casRate('furn', R)) + '/' + C.m2)); } /* Китай: площа < 300 м² — примітка; інакше невидима (місце те саме) */
+      li.appendChild(sp); li.appendChild(em); if (cn) li.appendChild(cn); ul.appendChild(li); }); /* примітка Китаю — окремим рядком після суми: «за кошторисом» стоїть одразу біля назви, без порожнечі над ним (30.11.2026) */
     ul.hidden = !has; note(notes, !ok && res.est);
     var main = null; ord.forEach(function (id) { if (!main && S[id]) main = id; });
     return { a: a, sq: sq, rows: res.rows, t: labs.map(function (l) { return l[0] + ': ' + l[1]; }).join(' · '), s: st, ok: ok, est: res.est, has: has, n: res.n, main: main };

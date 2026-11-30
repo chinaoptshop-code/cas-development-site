@@ -851,6 +851,7 @@ html body :is(main,main>div[id^="p-"])>section:not([data-c=x],:has(>.w[data-c=x]
 /* «що входить у ціну» під назвою рядка і схеми оплати під сумою (опитування 28.11.2026; тексти — CAS_CI у calc.v1.js); рядок оплати стоїть завжди — без ремонту / будівництва невидимий (висота та сама) */
 #calc .sum li span{flex:1 1 14rem;min-width:0}#calc .sum li .ci{display:block;margin-top:2px;font-size:var(--fs-small);line-height:1.35;opacity:.8}
 #calc .sum li .ci.gh{visibility:hidden} /* примітка Китаю при площі ≥ 300 м²: невидима, місце лишається (calc.v1.js) */
+#calc .sum li>.ci{flex:1 1 100%;margin-top:0} /* примітка Китаю — під назвою й сумою на всю ширину рядка (30.11.2026) */
 #calc .sum #cPay{color:var(--tx)}#calc .sum #cPay.gh{visibility:hidden}
 
 /* ── Широкі екрани (Михайло 03.11.2026: «щоб усе читабельно було на різних девайсах»). Флюїдний масштаб:
