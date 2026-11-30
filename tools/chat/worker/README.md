@@ -141,12 +141,17 @@ python3 tools/chat/worker/run.py --usage     # витрачено сьогодн
    Інші: `CHAT_POLL` (4 с), `CHAT_PARALLEL` (2), `CHAT_LOCK` (180 с), `CHAT_MAX_FILE_MB`, `CHAT_FILE_TIMEOUT`, `CHAT_TMP`, `CHAT_DEBUG`; ліміти — розділ «Ліміти» вище.
 4. Самоперевірка: `python3 tools/chat/worker/run.py --selftest` — таблиця «можливість / стан / що є / що поставити» (API ping, модель, формати, голос, календар).
 5. Сухий прогін: `python3 tools/chat/worker/run.py --once --dry` — забирає чергу й друкує відповіді, нічого не надсилаючи (розмови повертаються в чергу).
-6. Служба: `tools/chat/worker/install.sh` → `com.cas.chatworker` (KeepAlive), журнал `~/Library/Logs/cas-chat/worker.log`.
+6. Служба: `tools/chat/worker/install.sh` → `com.cas.chatworker` (KeepAlive), журнал `~/Library/Logs/cas-chat/worker.log`;
+   той самий скрипт ставить і **тік розкладу CRM** `com.cas.tick` (StartInterval 300 — кожні 5 хв, `tick.py`, журнал `tick.log`):
+   один `POST /api/bot/tick` з тим самим `LEADBOT_KEY`, таймаут 30 с, код виходу 0 / 1 (2 — немає ключа). Сайт робить звичайний прохід
+   розкладу (SLA заявок 15 хв, «без дії», касання, зведення о 10:00, звіт о 20:45, нагадування клієнтам, задачі, чат, кошик) — той самий
+   раннер, що й `lead-sla` (`functions/_tick.js`). Частіше ніж раз на 4 хв — `{"skipped": true}`. GitHub Actions `lead-sla.yml` — запасний.
+   Перевірка вручну: `python3 tools/chat/worker/tick.py` → `ok sla.sent=0` (або `skipped`).
 7. Перевірка: відкрити `https://cas-develop.com/` на телефоні → кружечок бота поруч із кружечком дзвінка (на ПК — іконка чату в ряду месенджерів) → написати «Ремонт квартири 60 м², скільки?»,
    прикласти план (PDF/DXF) і кошторис (xlsx), записати голосове. Відповідь — за кілька секунд (файли й голос — довше, «друкує…»).
    Розмова видна в `/kabinet/admin` → «Чат»; handoff — сповіщення в Telegram.
 
-Вимкнути: `tools/chat/worker/install.sh --remove` (або `launchctl unload ~/Library/LaunchAgents/com.cas.chatworker.plist`).
+Вимкнути: `tools/chat/worker/install.sh --remove` (обидві служби; або `launchctl unload ~/Library/LaunchAgents/com.cas.chatworker.plist` / `com.cas.tick.plist`).
 Через 3 хв без пінгу сайт сам показує відвідувачам «помічник офлайн — залиште номер».
 
 ## Дані
