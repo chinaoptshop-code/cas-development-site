@@ -1197,6 +1197,8 @@ def apply(s, rel):
         s = re.sub(r',\s*"url":\s*"https://cas-develop\.com/(?:[a-z]{2}/)?ozdoba(?:[/?#][^"]*)?"', '', s)
     import ux  # іконки заголовків, згортання довгих блоків, бейдж «Анімація реалізації» (tools/site/ux.py)
     s = ux.apply(s, rel)
+    import pricenow  # «ціни видно одразу» під hero сторінок послуг (ПРОТОТИП 01.12.2026, tools/site/pricenow.py)
+    s = pricenow.apply(s, rel)
     s = has_marks(s)
     import sharp  # різкі фото: srcset з усіх ширин і sizes під реальний слот (tools/site/sharp.py)
     s = sharp.apply(s, rel)

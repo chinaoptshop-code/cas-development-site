@@ -34,7 +34,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSS = 'assets/sections.v1.css'
-TYPES = {'svc', 'covers', 'strip', 'split', 'facts', 'cta', 'contacts', 'team', 'project', 'pmap', 'brands', 'pfilter'}
+TYPES = {'how', 'svc', 'covers', 'strip', 'split', 'facts', 'cta', 'contacts', 'team', 'project', 'pmap', 'brands', 'pfilter'}
 e = lambda s: html.escape(s, quote=False)
 a = lambda s: html.escape(s, quote=True)
 MDLINK = re.compile(r'\[([^\]]+)\]\((/[^)\s]*|https?://[^)\s]+|tel:[^)\s]+|#[^)\s]*)\)')
@@ -174,6 +174,17 @@ def svc_icons(x):
                      # ціна лише в $ (Михайло 24.11.2026: «де перекреслив залиш ціну лише в долларах»): data-nofx — fx.py не дописує «(≈ …)»
                      + (f'<p class="xs-pr"><span data-nofx>{e(c["price"])}</span></p>' if c.get('price') else '') + '</div></article>')
     return wrap(x, head(x) + f'<div class="xs-si" style="--n:{len(cards)}">' + ''.join(cards) + '</div>', 'xs-svc xs-svi')
+
+
+# «Як ми працюємо» на головних (ПРОТОТИП 01.12.2026, гілка feat/home-how-0112 — на сайт лише після «так» власника; опитування 28.11.2026:
+# «додати короткий блок „Як ми працюємо“»): 5 кроків одним рядком — іконка зі спрайта, назва й короткий підпис (без абзаців); ПК — ряд,
+# телефон — компактний список. Факти — лише з CLAUDE.md (консультація по телефону безкоштовна; замір — без «безкоштовно»; ±5 % — лише якщо робимо ми;
+# договір — і дистанційно; своя команда; фотозвіти в кабінеті; гарантія 12 міс.); строків не називаємо. Секція {"t": "how", "h2", "items": [[іконка, назва, підпис], …]}.
+def how(x):
+    sp = _sprite()
+    li = ''.join(f'<li><svg class="xs-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="{sp}#{k}"/></svg>'
+                 f'<span><b>{e(h)}</b><small>{e(sub)}</small></span></li>' for k, h, sub in x['items'])
+    return wrap(x, head(x) + f'<ol class="xs-how" style="--n:{len(x["items"])}">{li}</ol>', 'xs-hw')
 
 
 def svc(x):

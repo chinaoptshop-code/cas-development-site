@@ -310,3 +310,16 @@ main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem
    має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
 main>.hx-home~section.bz{padding-bottom:1.25rem!important} /* !important — загальне правило padding-block секцій main у site-chrome.v1.css має вищу специфічність */
 @media(min-width:768px){main>.hx-home~section.bz{padding-bottom:2.5rem!important}}
+/* «Як ми працюємо» (ПРОТОТИП 01.12.2026, rich.how, feat/home-how-0112 — на сайт після «так» власника): 5 кроків одним рядком без абзаців;
+   ПК — ряд рівних колонок з номером кроку, телефон — компактний список «іконка · назва й підпис»; RTL — дзеркально (логічні властивості) */
+.xs-how{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;counter-reset:hw}
+.xs-how li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.875rem;min-width:0;counter-increment:hw}
+.xs-how .xs-ico{width:1.75rem;height:1.75rem}
+.xs-how b{display:block;font-family:var(--fh);font-weight:600;font-size:1.0625rem;line-height:1.25}
+.xs-how small{display:block;color:var(--mu,#938c84);font-size:var(--fs-small,.8125rem);line-height:1.35;margin-top:.125rem}
+@media(min-width:768px){
+  .xs-how{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:1.25rem}
+  .xs-how li{grid-template-columns:none;align-content:start;align-items:start;gap:.625rem;padding-top:1rem;border-top:1px solid var(--ln,rgba(191,145,72,.3))}
+  .xs-how li::before{content:counter(hw,decimal-leading-zero);font-size:.75rem;letter-spacing:.08em;color:var(--ac,#BF9148)}
+  .xs-how .xs-ico{width:2.25rem;height:2.25rem}
+}

@@ -167,7 +167,7 @@ def block(lang, scene, compact, tier=0, mat='', var='new', cfg=None):
 # де ставимо: перед «Як працюємо», інакше перед «Гарантіями», квізом чи формою; на головній — перед «Наші проєкти»
 HOW = re.compile(r'<section(?: style="[^"]*")?><div class="w"(?: data-c="\w")?(?: data-xs="[^"]*")?>\s*<h(?:2|3 class="xh")(?: data-i="\w+")?>(?:Як працюємо|Как (?:мы )?работаем|How we work|Cómo trabajamos|Jak pracujemy|So arbeiten wir|Wie wir arbeiten|Comment nous travaillons|Notre méthode|工作流程|合作流程|我们如何工作|كيف نعمل|طريقة عملنا)</h[23]>')  # плитка: назва — h3.xh (ux._tile_h3, 30.11.2026)
 ANCHORS = ('<!--cas:guarantees-->', '<!--quiz-->', '<section id="zayavka"')
-HOME = ('<section class="proj-covers"', '<section class="pcarousel"', '<section class="xs-covers"', '<section id="zayavka"')  # головні з простою каруселлю під hero (24.11.2026) — сцена після «Що ми робимо», перед формою
+HOME = ('<section class="xs-hw"', '<section class="proj-covers"', '<section class="pcarousel"', '<section class="xs-covers"', '<section id="zayavka"')  # головні з простою каруселлю під hero (24.11.2026) — сцена після «Що ми робимо», перед формою; «Як ми працюємо» (прототип 01.12.2026, xs-hw) — після сцени: перед головними — сцена
 
 
 GO_RX = re.compile(r'\n?\s*<a class="btn bz-go" href="#build-anim">[^<]*</a>')

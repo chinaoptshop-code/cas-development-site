@@ -1250,3 +1250,9 @@ main .hero[data-xh] .btns>.btn:first-child{background:var(--ac,#BF9148)}
 /* ghost: посилання-заклик зі стрілкою */
 main .sc-more{font-size:var(--bt-fs);font-weight:var(--bt-fw)}
 html body .scf a.scf-cta{font-size:var(--bt-fs);font-weight:var(--bt-fw);min-height:var(--bt-h)}
+/* «Ціни видно одразу» (ПРОТОТИП 01.12.2026, tools/site/pricenow.py — на сайт після «так» власника): компактний відкритий рядок цін «від» одразу під hero сторінок послуг */
+html body main>section.pnow{padding-block:1rem 0!important} /* !important — загальне правило padding-block секцій main має вищу специфічність (#karta у :not) */
+.pn-r{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.pn-r li{display:inline-flex;align-items:baseline;gap:.375rem;padding:.5rem .875rem;border:1px solid var(--ln,rgba(191,145,72,.3));border-radius:999px;font-size:var(--fs-small,.8125rem)}
+.pn-r span{color:var(--mu,#938c84)}
+.pn-r b{font-family:var(--fh);font-weight:600;color:var(--ac,#BF9148)}
