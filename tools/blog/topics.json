@@ -1862,5 +1862,17 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "osveshchenie-ofisa-rabochie-zony",
+  "title": "Освещение офиса: трековые системы, рассеянный свет и рабочие зоны",
+  "keyword": "освещение офиса",
+  "service": [
+   "/ru/dizayn-ofisa-kiev",
+   "Дизайн офиса"
+  ],
+  "pair": "osvitlennia-ofisu-robochi-zony",
+  "status": "published"
  }
 ]
