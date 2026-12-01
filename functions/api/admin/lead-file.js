@@ -1,4 +1,4 @@
-// GET /api/admin/lead-file?id=<24 hex> — файл заявки з вікна заявки (ПРОТОТИП 01.12.2026; functions/_leadfiles.js).
+// GET /api/admin/lead-file?id=<24 hex> — файл заявки з вікна заявки (01.12.2026; functions/_leadfiles.js).
 // Лише працівникам, що бачать цю заявку (ті самі права й видимість, що список CRM: visible() у crm.js); завжди вкладенням
 // (fileResponse чату: attachment, nosniff, CSP sandbox, no-store) — файл не відкривається як сторінка сайту.
 import { bad } from '../../_lib.js';

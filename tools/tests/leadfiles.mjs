@@ -1,4 +1,4 @@
-// Вікно заявки (ПРОТОТИП 01.12.2026, гілка feat/lead-window-0112; рішення власника з опитування 28.11.2026): «як відповісти», «зручний час дзвінка»
+// Вікно заявки (схвалено власником 01.12.2026; рішення власника з опитування 28.11.2026): «як відповісти», «зручний час дзвінка»
 // і файли до заявки (functions/api/leads.js, functions/api/lead-file.js, functions/api/admin/lead-file.js, functions/_leadfiles.js, migrations/0027).
 // Запускається з run.mjs (спільний звіт); окремо: node tools/tests/leadfiles.mjs. Номери й імена — вигадані.
 import { addClient, bot, call, describe, eq, freshDB, it, login, makeEnv, ok, report } from './harness.mjs';

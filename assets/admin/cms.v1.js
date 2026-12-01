@@ -1059,7 +1059,7 @@
           (r.ref_host ? '<p class="full muted">Зовнішнє джерело: <b>' + esc(r.ref_src || r.ref_host) + '</b></p>' : '') +
           (r.ref_path ? '<p class="full muted">Сторінка-джерело: <a href="https://cas-develop.com' + esc(r.ref_path) + '" target="_blank" rel="noopener">' + esc(r.ref_path) + ' ↗</a></p>' : '') +
           (what(r) ? '<p class="full">' + esc(what(r)) + '</p>' : '') + (r.comment ? '<p class="full muted" style="white-space:pre-wrap">' + esc(r.comment) + '</p>' : '') +
-          // файли з вікна заявки (прототип 01.12.2026): завжди вкладенням з /api/admin/lead-file (та сама видимість, що в списку); імена — лише текстом
+          // файли з вікна заявки (схвалено 01.12.2026): завжди вкладенням з /api/admin/lead-file (та сама видимість, що в списку); імена — лише текстом
           (r.files && r.files.length ? '<p class="full lfiles">📎 ' + r.files.map(function (f) { return '<a href="/api/admin/lead-file?id=' + encodeURIComponent(f.id) + '" download>' + esc(f.name) + '</a> <span class="muted">' + Math.max(1, Math.round((f.size || 0) / 1024)) + ' КБ</span>'; }).join(' · ') + '</p>' : '') +
           (r.kind === 'lead' ? offerBlock(r) : '') +
           (r.kind === 'order' ? '<p class="full muted">Сума замовлення: ' + money(r.total) + (r.on_request ? ' + ' + r.on_request + ' поз. за запитом' : '') + ' · оплата: ' + esc(r.payment) + (r.delivery ? ' · ' + esc(r.delivery) : '') + '</p>' : '')

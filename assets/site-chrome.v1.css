@@ -1106,7 +1106,7 @@ html body dialog.fdl:not([open]){display:none}
   html body dialog.fdl[open]{animation:fdlBg .22s ease-out}
 }
 @keyframes fdlIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-/* вікно заявки — необовʼязкові поля (ПРОТОТИП 01.12.2026, feat/lead-window-0112; поля будує lead-form.v1.js): «Як відповісти», «Зручний час дзвінка» — чипи design kit
+/* вікно заявки — необовʼязкові поля (схвалено власником 01.12.2026; поля будує lead-form.v1.js): «Як відповісти», «Зручний час дзвінка» — чипи design kit
    (--chip-h 44 px, 13 px, вибраний — латунна заливка), «Прикріпити план або фото» — контурна кнопка-рядок; компактно: вікно не має ставати довгим */
 .lf-x{display:grid;gap:.75rem;margin:.25rem 0 0}
 .lf-g{display:grid;gap:.375rem;min-width:0}

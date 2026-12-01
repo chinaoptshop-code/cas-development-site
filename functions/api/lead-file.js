@@ -1,4 +1,4 @@
-// POST /api/lead-file — файл до щойно надісланої заявки з вікна заявки (ПРОТОТИП 01.12.2026; опис — functions/_leadfiles.js).
+// POST /api/lead-file — файл до щойно надісланої заявки з вікна заявки (01.12.2026; опис — functions/_leadfiles.js).
 // Тіло — сирі байти (виняток RAW у functions/api/_middleware.js, як /api/chat/upload); Origin — лише свого сайту (middleware).
 // Заголовки: x-lead-token (ft з відповіді /api/leads), x-file-name (encodeURIComponent), content-type — підказка.
 // → {ok, id, name, size}; 403 — без вірного токена; 409 — уже 3 файли; 413 — більше ліміту (R2 — 10 МБ, D1 — 1,5 МБ); 415 — не фото / PDF або сигнатура не та; 429 — ліміт з адреси.

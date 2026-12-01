@@ -310,7 +310,7 @@ main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem
    має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
 main>.hx-home~section.bz{padding-bottom:1.25rem!important} /* !important — загальне правило padding-block секцій main у site-chrome.v1.css має вищу специфічність */
 @media(min-width:768px){main>.hx-home~section.bz{padding-bottom:2.5rem!important}}
-/* «Як ми працюємо» (ПРОТОТИП 01.12.2026, rich.how, feat/home-how-0112 — на сайт після «так» власника): 5 кроків одним рядком без абзаців;
+/* «Як ми працюємо» (схвалено власником 01.12.2026, rich.how): 5 кроків одним рядком без абзаців;
    ПК — ряд рівних колонок з номером кроку, телефон — компактний список «іконка · назва й підпис»; RTL — дзеркально (логічні властивості) */
 .xs-how{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;counter-reset:hw}
 .xs-how li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.875rem;min-width:0;counter-increment:hw}

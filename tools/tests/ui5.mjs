@@ -366,7 +366,7 @@ await check('«Персонал» без Google — поля пошти нема
 });
 await check('403 без Google — «Telegram id або номер»', 'CL', '/kabinet/admin', 402, 'light', async p => { await see(p, '#nost .nost', /Telegram id або номер/); if (/пошту Google/.test(await p.textContent('#nost'))) throw new Error('Google'); });
 
-// вікно заявки (прототип 01.12.2026): заявка з «як відповісти», «зручний час» і файлами — у картці CRM; імʼя файлу з розміткою — лише текстом
+// вікно заявки (01.12.2026): заявка з «як відповісти», «зручний час» і файлами — у картці CRM; імʼя файлу з розміткою — лише текстом
 {
   const lr = await call(env, 'POST', '/api/leads', { body: { phone: '0670009911', name: 'Клієнт вікна', service: 'Ремонт квартири', reply: 'telegram', ctime: 'd', files: 2, t_ms: 9000 }, headers: { ip: '10.78.0.1' } });
   const JPGB = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300)]), PDFB = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(300)]);

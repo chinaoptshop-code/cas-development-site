@@ -245,7 +245,7 @@ export async function onRequestGet({ request, env }) {
   const S = await staffMap(env);
   const rows = [];
   for (const o of results) rows.push(await shapeRow(o, x, S));
-  // файли з вікна заявки (migrations/0027, прототип 01.12.2026): лише метадані; байти — /api/admin/lead-file?id= (та сама видимість)
+  // файли з вікна заявки (migrations/0027, 01.12.2026): лише метадані; байти — /api/admin/lead-file?id= (та сама видимість)
   const FL = await filesOf(env, rows.filter(r => r.kind === 'lead').map(r => r.id));
   for (const r of rows) if (FL[r.id]) r.files = FL[r.id];
   if (csvOut) {

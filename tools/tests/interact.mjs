@@ -588,7 +588,7 @@ await test('форма: порожній телефон не надсилаєт�
   const b = JSON.parse(posts.at(-1).body); must(/380671234567|0671234567/.test(b.phone), 'телефон не в заявці');
   must(b.service, 'немає service');
 });
-// Вікно заявки, необовʼязкові поля (ПРОТОТИП 01.12.2026, feat/lead-window-0112): «як відповісти» (типово — дзвінок, один вибір), «зручний час» (можна зняти),
+// Вікно заявки, необовʼязкові поля (схвалено власником 01.12.2026): «як відповісти» (типово — дзвінок, один вибір), «зручний час» (можна зняти),
 // до 3 файлів (лише фото / PDF); у заявку — reply, ctime, files; файли — після 2xx окремими запитами з токеном; кнопка відправки на 402×874 — у першому екрані шторки
 for (const [path, w] of [['/remont-kvartyr-kyiv', 402], ['/remont-kvartyr-kyiv', 1440], ['/ar/', 402]]) await test('вікно заявки: як відповісти, зручний час, файли — компактно, у заявку, файли після 2xx', path, w, async p => {
   posts = []; apiStatus = 200;
@@ -920,7 +920,10 @@ const cSendEsc = async (p, ms = 300) => { await p.click('#cSend'); await p.waitF
 const cTile = (p, k) => p.locator(`#cIt [data-k="${k}"]`), cNum = s => +String(s).replace(/\D/g, '');
 const cOn = async (p, k) => (await cTile(p, k).getAttribute('aria-pressed')) === 'true';
 const cOnly = async (p, ...ks) => { for (const k of ['design', 'reno', 'furn', 'build', 'arch', 'land', 'china']) if ((await cOn(p, k)) !== ks.includes(k)) await cTile(p, k).click(); await p.waitForTimeout(150); };
-const cVar = async (p, k, v) => { await p.click(`#cV [data-k="${k}"] [data-p="${v}"]`); await p.waitForTimeout(100); };
+// тап по уточненнях #cV перераховує після кадру (later() у calc.v1.js: rAF → setTimeout 0, INP) — чекаємо саме цей перерахунок, а не фіксовану паузу:
+// наш rAF ставиться в чергу після rAF later(), тож його setTimeout виконається після calc() (на повільному Chrome фіксовані 100 мс читали старий результат)
+const cSettle = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => r(true)), 0))));
+const cVar = async (p, k, v) => { await p.click(`#cV [data-k="${k}"] [data-p="${v}"]`); await cSettle(p); };
 await test('калькулятор: 0 → «—», дизайн для 10 м² — мінімум $2 500, величезна площа обмежена', '/kalkuliator-remontu', 402, async p => {
   const set = async v => { await p.fill('#cArea', v); await p.dispatchEvent('#cArea', 'input'); await p.waitForTimeout(150); return p.textContent('#cSum'); };
   const nb = s => s.replace(/[\u00a0\u202f]/g, ' ');
@@ -1472,7 +1475,7 @@ await test('калькулятор, посилання ?k=: старе знач�
 // Тип будинку (Михайло 21.11.2026): ряд #cHt [data-t] під «Коробка / Під ключ», видно лише з «Будівництвом будинку»; один вибір, типово «ще не визначились»
 // (базові $600 / $1 100). Ставки типів — Михайло 21.11.2026 (rates.HOUSE): каркасний деревʼяний 350 / 950 (Європа 550 / 1 500), СІП 300 / 750 (450 / 1 200);
 // тип без ставки («за кошторисом») у даних сайту немає — для цього шляху ФІКСТУРА: null у CAS_HT сторінки тесту.
-const cType = async (p, t) => { await p.click(`#cHt [data-t="${t}"]`); await p.waitForTimeout(120); };
+const cType = async (p, t) => { await p.click(`#cHt [data-t="${t}"]`); await cSettle(p); };
 const cTypeOn = p => p.locator('#cHt [aria-pressed="true"]').evaluateAll(b => b.map(x => x.getAttribute('data-t')));
 const cNb = s => s.replace(/[  ]/g, ' ');
 const cDigits = async p => (await p.textContent('#cSum')).replace(/\D/g, '');
@@ -1505,7 +1508,7 @@ await test('калькулятор, рівень ремонту: Базовий 
   let a = await box();
   must(a.shown && a.n === 3 && JSON.stringify(a.on) === '["base"]' && a.minH >= 44 && (await cDigits(p)) === String(60 * 550), 'типово — Базовий, $550: ' + JSON.stringify(a));
   const h0 = a.h;
-  await p.click('#cLv [data-v="comfort"]'); await p.waitForTimeout(150); a = await box();
+  await p.click('#cLv [data-v="comfort"]'); await cSettle(p); a = await box();
   let rows = cNb(await p.locator('#cRows li').allTextContents().then(x => x.join(' | ')));
   must(JSON.stringify(a.on) === '["comfort"]' && (await cDigits(p)) === String(60 * 650) && /Ремонт квартири \/ будинку · Комфорт · 60 м² × \$650\/м²/.test(rows) && /приховані двері й плінтус/.test(rows), 'Комфорт: ' + rows);
   must(cNb(await cTile(p, 'reno').locator('small').textContent()) === 'від $650/м²', 'плитка ремонту — ставка рівня');
