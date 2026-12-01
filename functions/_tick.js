@@ -11,6 +11,7 @@ import { runChatCleanup, runChatNotices } from './_chat.js';
 import { runIdle, runMonthly, runOffhours, runTouches, runWeekly } from './_leads.js';
 import { runPurge } from './_del.js';
 import { runLeadFilesCleanup } from './_leadfiles.js';
+import { runRelayCleanup } from './_tgrelay.js';
 
 const WEBHOOK_CHECK_S = 6 * 3600;
 export const TICK_GAP = 240; // с: не частіше ніж раз на 4 хв
@@ -29,6 +30,8 @@ export async function runTick(env, request, now, origin, { mark = true } = {}) {
   for (const [k, f] of [['offhours', runOffhours], ['idle', runIdle], ['touches', runTouches], ['weekly', runWeekly], ['monthly', runMonthly], ['purge', runPurge], ['files', runLeadFilesCleanup]]) {
     try { leads[k] = await f(env, now); } catch (e) { console.log('leads ' + k, e && e.message); leads[k] = { error: true }; }
   }
+  let relay;
+  try { relay = await runRelayCleanup(env, now); } catch (e) { console.log('tg relay', e && e.message); relay = { error: true }; }
   let webhook = null;
   const t = Math.floor(Date.now() / 1000);
   const last = await env.DB.prepare("SELECT value FROM settings WHERE key = 'tg_webhook_checked'").first();
@@ -40,7 +43,7 @@ export async function runTick(env, request, now, origin, { mark = true } = {}) {
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('tg_webhook_checked', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1").bind(String(t)).run();
   }  // мітка реального проходу (один запис): Mac mini в ці ж 4 хв не запускає раннер повторно
   if (mark) try { await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('tick_last', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1").bind(String(Math.floor(Date.now() / 1000))).run(); } catch (e) { console.log('tick mark', e && e.message); }
-  return { sla, report, nudges, tasks, chat, leads, webhook };
+  return { sla, report, nudges, tasks, chat, leads, relay, webhook };
 }
 
 // Відповідь /api/bot/tick — лише лічильники: числа й прапорці як є, списки → кількість, рядки — лише службові статуси (ok, set, foreign…).
