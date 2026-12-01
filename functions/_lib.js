@@ -51,7 +51,8 @@ export function same(a, b) {
   return r === 0;
 }
 
-async function secret(env) {
+// секрет підписів сайту: змінна SESSION_SECRET або випадковий рядок, що один раз генерується й живе в D1 (settings.session_secret)
+export async function secret(env) {
   if (env.SESSION_SECRET) return env.SESSION_SECRET;
   const row = await env.DB.prepare("SELECT value FROM settings WHERE key='session_secret'").first();
   if (row) return row.value;

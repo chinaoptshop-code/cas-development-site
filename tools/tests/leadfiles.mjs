@@ -49,6 +49,12 @@ await it('токен: лише своя заявка, 30 хв; підробка 
   eq((await up(null, 'a.jpg', JPG)).status, 403);
   eq((await up('1.2.3', 'a.jpg', JPG)).status, 403);
   const other = await fileToken({ ...env, SESSION_SECRET: 'other' }, A.id);
+  // без SESSION_SECRET ключ — секрет із D1 (settings.session_secret), а не стале значення: токен, підписаний «dev», не проходить
+  const bare = { ...env, SESSION_SECRET: '' };
+  const real = await fileToken(bare, A.id);
+  eq(await checkToken(bare, real), A.id);
+  ok((await env.DB.prepare("SELECT value FROM settings WHERE key = 'session_secret'").first()).value.length >= 32, 'секрет згенеровано в D1');
+  eq(await checkToken(bare, await fileToken({ ...env, SESSION_SECRET: 'dev' }, A.id)), 0, 'токен зі сталим ключем «dev» — ні');
   eq((await up(other, 'a.jpg', JPG)).status, 403, 'чужий ключ');
 });
 await it('типи: фото й PDF з вірною сигнатурою; HTML / SVG / «jpg» з HTML усередині — 415; > 1,5 МБ — 413; 4-й файл — 409', async () => {
