@@ -1862,5 +1862,17 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "mebel-iz-kitaya-dlya-restorana-i-otelya",
+  "title": "Мебель из Китая для ресторана или отеля: как заказать партией",
+  "keyword": "мебель из китая для ресторана",
+  "service": [
+   "/ru/komplektatsiya-pod-klyuch-kiev",
+   "Комплектация под ключ"
+  ],
+  "pair": "mebli-z-kytaiu-dlia-restoranu-hotelu",
+  "status": "published"
  }
 ]
