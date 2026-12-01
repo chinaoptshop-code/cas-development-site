@@ -22,7 +22,7 @@
 | ru/portfolio.html | main | 216.8 | 24.0 | 0.0 | 0.6 | 0 | 1890 |
 | ar/portfolio.html | main | 216.2 | 23.5 | 0.0 | 0.6 | 0 | 1881 |
 | es/portfolio.html | main | 207.3 | 22.8 | 0.0 | 0.6 | 0 | 1883 |
-| pt/portfolio.html | main | 207.0 | 22.8 | 0.0 | 0.6 | 0 | 1882 |
+| pt/portfolio.html | main | 207.0 | 22.9 | 0.0 | 0.6 | 0 | 1882 |
 | fr/portfolio.html | main | 206.1 | 22.8 | 0.0 | 0.6 | 0 | 1882 |
 | pl/portfolio.html | main | 205.5 | 22.8 | 0.0 | 0.6 | 0 | 1884 |
 | zh/portfolio.html | main | 204.4 | 23.3 | 0.0 | 0.6 | 0 | 1881 |
@@ -174,7 +174,7 @@
 | ozdoba/torsher-kolona-zi-svitlovym-tsylindrom-17.html | other | 58.0 | 15.6 | 32.1 | 0.8 | 14 | 344 |
 | ozdoba/torsher-konsolnyi-z-chervonym-abazhurom-580.html | other | 58.0 | 15.5 | 32.1 | 0.8 | 14 | 340 |
 | ozdoba/vanna-okremostoiacha-akrylova-chorna-matova-z-138.html | other | 58.0 | 15.6 | 32.1 | 0.8 | 14 | 337 |
-| ozdoba/vanna-okremostoiacha-zi-shtuchnoho-kameniu-bila-139.html | other | 58.0 | 15.5 | 32.1 | 0.8 | 14 | 336 |
+| ozdoba/vanna-okremostoiacha-zi-shtuchnoho-kameniu-bila-139.html | other | 58.0 | 15.6 | 32.1 | 0.8 | 14 | 336 |
 | ozdoba/zamok-elektronnyi-hotelnyi-z-rfid-kartkoiu-538.html | other | 58.0 | 15.6 | 32.1 | 0.8 | 14 | 337 |
 | ozdoba/zmishuvach-dlia-rakovyny-nastinnyi-brashovana-latun-150.html | other | 58.0 | 15.5 | 32.1 | 0.8 | 14 | 338 |
 | ozdoba/biokamin-nastilnyi-betonnyi-kruhlyi-513.html | other | 57.9 | 15.5 | 32.1 | 0.8 | 14 | 339 |
@@ -223,7 +223,7 @@
 | ozdoba/knopka-zmyvu-dlia-instaliatsii-brashovane-zoloto-157.html | other | 57.8 | 15.5 | 32.1 | 0.8 | 14 | 336 |
 | ozdoba/konsol-pid-nakladni-rakovyny-masyv-29.html | other | 57.8 | 15.6 | 32.1 | 0.8 | 14 | 341 |
 | ozdoba/krislo-kokon-pidvisne-na-stiitsi-180.html | other | 57.8 | 15.6 | 32.1 | 0.8 | 14 | 336 |
-| ozdoba/krislo-ofisne-erhonomichne-sitka-z-pidholivnykom-92.html | other | 57.8 | 15.5 | 32.1 | 0.8 | 14 | 337 |
+| ozdoba/krislo-ofisne-erhonomichne-sitka-z-pidholivnykom-92.html | other | 57.8 | 15.6 | 32.1 | 0.8 | 14 | 337 |
 | ozdoba/kylymok-dlia-vannoi-makhrovyi-hotelnyi-reliefnyi-530.html | other | 57.8 | 15.5 | 32.1 | 0.8 | 14 | 338 |
 | ozdoba/lampa-nastilna-hryb-keramika-15.html | other | 57.8 | 15.6 | 32.1 | 0.8 | 14 | 343 |
 | ozdoba/lizhko-z-masyvu-iasenia-na-latunnykh-416.html | other | 57.8 | 15.5 | 32.1 | 0.8 | 14 | 339 |
@@ -527,7 +527,7 @@
 | en/apartment-renovation-cost.html | land | 42.0 | 10.8 | 0.3 | 2.2 | 1 | 576 |
 | blog/remont-kukhni-pid-kliuch-z-choho-pochaty.html | article | 41.9 | 12.5 | 0.0 | 0.6 | 0 | 406 |
 | dyzain-hotelu-kyiv.html | land | 41.9 | 12.9 | 0.0 | 0.6 | 0 | 460 |
-| dyzain-interieru-po-vsomu-svitu.html | land | 41.9 | 10.2 | 0.0 | 0.6 | 0 | 472 |
+| dyzain-interieru-po-vsomu-svitu.html | land | 41.9 | 10.3 | 0.0 | 0.6 | 0 | 472 |
 | ru/dizayn-gostinitsy-kiev.html | land | 41.9 | 12.8 | 0.0 | 0.6 | 0 | 460 |
 | ru/stoimost-remonta-ofisa-kiev.html | land | 41.9 | 11.3 | 0.0 | 0.6 | 0 | 475 |
 | blog/dyzain-malenkoi-kvartyry-zberihannia.html | article | 41.8 | 11.1 | 0.0 | 0.6 | 0 | 426 |
@@ -558,7 +558,7 @@
 | blog/remont-kvartyry-pechersk-staryi-fond.html | article | 40.6 | 10.7 | 0.0 | 0.6 | 0 | 400 |
 | es/precio-reforma-piso.html | land | 40.6 | 10.5 | 0.0 | 2.3 | 0 | 531 |
 | proekty/yacht-restaurant.html | land | 40.6 | 8.7 | 1.9 | 0.6 | 0 | 355 |
-| de/wohnungsrenovierung-kosten.html | land | 40.5 | 10.6 | 0.0 | 2.2 | 0 | 532 |
+| de/wohnungsrenovierung-kosten.html | land | 40.5 | 10.7 | 0.0 | 2.2 | 0 | 532 |
 | blog/dyzain-ofisu-z-choho-pochaty.html | article | 40.4 | 11.9 | 0.0 | 0.6 | 0 | 417 |
 | en/about.html | land | 40.4 | 10.6 | 0.0 | 0.6 | 0 | 537 |
 | ar/resort-turnkey.html | land | 40.3 | 10.1 | 0.0 | 3.6 | 0 | 475 |
@@ -655,9 +655,9 @@
 | ru/avtorskiy-i-tehnicheskiy-nadzor-kiev.html | land | 36.9 | 9.4 | 0.0 | 0.6 | 0 | 438 |
 | ru/remont-kvartiry-zhk-bulvar-fontanov.html | land | 36.9 | 9.4 | 0.0 | 0.6 | 0 | 426 |
 | avtorskyi-i-tekhnichnyi-nahliad-kyiv.html | land | 36.8 | 9.4 | 0.0 | 0.6 | 0 | 438 |
-| proekty/house-150.html | land | 36.8 | 8.6 | 1.9 | 0.6 | 0 | 344 |
+| proekty/house-150.html | land | 36.8 | 8.5 | 1.9 | 0.6 | 0 | 344 |
 | remont-kvartyry-zhk-bulvar-fontaniv.html | land | 36.8 | 9.4 | 0.0 | 0.6 | 0 | 426 |
-| remont-kvartyry-zhk-podil-hrad.html | land | 36.8 | 9.5 | 0.0 | 0.6 | 0 | 426 |
+| remont-kvartyry-zhk-podil-hrad.html | land | 36.8 | 9.6 | 0.0 | 0.6 | 0 | 426 |
 | ru/dom-iz-gazobloka-pod-klyuch-kiev.html | land | 36.8 | 9.6 | 0.0 | 0.6 | 0 | 421 |
 | ru/remont-kvartiry-zhk-nordica-residence.html | land | 36.8 | 9.4 | 0.0 | 0.6 | 0 | 425 |
 | ru/remont-kvartiry-zhk-podol-grad.html | land | 36.8 | 9.6 | 0.0 | 0.6 | 0 | 426 |
@@ -684,7 +684,7 @@
 | remont-kvartyry-zhk-respublika.html | land | 36.3 | 9.4 | 0.0 | 0.6 | 0 | 424 |
 | ru/remont-kommercheskih-pomeshcheniy-kiev.html | land | 36.3 | 8.9 | 0.0 | 0.6 | 0 | 445 |
 | ru/remont-kvartiry-zhk-montreal-house.html | land | 36.3 | 9.3 | 0.0 | 0.6 | 0 | 426 |
-| ru/remont-kvartiry-zhk-respublika.html | land | 36.3 | 9.3 | 0.0 | 0.6 | 0 | 424 |
+| ru/remont-kvartiry-zhk-respublika.html | land | 36.3 | 9.4 | 0.0 | 0.6 | 0 | 424 |
 | zh/online-site-control.html | land | 36.3 | 9.7 | 0.0 | 0.6 | 0 | 639 |
 | ar/house-interior-design.html | land | 36.2 | 9.0 | 0.0 | 0.6 | 0 | 471 |
 | en/restaurant-design.html | land | 36.2 | 9.8 | 0.0 | 2.5 | 0 | 497 |
@@ -807,7 +807,7 @@
 | ar/business-fit-out.html | land | 33.2 | 10.1 | 0.0 | 0.6 | 0 | 389 |
 | ar/hotel-design.html | land | 33.2 | 8.4 | 0.0 | 0.6 | 0 | 425 |
 | dyzain-i-remont-khmelnytskyi.html | land | 33.2 | 9.9 | 0.0 | 0.6 | 0 | 355 |
-| fr/architecture-interieur-maison.html | land | 33.2 | 8.6 | 0.0 | 0.6 | 0 | 471 |
+| fr/architecture-interieur-maison.html | land | 33.2 | 8.7 | 0.0 | 0.6 | 0 | 471 |
 | remont-kukhni-kyiv.html | land | 33.2 | 8.7 | 0.0 | 0.6 | 0 | 428 |
 | ru/dizayn-i-remont-hmelnitskiy.html | land | 33.2 | 9.8 | 0.0 | 0.6 | 0 | 355 |
 | zh/interior-design-worldwide.html | land | 33.2 | 9.1 | 0.0 | 0.6 | 0 | 455 |
@@ -893,7 +893,7 @@
 | ru/dizayn-i-remont-borispol.html | land | 32.0 | 8.5 | 0.0 | 0.6 | 0 | 356 |
 | ru/dizayn-i-remont-chernigov.html | land | 32.0 | 8.5 | 0.0 | 0.6 | 0 | 355 |
 | ru/dizayn-i-remont-kropivnitskiy.html | land | 32.0 | 8.5 | 0.0 | 0.6 | 0 | 353 |
-| ar/design-renovation-boiarka.html | land | 31.9 | 8.2 | 0.0 | 0.6 | 0 | 397 |
+| ar/design-renovation-boiarka.html | land | 31.9 | 8.3 | 0.0 | 0.6 | 0 | 397 |
 | ar/design-renovation-vasylkiv.html | land | 31.9 | 8.2 | 0.0 | 0.6 | 0 | 399 |
 | dyzain-i-remont-boryspil.html | land | 31.9 | 8.6 | 0.0 | 0.6 | 0 | 356 |
 | dyzain-i-remont-cherkasy.html | land | 31.9 | 8.7 | 0.0 | 0.6 | 0 | 353 |
@@ -946,7 +946,7 @@
 | ar/design-renovation-lutsk.html | land | 31.6 | 8.2 | 0.0 | 0.6 | 0 | 395 |
 | ar/design-renovation-obukhiv.html | land | 31.6 | 8.2 | 0.0 | 0.6 | 0 | 398 |
 | ar/shop-showroom-design.html | land | 31.6 | 7.9 | 0.0 | 0.6 | 0 | 398 |
-| ar/timber-house.html | land | 31.6 | 8.1 | 0.0 | 0.6 | 0 | 409 |
+| ar/timber-house.html | land | 31.6 | 8.2 | 0.0 | 0.6 | 0 | 409 |
 | dyzain-i-remont-poltava.html | land | 31.6 | 8.4 | 0.0 | 0.6 | 0 | 353 |
 | dyzain-i-remont-zhytomyr.html | land | 31.6 | 8.4 | 0.0 | 0.6 | 0 | 354 |
 | en/hotel-design-fit-out.html | land | 31.6 | 9.9 | 0.0 | 0.6 | 0 | 434 |
@@ -980,7 +980,7 @@
 | es/reforma-piso-novopecherski-lypky.html | land | 31.2 | 8.2 | 0.0 | 0.6 | 0 | 409 |
 | fr/renovation-appartement-bulvar-fontaniv.html | land | 31.2 | 8.2 | 0.0 | 0.6 | 0 | 410 |
 | fr/renovation-appartement-maxima-residence.html | land | 31.2 | 8.1 | 0.0 | 0.6 | 0 | 409 |
-| fr/renovation-appartement-rusaniv-residence.html | land | 31.2 | 8.1 | 0.0 | 0.6 | 0 | 409 |
+| fr/renovation-appartement-rusaniv-residence.html | land | 31.2 | 8.2 | 0.0 | 0.6 | 0 | 409 |
 | fr/renovation-appartement-taryan-towers.html | land | 31.2 | 8.2 | 0.0 | 0.6 | 0 | 410 |
 | fr/renovation-haut-de-gamme.html | land | 31.2 | 8.3 | 0.0 | 0.6 | 0 | 431 |
 | pl/generalny-wykonawca.html | land | 31.2 | 8.6 | 0.0 | 0.6 | 0 | 450 |
@@ -1089,7 +1089,7 @@
 | referalna-prohrama.html | land | 30.5 | 7.8 | 0.0 | 0.6 | 0 | 367 |
 | ar/townhouse-renovation.html | land | 30.4 | 7.7 | 0.0 | 0.6 | 0 | 383 |
 | de/wohnungsrenovierung-a136-highlight-tower.html | land | 30.4 | 8.0 | 0.0 | 0.6 | 0 | 412 |
-| de/wohnungsrenovierung-nordica-residence.html | land | 30.4 | 8.0 | 0.0 | 0.6 | 0 | 410 |
+| de/wohnungsrenovierung-nordica-residence.html | land | 30.4 | 8.1 | 0.0 | 0.6 | 0 | 410 |
 | de/wohnungsrenovierung-taryan-towers.html | land | 30.4 | 8.1 | 0.0 | 0.6 | 0 | 411 |
 | de/wohnungsrenovierung-triiinity.html | land | 30.4 | 8.2 | 0.0 | 0.6 | 0 | 412 |
 | en/apartment-renovation-novyi-avtohraf.html | land | 30.4 | 7.9 | 0.0 | 0.6 | 0 | 419 |
@@ -1133,7 +1133,7 @@
 | pl/projektowanie-wnetrz-neoklasyka.html | land | 30.1 | 8.2 | 0.0 | 0.6 | 0 | 440 |
 | pl/remont-mieszkania-edeldorf-hills.html | land | 30.1 | 8.4 | 0.0 | 0.6 | 0 | 411 |
 | pl/remont-mieszkania-maxima-residence.html | land | 30.1 | 8.2 | 0.0 | 0.6 | 0 | 411 |
-| pl/remont-mieszkania-taryan-towers.html | land | 30.1 | 8.3 | 0.0 | 0.6 | 0 | 412 |
+| pl/remont-mieszkania-taryan-towers.html | land | 30.1 | 8.4 | 0.0 | 0.6 | 0 | 412 |
 | pt/design-remodelacao-irpin.html | land | 30.1 | 8.1 | 0.0 | 0.6 | 0 | 403 |
 | pt/espacos-comerciais-chave-na-mao.html | land | 30.1 | 9.4 | 0.0 | 0.6 | 0 | 390 |
 | ar/design-implementation.html | land | 30.0 | 7.8 | 0.0 | 0.6 | 0 | 386 |
@@ -1186,14 +1186,14 @@
 | fr/suivi-de-chantier.html | land | 29.7 | 7.9 | 0.0 | 0.6 | 0 | 408 |
 | pl/faq.html | land | 29.7 | 9.9 | 0.0 | 0.6 | 0 | 361 |
 | pl/remont-mieszkania-hvardiiskyi.html | land | 29.7 | 8.2 | 0.0 | 0.6 | 0 | 411 |
-| pl/remont-mieszkania-respublika.html | land | 29.7 | 8.2 | 0.0 | 0.6 | 0 | 412 |
+| pl/remont-mieszkania-respublika.html | land | 29.7 | 8.1 | 0.0 | 0.6 | 0 | 412 |
 | pt/design-escritorio-open-space.html | land | 29.7 | 7.9 | 0.0 | 0.6 | 0 | 415 |
 | pt/design-hoteis.html | land | 29.7 | 8.1 | 0.0 | 0.6 | 0 | 426 |
 | pt/design-remodelacao-ivano-frankivsk.html | land | 29.7 | 7.9 | 0.0 | 0.6 | 0 | 398 |
 | pt/design-remodelacao-penthouse.html | land | 29.7 | 7.8 | 0.0 | 0.6 | 0 | 400 |
 | pt/equipa-de-obras.html | land | 29.7 | 7.7 | 0.0 | 0.6 | 0 | 414 |
 | de/gewerbe-schluesselfertig.html | land | 29.6 | 9.4 | 0.0 | 0.6 | 0 | 392 |
-| de/holzrahmenhaus.html | land | 29.6 | 8.0 | 0.0 | 0.6 | 0 | 414 |
+| de/holzrahmenhaus.html | land | 29.6 | 8.1 | 0.0 | 0.6 | 0 | 414 |
 | en/turnkey-furnishing.html | land | 29.6 | 7.8 | 0.0 | 0.6 | 0 | 405 |
 | es/diseno-reforma-irpin.html | land | 29.6 | 8.1 | 0.0 | 0.6 | 0 | 403 |
 | es/supervision-de-obra.html | land | 29.6 | 7.8 | 0.0 | 0.6 | 0 | 412 |
@@ -1323,7 +1323,7 @@
 | zh/premium-interior-design.html | land | 29.0 | 8.4 | 0.0 | 0.6 | 0 | 431 |
 | de/innenarchitektur-renovierung-kropywnyzkyj.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 398 |
 | de/innenarchitektur-renovierung-tschernihiw.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 399 |
-| de/innenarchitektur-renovierung-uschhorod.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 398 |
+| de/innenarchitektur-renovierung-uschhorod.html | land | 28.9 | 8.0 | 0.0 | 0.6 | 0 | 398 |
 | de/open-space-bueroplanung.html | land | 28.9 | 7.9 | 0.0 | 0.6 | 0 | 416 |
 | de/penthouse-design-renovierung.html | land | 28.9 | 7.8 | 0.0 | 0.6 | 0 | 401 |
 | en/penthouse-design-renovation.html | land | 28.9 | 7.5 | 0.0 | 0.6 | 0 | 407 |
@@ -1343,11 +1343,11 @@
 | de/innenarchitektur-renovierung-browary.html | land | 28.8 | 7.9 | 0.0 | 0.6 | 0 | 401 |
 | en/renovation-construction-europe.html | land | 28.8 | 7.5 | 0.0 | 0.6 | 0 | 410 |
 | en/services.html | land | 28.8 | 7.3 | 0.0 | 0.6 | 0 | 402 |
-| es/casa-de-madera.html | land | 28.8 | 7.7 | 0.0 | 0.6 | 0 | 410 |
+| es/casa-de-madera.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 410 |
 | es/diseno-reforma-chernivtsi.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 396 |
 | es/diseno-reforma-poltava.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 396 |
 | es/diseno-reforma-ternopil.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 397 |
-| es/diseno-reforma-vasylkiv.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 401 |
+| es/diseno-reforma-vasylkiv.html | land | 28.8 | 7.9 | 0.0 | 0.6 | 0 | 401 |
 | es/diseno-reforma-vyshhorod.html | land | 28.8 | 7.8 | 0.0 | 0.6 | 0 | 399 |
 | es/diseno-reforma-zhytomyr.html | land | 28.8 | 7.9 | 0.0 | 0.6 | 0 | 396 |
 | fr/maison-modulaire.html | land | 28.8 | 7.9 | 0.0 | 0.6 | 0 | 408 |
@@ -1389,7 +1389,7 @@
 | de/innenarchitektur-renovierung-schytomyr.html | land | 28.6 | 7.9 | 0.0 | 0.6 | 0 | 397 |
 | de/innenarchitektur-renovierung-ternopil.html | land | 28.6 | 7.8 | 0.0 | 0.6 | 0 | 398 |
 | de/innenarchitektur-renovierung-tscherkassy.html | land | 28.6 | 7.9 | 0.0 | 0.6 | 0 | 398 |
-| de/innenarchitektur-renovierung-wyschhorod.html | land | 28.6 | 7.8 | 0.0 | 0.6 | 0 | 400 |
+| de/innenarchitektur-renovierung-wyschhorod.html | land | 28.6 | 7.9 | 0.0 | 0.6 | 0 | 400 |
 | de/porenbetonhaus.html | land | 28.6 | 7.8 | 0.0 | 0.6 | 0 | 404 |
 | en/commercial-renovation.html | land | 28.6 | 7.2 | 0.0 | 0.6 | 0 | 424 |
 | en/design-renovation-bila-tserkva.html | land | 28.6 | 7.6 | 0.0 | 0.6 | 0 | 408 |
@@ -1512,7 +1512,7 @@
 | de/kontakt.html | land | 27.8 | 7.7 | 0.0 | 0.6 | 0 | 357 |
 | en/design-renovation-lutsk.html | land | 27.8 | 7.5 | 0.0 | 0.6 | 0 | 403 |
 | es/disenador-interiores.html | land | 27.8 | 7.2 | 0.0 | 0.6 | 0 | 399 |
-| fr/conception-maison.html | land | 27.8 | 7.1 | 0.0 | 0.6 | 0 | 398 |
+| fr/conception-maison.html | land | 27.8 | 7.2 | 0.0 | 0.6 | 0 | 398 |
 | fr/cuisines-placards-sur-mesure.html | land | 27.8 | 7.3 | 0.0 | 0.6 | 0 | 395 |
 | fr/renovation-cuisine.html | land | 27.8 | 7.2 | 0.0 | 0.6 | 0 | 401 |
 | fr/renovation-maison-de-ville.html | land | 27.8 | 7.5 | 0.0 | 0.6 | 0 | 384 |
@@ -1526,10 +1526,10 @@
 | zh/house-reconstruction.html | land | 27.8 | 8.1 | 0.0 | 0.6 | 0 | 422 |
 | zh/timber-frame-house.html | land | 27.8 | 8.2 | 0.0 | 0.6 | 0 | 412 |
 | de/neubauwohnung-ausbau.html | land | 27.7 | 7.3 | 0.0 | 0.6 | 0 | 403 |
-| fr/gros-oeuvre-appartement.html | land | 27.7 | 7.4 | 0.0 | 0.6 | 0 | 397 |
+| fr/gros-oeuvre-appartement.html | land | 27.7 | 7.5 | 0.0 | 0.6 | 0 | 397 |
 | pl/remont-mieszkania-deweloperskiego.html | land | 27.7 | 7.4 | 0.0 | 0.6 | 0 | 404 |
 | pt/cozinhas-roupeiros-por-medida.html | land | 27.7 | 7.3 | 0.0 | 0.6 | 0 | 395 |
-| pt/execucao-projeto-design.html | land | 27.7 | 7.4 | 0.0 | 0.6 | 0 | 388 |
+| pt/execucao-projeto-design.html | land | 27.7 | 7.5 | 0.0 | 0.6 | 0 | 388 |
 | pt/obra-bruta-apartamento.html | land | 27.7 | 7.4 | 0.0 | 0.6 | 0 | 397 |
 | pt/remodelacao-cozinha.html | land | 27.7 | 7.1 | 0.0 | 0.6 | 0 | 401 |
 | pt/remodelacao-ligeira-apartamento.html | land | 27.7 | 7.4 | 0.0 | 0.6 | 0 | 396 |
@@ -1550,7 +1550,7 @@
 | de/kuechen-und-schraenke-nach-mass.html | land | 27.4 | 7.3 | 0.0 | 0.6 | 0 | 396 |
 | en/custom-kitchens-wardrobes.html | land | 27.4 | 7.2 | 0.0 | 0.6 | 0 | 402 |
 | en/design-implementation.html | land | 27.4 | 7.4 | 0.0 | 0.6 | 0 | 397 |
-| es/cocinas-armarios-a-medida.html | land | 27.4 | 7.2 | 0.0 | 0.6 | 0 | 395 |
+| es/cocinas-armarios-a-medida.html | land | 27.4 | 7.3 | 0.0 | 0.6 | 0 | 395 |
 | es/reforma-adosado.html | land | 27.4 | 7.4 | 0.0 | 0.6 | 0 | 384 |
 | pl/remont-lazienki.html | land | 27.4 | 7.5 | 0.0 | 0.6 | 0 | 404 |
 | zh/construction-supervision.html | land | 27.4 | 7.9 | 0.0 | 0.6 | 0 | 411 |
