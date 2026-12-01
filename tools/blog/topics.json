@@ -1862,5 +1862,17 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "kak-otkryt-kafe-pod-klyuch",
+  "title": "Как открыть кафе под ключ: дизайн, ремонт и комплектация",
+  "keyword": "открыть кафе под ключ киев",
+  "service": [
+   "/ru/biznes-pod-klyuch-kiev",
+   "Бизнес под ключ"
+  ],
+  "pair": "yak-vidkryty-kafe-pid-kliuch",
+  "status": "published"
  }
 ]
