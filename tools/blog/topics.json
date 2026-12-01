@@ -1862,5 +1862,17 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "remont-ofisa-bez-ostanovki-raboty",
+  "title": "Ремонт офиса без остановки работы: как организовать поэтапно",
+  "keyword": "ремонт офиса без остановки работы",
+  "service": [
+   "/ru/remont-ofisa-kiev",
+   "Ремонт офиса"
+  ],
+  "pair": "remont-ofisu-bez-zupynky-roboty",
+  "status": "published"
  }
 ]
