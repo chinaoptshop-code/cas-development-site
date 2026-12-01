@@ -193,7 +193,9 @@ class BotButtonTests(ActionsBase):
         self.assertIn("Нове повідомлення від Михайла (текст): Так", prompt)
         self.assertIn("відповідає (reply) на твоє питання", prompt)
         self.assertIn("Публікувати?", prompt)
+        self.api_calls.clear()
         self.bot.on_button(self.cq(data, mk, text=text, mid=self.mid), state)   # повтор — без другого запуску
+        self.assertTrue([1 for m, _ in self.api_calls if m == "editMessageReplyMarkup"])   # 01.12: кнопки прибрано
         self.assertEqual(prompt.count("====="), self.prompts.read_text().count("====="))
         # «Пізніше» — нагадування без моделі
         self.bot.deliver("===ВІДПОВІДЬ===\nДзвонити підряднику сьогодні?\n===КІНЕЦЬ===")

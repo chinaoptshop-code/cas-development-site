@@ -281,14 +281,14 @@ def button(data, t=None):
     if op == "c" and arg in ("today", "tomorrow"):
         return Button("Оновлено", edit=day_view(arg, t))
     if op == "d":
-        ok, msg = mark_done(arg)
-        return Button(("✅ " + msg)[:190] if ok else msg, edit=tasks_view(t) if ok else None)
+        ok, msg = mark_done(arg)                           # 01.12: і на повторне натискання (старий список) — оновити
+        return Button(("✅ " + msg)[:190] if ok else msg, edit=tasks_view(t))   # список, щоб кнопка зникла
     if op == "new":
         return Button("Чекаю задачу", send=L.Reply("➕ Напиши задачу одним повідомленням (можна з датою: «завтра …», "
                                                     "«у пт …», «15.12 …»)."), await_kind="task")
     if op in ("rh", "rt", "rd"):
-        ok, msg = reminder_action(op, arg, t)
-        return Button(msg[:190], note=msg if ok else "")
+        ok, msg = reminder_action(op, arg, t)              # 01.12: і «вже оброблено» прибирає кнопки
+        return Button(msg[:190], note=msg)
     return Button("Невідома кнопка")
 
 

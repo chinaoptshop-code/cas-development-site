@@ -38,7 +38,7 @@ DIALOG = MEMORY / ".dialog.jsonl"   # останні репліки діалог
 MEMORY_SYNC = REPO / "tools/assistant/bin/memory-sync.sh"   # дзеркало памʼяті на Google Drive після кожної відповіді
 INBOX = MEMORY / "inbox-files"
 API = f"https://api.telegram.org/bot{TOKEN}/"
-LOG = lambda *a: print(datetime.datetime.now().strftime("%H:%M:%S"), *a, flush=True)
+LOG = lambda *a: print(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), *a, flush=True)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import capabilities  # noqa: E402  що встановлено на машині й що платне — факти для моделі й /caps (23.11)
 import local_mode  # noqa: E402  локальний режим, коли Claude недоступний
@@ -997,12 +997,24 @@ def answer_cq(cq, text):
         LOG("answerCallbackQuery:", e)
 
 
+def close_kb(cq):
+    """Одноразова кнопка вже відпрацювала (01.12: «Змінити підписку AI» натискали 5 разів) — прибрати клавіатуру."""
+    try:
+        api("editMessageReplyMarkup", chat_id=OWNER, message_id=cq.get("message", {}).get("message_id"),
+            reply_markup=json.dumps({"inline_keyboard": []}))
+    except Exception as e:
+        LOG("editMessageReplyMarkup:", e)
+
+
 def blog_button(rest, cq, state):
     sub, _, slug = rest.partition(":")
     m = cq.get("message", {})
     note = {"ok": "✅ Погоджено — публікую гілку", "edit": "✏️ Чекаю правки"}.get(sub, "?")
     LOG("блог кнопка", sub, slug)
+    if sub == "ok" and slug in state.get("blog_ok", []):  # 01.12: повторне ОК не публікує вдруге
+        answer_cq(cq, "Вже погоджено"); close_kb(cq); return
     if sub == "ok":                                        # спершу дія, потім косметика
+        state["blog_ok"] = (state.get("blog_ok", []) + [slug])[-50:]
         subprocess.Popen([str(BLOG), "publish", slug], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     elif sub == "edit":
         state["blog_edit"] = slug
@@ -1052,7 +1064,7 @@ def on_button(cq, state):
     if act in ("send", "edit", "drop"):
         draft_button(act, t, cq, state); return
     if not t or t.get("status"):
-        answer_cq(cq, "Вже оброблено" if t else "Задачу не знайдено"); return
+        answer_cq(cq, "Вже оброблено" if t else "Задачу не знайдено"); close_kb(cq); return
     m = cq.get("message", {})
     if act == "ok":
         answer_cq(cq, "Беру в роботу")
@@ -1152,7 +1164,10 @@ def quick_button(rest, cq, state):
     word = {"y": "Так", "n": "Ні", "l": "Пізніше", "d": "Детальніше"}.get(op)
     q = actions.question(key) or {}
     if not word or not actions.close_question(key, word):
-        answer_cq(cq, "Вже відповів" if word else "Невідома кнопка"); return
+        answer_cq(cq, "Вже відповів" if word else "Невідома кнопка")
+        if word:
+            close_kb(cq)
+        return
     answer_cq(cq, word)
     try:
         api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"), reply_markup=json.dumps({"inline_keyboard": []}))
@@ -1251,7 +1266,7 @@ def show_draft(t, out):
 
 def draft_button(act, t, cq, state):
     if not t or t.get("status") != "draft":
-        answer_cq(cq, "Вже оброблено" if t else "Задачу не знайдено"); return
+        answer_cq(cq, "Вже оброблено" if t else "Задачу не знайдено"); close_kb(cq); return
     m = cq.get("message", {})
     note = {"send": "📤 Надіслано в групу", "edit": "✏️ Чекаю правки", "drop": "🚫 Не надіслано"}[act]
     answer_cq(cq, note)
@@ -1274,9 +1289,12 @@ def draft_button(act, t, cq, state):
 
 
 def client_button(act, uid_chat, cq, state):
-    """Дозвіл або відмова клієнту на пряме спілкування з асистентом."""
-    answer_cq(cq, "Дозволено ✅" if act == "allow" else "Відхилено ❌")
+    """Дозвіл або відмова клієнту на пряме спілкування з асистентом. Повторне натискання — «Вже оброблено» (01.12)."""
     uid_str, _, chat_str = uid_chat.partition(":")
+    done = state.setdefault("client_access_done", {})
+    if uid_chat in done:
+        answer_cq(cq, "Вже оброблено: " + done[uid_chat]); close_kb(cq); return
+    answer_cq(cq, "Дозволено ✅" if act == "allow" else "Відхилено ❌")
     try:
         chat = int(chat_str)
     except (ValueError, TypeError):
@@ -1284,6 +1302,7 @@ def client_button(act, uid_chat, cq, state):
     m = cq.get("message", {})
     cdata = state.setdefault("client_access", {})
     access = cdata.get(uid_str, {})
+    done[uid_chat] = "дозволено" if act == "allow" else "відхилено"
     note = "\n\n✅ Дозволено" if act == "allow" else "\n\n❌ Відхилено"
     try:
         api("editMessageText", chat_id=OWNER, message_id=m.get("message_id"),

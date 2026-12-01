@@ -152,7 +152,7 @@ class ButtonTests(MenuBase):
         before = self.tasks()
         b2 = self.M.button(f"m:d:{tid}", T)                 # повторне натискання
         self.assertEqual(b2.toast, "Вже виконано")
-        self.assertIsNone(b2.edit)
+        self.assertNotIn("Замовити плитку", b2.edit.text)   # 01.12: старий список оновлюється — кнопка зникає
         self.assertEqual(self.tasks(), before)
         self.assertIn("не знайдено", self.M.button("m:d:00000000", T).toast)
 
@@ -178,7 +178,9 @@ class ButtonTests(MenuBase):
         now = datetime.datetime(2026, 11, 23, 15, 1)
         b = self.M.button(f"m:rh:{rid}", now)
         self.assertIn("о 16:01", b.note)
-        self.assertIn("Вже оброблено", self.M.button(f"m:rt:{rid}", now).toast)      # повторне — без нової дії
+        rb = self.M.button(f"m:rt:{rid}", now)
+        self.assertIn("Вже оброблено", rb.toast)      # повторне — без нової дії
+        self.assertIn("Вже оброблено", rb.note)       # 01.12: і кнопки під старим нагадуванням прибираються
         self.assertEqual(len(json.loads((self.state / "reminders.json").read_text())), 2)
         again = self.M.due_reminders(datetime.datetime(2026, 11, 23, 16, 1))
         self.assertEqual(len(again), 1)
@@ -259,6 +261,35 @@ class BotMenuTests(MenuBase):
         self.bot.handle({"text": "що думаєш про фарбу?"}, state)
         self.assertEqual(self.sent[-1][0], "Від Claude")
 
+    def test_repeat_presses_remove_keyboard(self):
+        """01.12: повторне натискання одноразової кнопки прибирає клавіатуру, дія не повторюється."""
+        state = {"tasks": {"5": {"n": 5, "status": "rejected", "chat": 1, "mid": 1}}}
+        for data in ("ok:5", "send:5", "ok:404"):
+            self.api_calls.clear()
+            self.bot.on_button(self.cq(data), state)
+            kb = [p for m, p in self.api_calls if m == "editMessageReplyMarkup"]
+            self.assertEqual(len(kb), 1, data)
+            self.assertEqual(json.loads(kb[0]["reply_markup"]), {"inline_keyboard": []})
+        # клієнт: дозвіл двічі — повідомлення клієнту лише одне
+        self.bot.on_button(self.cq("deny:77:77"), state)
+        n = len(self.sent)
+        self.api_calls.clear()
+        self.bot.on_button(self.cq("allow:77:77"), state)
+        self.assertEqual(len(self.sent), n)
+        self.assertIn("Вже оброблено", [p for m, p in self.api_calls if m == "answerCallbackQuery"][-1]["text"])
+        self.assertTrue([1 for m, _ in self.api_calls if m == "editMessageReplyMarkup"])
+
+    def test_blog_ok_only_once(self):
+        state, runs = {}, []
+        orig = self.bot.subprocess.Popen
+        self.bot.subprocess.Popen = lambda *a, **k: runs.append(a)
+        try:
+            self.bot.on_button(self.cq("blog:ok:test-slug"), state)
+            self.bot.on_button(self.cq("blog:ok:test-slug"), state)
+        finally:
+            self.bot.subprocess.Popen = orig
+        self.assertEqual(len(runs), 1)
+
     def test_done_button_edits_message_and_is_idempotent(self):
         state = {}
         tid = self.M.task_id("Підписати акт")
@@ -269,7 +300,9 @@ class BotMenuTests(MenuBase):
         self.assertTrue(self.M.valid_markup(json.loads(edits[-1]["reply_markup"])))
         n = len(edits)
         self.bot.on_button(self.cq(f"m:d:{tid}"), state)
-        self.assertEqual(len([1 for m, _ in self.api_calls if m == "editMessageText"]), n)   # друге — без змін
+        edits2 = [p for m, p in self.api_calls if m == "editMessageText"]
+        self.assertEqual(len(edits2), n + 1)                # друге — оновлює список (01.12), без повторної дії
+        self.assertNotIn("Підписати акт", edits2[-1]["text"])
         toasts = [p["text"] for m, p in self.api_calls if m == "answerCallbackQuery"]
         self.assertEqual(toasts[-1], "Вже виконано")
         self.assertEqual(self.tasks().count("- [x] Підписати акт"), 1)
