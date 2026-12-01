@@ -10,7 +10,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/../config.sh"
 
 kind="${1:?text|file|voice|say}"; shift
 
-api() { curl -sS --fail-with-body -m 60 "https://api.telegram.org/bot${ASSISTANT_BOT_TOKEN}/$1" "${@:2}"; }
+api() {                                                # TG_OUT_DRY=1 — сухий прогін: друкує запит, нічого не шле (01.12)
+  if [ -n "${TG_OUT_DRY:-}" ]; then echo "DRY $1 ${*:2}" >&2; echo '{"ok":true,"result":[]}'; return; fi
+  curl -sS --fail-with-body -m 60 "https://api.telegram.org/bot${ASSISTANT_BOT_TOKEN}/$1" "${@:2}"
+}
 
 bot_chat_id() {
   if [ -n "$ASSISTANT_CHAT_ID" ]; then echo "$ASSISTANT_CHAT_ID"; return; fi
@@ -23,6 +26,11 @@ bot_chat_id() {
 
 if [ "$(assistant_mode)" = bot ]; then
   cid=$(bot_chat_id)
+  # 01.12: зрозуміла помилка замість «line 28: 1: текст» / «curl: (26)», коли викликач передав порожнє/відсутнє
+  case "$kind" in
+    text) [ -n "${1:-}" ] || { echo "tg-out: порожній текст — нічого не надсилаю (перевір, що згенерував викликач)" >&2; exit 2; } ;;
+    file|voice) [ -f "${1:-}" ] || { echo "tg-out: файлу «${1:-}» немає — нічого не надсилаю" >&2; exit 2; } ;;
+  esac
   case "$kind" in
     text)
       # 29.11: надсилання, діалог, відкриті питання й реєстр message_id → обʼєкт — у tg_out_text.py

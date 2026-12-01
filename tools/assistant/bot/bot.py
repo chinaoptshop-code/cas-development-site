@@ -1006,24 +1006,78 @@ def close_kb(cq):
         LOG("editMessageReplyMarkup:", e)
 
 
-def blog_button(rest, cq, state):
-    sub, _, slug = rest.partition(":")
+BLOG_NOTE = {"ok": "✅ на сайт — передаю", "r": "🔁 повторюю", "edit": "✏️ чекаю правки", "z": "⏰ нагадаю через 3 дні",
+             "x": "🗑 не публікувати", "v": "👁 надсилаю прев'ю"}
+FOLLOWUP = pathlib.Path.home() / ".jarvis-state/followup-marks.json"
+
+
+def mark_rows(cq, key, status):
+    """01.12: у зведеному повідомленні (кілька статей / заявок) позначити лише рядок цього обʼєкта, решту кнопок лишити.
+    key — хвіст callback_data («:<slug>» / «:<id>»). Рядки без нього — без змін; url-кнопки (превʼю, WhatsApp) лишаються."""
     m = cq.get("message", {})
-    note = {"ok": "✅ Погоджено — публікую гілку", "edit": "✏️ Чекаю правки"}.get(sub, "?")
-    LOG("блог кнопка", sub, slug)
-    if sub == "ok" and slug in state.get("blog_ok", []):  # 01.12: повторне ОК не публікує вдруге
-        answer_cq(cq, "Вже погоджено"); close_kb(cq); return
-    if sub == "ok":                                        # спершу дія, потім косметика
-        state["blog_ok"] = (state.get("blog_ok", []) + [slug])[-50:]
-        subprocess.Popen([str(BLOG), "publish", slug], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    elif sub == "edit":
-        state["blog_edit"] = slug
-        send_text(f"Що змінити в статті «{slug}»? Напиши текстом або голосовим.")
-    answer_cq(cq, note)
+    kb = (m.get("reply_markup") or {}).get("inline_keyboard") or []
+    out, hit = [], False
+    for row in kb:
+        if any(str(x.get("callback_data", "")).endswith(key) for x in row):
+            if not hit:
+                out.append([{"text": status, "callback_data": "n:0"}])
+            hit = True
+        else:
+            out.append(row)
     try:
-        api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"), reply_markup=json.dumps({"inline_keyboard": []}))
+        api("editMessageReplyMarkup", chat_id=OWNER, message_id=m.get("message_id"),
+            reply_markup=json.dumps({"inline_keyboard": out if hit else []}, ensure_ascii=False))
     except Exception as e:
         LOG("editMessageReplyMarkup:", e)
+
+
+def blog_button(rest, cq, state):
+    """Кнопки автоблогу (~/jarvis/scripts/blog.sh): ok — на сайт, r — повторити, edit — правки, z — нагадати через 3 дні,
+    x — не публікувати, v — надіслати прев'ю ще раз."""
+    sub, _, slug = rest.partition(":")
+    LOG("блог кнопка", sub, slug)
+    now = time.time()
+    seen = state.get("blog_ok")
+    seen = seen if isinstance(seen, dict) else {}           # до 01.12 тут був список — він більше не блокує
+    if sub == "ok" and now - seen.get(slug, 0) < 600:       # повторне ✅ протягом 10 хв не публікує вдруге
+        answer_cq(cq, "Вже передаю"); mark_rows(cq, ":" + slug, "✅ " + BLOG_NOTE["ok"]); return
+    cmd = {"ok": "publish", "r": "publish", "z": "snooze", "x": "reject", "v": "show"}.get(sub)
+    if sub in ("ok", "r"):
+        seen[slug] = now
+        state["blog_ok"] = dict(sorted(seen.items(), key=lambda kv: kv[1])[-50:])
+    if cmd:                                                 # спершу дія, потім косметика
+        subprocess.Popen([str(BLOG), cmd, slug], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    elif sub == "edit":
+        state["blog_edit"] = slug
+        send_text("Що змінити в статті? Напишіть у відповідь текстом або голосовим — внесу й надішлю нове прев'ю.")
+    elif sub != "v":
+        answer_cq(cq, "?"); return
+    answer_cq(cq, BLOG_NOTE.get(sub, "?"))
+    if sub != "v":
+        mark_rows(cq, ":" + slug, BLOG_NOTE[sub])
+
+
+def followup_button(rest, cq, state):
+    """Follow-up заявок (~/jarvis/scripts/leads-followup.py): w — написав, c — подзвонив, t — нагадати через 2 год.
+    Поки лише локальна позначка (~/.jarvis-state/followup-marks.json): API нотаток CRM ще немає."""
+    sub, _, lid = rest.partition(":")
+    LOG("follow-up кнопка", sub, lid)
+    note = {"w": "✅ написав", "c": "📞 подзвонив", "t": "⏰ нагадаю через 2 год"}.get(sub)
+    if not note or not lid.isdigit():
+        answer_cq(cq, "?"); return
+    if sub in ("w", "c"):
+        try:
+            d = json.loads(FOLLOWUP.read_text()) if FOLLOWUP.exists() else {}
+        except ValueError:
+            d = {}
+        d[lid] = {"act": {"w": "wrote", "c": "called"}[sub], "t": datetime.datetime.now().isoformat(timespec="minutes")}
+        FOLLOWUP.parent.mkdir(parents=True, exist_ok=True)
+        FOLLOWUP.write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    else:
+        at = (local_mode.now() + datetime.timedelta(hours=2)).replace(second=0, microsecond=0)
+        local_mode.schedule_reminder(at, f"Follow-up: заявка №{lid} — написати або подзвонити клієнту")
+    answer_cq(cq, note)
+    mark_rows(cq, ":" + lid, f"№{lid}: {note}")
 
 
 def on_button(cq, state):
@@ -1034,6 +1088,10 @@ def on_button(cq, state):
         menu_button(cq, state); return
     if act == "blog":                                      # автоблог (~/jarvis/scripts/blog.sh): ОК / правки до статті
         blog_button(n, cq, state); return
+    if act == "fu":                                        # follow-up заявок (01.12): написав / подзвонив / нагадати
+        followup_button(n, cq, state); return
+    if act == "n":                                         # позначка «вже оброблено» (кнопка-статус після дії)
+        answer_cq(cq, "Вже оброблено"); return
     if act in ("allow", "deny"):
         client_button(act, n, cq, state); return
     if act == "lead":                                      # пошук клієнтів (~/jarvis/scripts/tg-watch.py), 18.11 / 29.11

@@ -2,7 +2,7 @@
 """Текст Михайлу через Bot API для tg-out.sh (29.11.2026). Лише стандартна бібліотека, Python 3.9+.
 
   tg_out_text.py <chat_id> <текст> [--md|--html]
-  Змінні: ASSISTANT_BOT_TOKEN, ASSISTANT_MEMORY_DIR, TG_OUT_MARKUP (JSON кнопок), TG_OUT_ASK (auto|1|0),
+  Змінні: TG_OUT_DRY=1 (сухий прогін, нічого не шле), ASSISTANT_BOT_TOKEN, ASSISTANT_MEMORY_DIR, TG_OUT_MARKUP (JSON кнопок), TG_OUT_ASK (auto|1|0),
           TG_OUT_QUICK (типово 1: питання без своїх кнопок отримує «Так / Ні / Пізніше / Детальніше»).
 
 Що робить (як і раніше tg-out.sh, плюс реєстр):
@@ -20,6 +20,9 @@ sys.path.insert(0, str(HERE.parent / "bot"))
 
 def send(token, chat, text, parse=None, markup=None):
     data = {"chat_id": chat, "text": text}
+    if os.environ.get("TG_OUT_DRY"):                         # сухий прогін (01.12): друк замість відправки
+        print("DRY sendMessage", json.dumps({**data, "parse_mode": parse, "reply_markup": markup}, ensure_ascii=False), file=sys.stderr)
+        return {}
     if parse:
         data["parse_mode"] = parse
     if markup:

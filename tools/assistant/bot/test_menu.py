@@ -289,6 +289,52 @@ class BotMenuTests(MenuBase):
         finally:
             self.bot.subprocess.Popen = orig
         self.assertEqual(len(runs), 1)
+        state["blog_ok"]["test-slug"] -= 3600               # через годину — «Повторити»/ще одне ✅ знову публікує
+        self.bot.subprocess.Popen = lambda *a, **k: runs.append(a)
+        try:
+            self.bot.on_button(self.cq("blog:ok:test-slug"), state)
+        finally:
+            self.bot.subprocess.Popen = orig
+        self.assertEqual(len(runs), 2)
+
+    def test_blog_old_list_state_does_not_block(self):     # до 01.12 blog_ok був списком — тоді 4 ОК поспіль «губились»
+        state, runs = {"blog_ok": ["test-slug"]}, []
+        orig = self.bot.subprocess.Popen
+        self.bot.subprocess.Popen = lambda *a, **k: runs.append(a)
+        try:
+            self.bot.on_button(self.cq("blog:ok:test-slug"), state)
+        finally:
+            self.bot.subprocess.Popen = orig
+        self.assertEqual(runs[0][0][1:], ["publish", "test-slug"])
+
+    def test_blog_summary_marks_only_its_row(self):
+        kb = {"inline_keyboard": [
+            [{"text": "👁 1. А", "url": "https://docs.google.com/document/d/a/edit"}],
+            [{"text": "✅", "callback_data": "blog:ok:a"}, {"text": "⏰", "callback_data": "blog:z:a"}],
+            [{"text": "👁 2. Б", "url": "https://docs.google.com/document/d/b/edit"}],
+            [{"text": "✅", "callback_data": "blog:ok:b"}, {"text": "🗑", "callback_data": "blog:x:b"}]]}
+        runs, orig = [], self.bot.subprocess.Popen
+        self.bot.subprocess.Popen = lambda *a, **k: runs.append(a)
+        try:
+            for data in ("blog:z:a", "blog:x:b"):
+                c = self.cq(data); c["message"]["reply_markup"] = kb
+                self.bot.on_button(c, {})
+                kb = json.loads([p for m, p in self.api_calls if m == "editMessageReplyMarkup"][-1]["reply_markup"])
+        finally:
+            self.bot.subprocess.Popen = orig
+        self.assertEqual([r[0][1] for r in runs], ["snooze", "reject"])
+        rows = kb["inline_keyboard"]
+        self.assertEqual(len(rows), 4)                      # превʼю-посилання лишились, дії замінено позначками
+        self.assertIn("url", rows[0][0]); self.assertIn("3 дні", rows[1][0]["text"]); self.assertIn("не публікувати", rows[3][0]["text"])
+
+    def test_followup_buttons(self):
+        marks = self.tmp / "fu.json"
+        self.bot.FOLLOWUP = marks
+        self.bot.on_button(self.cq("fu:w:21"), {})
+        self.assertEqual(json.loads(marks.read_text())["21"]["act"], "wrote")
+        self.bot.on_button(self.cq("fu:t:21"), {})
+        rem = self.bot.local_mode._read_json(self.bot.local_mode._rem_path(), [])
+        self.assertTrue(any("№21" in r["text"] for r in rem))
 
     def test_done_button_edits_message_and_is_idempotent(self):
         state = {}
