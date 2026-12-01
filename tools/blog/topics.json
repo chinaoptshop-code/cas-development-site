@@ -1862,5 +1862,17 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "ofis-pod-klyuch-v-biznes-tsentre",
+  "title": "Офис под ключ в бизнес-центре: согласования, инженерия и мебель из Китая",
+  "keyword": "офис под ключ бизнес-центр киев",
+  "service": [
+   "/ru/biznes-pod-klyuch-kiev",
+   "Бизнес под ключ"
+  ],
+  "pair": "ofis-pid-kliuch-u-biznes-tsentri",
+  "status": "published"
  }
 ]
