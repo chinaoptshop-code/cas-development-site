@@ -1,7 +1,7 @@
 // Файли до заявки з вікна заявки (схвалено власником 01.12.2026;
 // рішення з опитування 28.11.2026: «прикріпити план чи фото»). migrations/0027_lead_files.sql.
 //   • /api/leads приймає files: N (0…3) — і, якщо заявку збережено, повертає ft — токен на завантаження файлів саме цієї заявки
-//     (HMAC від SESSION_SECRET, 30 хв; без стану). Відвідувач шле файли по одному: POST /api/lead-file (сирі байти, як /api/chat/upload),
+//     (HMAC від секрету сесій — secret() у _lib.js, 30 хв; без стану). Відвідувач шле файли по одному: POST /api/lead-file (сирі байти, як /api/chat/upload),
 //     заголовки x-lead-token, x-file-name, content-type. Чужу заявку файлами не «засмітити»: без токена — 403.
 //   • Типи — лише фото й PDF (jpg, jpeg, png, webp, heic, heif, pdf) з тією ж перевіркою сигнатури, що в чаті (TYPES у functions/_chat.js);
 //     HTML / SVG / JS та решта — 415. Розмір — як у чаті (limits / storage з functions/_chat.js): з binding MEDIA (R2) — до 10 МБ у R2,
@@ -10,7 +10,7 @@
 //   • Ліміт з адреси — 20 файлів на годину (rate_hits, як інші публічні записи).
 //   • Віддаємо лише вкладенням (fileResponse чату: attachment, nosniff, CSP sandbox) і лише працівникам, які бачать цю заявку
 //     (functions/api/admin/lead-file.js → visible() з crm.js). Зберігання — 180 днів (як файли чату із заявкою), runLeadFilesCleanup у розкладі.
-import { IN_IDS, hmac, idsArg } from './_lib.js';
+import { IN_IDS, hmac, idsArg, secret } from './_lib.js';
 import { L, TYPES, fileName, hasR2, limits, newFileId, storage, typeOf } from './_chat.js';
 
 export const LEAD_EXT = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf'];
@@ -21,7 +21,8 @@ export const PER_HOUR = 20;
 export const KEEP_DAYS = 180;
 const TTL = 1800;
 
-async function key(env) { return new TextEncoder().encode('leadfile|' + (env.SESSION_SECRET || 'dev')); }
+// ключ — той самий секрет, що підписує сесії (secret() у _lib.js): без SESSION_SECRET він береться з D1, сталого запасного значення немає
+async function key(env) { return new TextEncoder().encode('leadfile|' + await secret(env)); }
 export async function fileToken(env, orderId, t = Math.floor(Date.now() / 1000)) {
   const exp = t + TTL;
   return `${orderId}.${exp}.${(await hmac(await key(env), `${orderId}|${exp}`)).slice(0, 40)}`;
