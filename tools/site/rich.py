@@ -198,7 +198,13 @@ def svc(x):
                   + ('<p class="xs-tags">' + ''.join(f'<span>{e(t)}</span>' for t in c['tags']) + '</p>' if c.get('tags') else '')
                   + '</details>')
         links, al = list(c.get('links') or []), c.get('all')
-        if links and al:  # картка з «Ще послуги (N)»: додаткові посилання — теж у розгортанні, на картці лише назва, ціна й суть (мінімізація 05.11.2026)
+        if links and not al:  # 17.12.2026: усі картки однакові — посилання лише в «Ще послуги (N)»; одне посилання = сама картка
+            lab = next((y['all'][0] for y in x['items'] if y.get('all')), None)
+            if len(links) == 1 and links[0][0] == href:
+                links = []
+            elif lab:
+                al = [lab, []]
+        if al and (links or al[1]):  # картка з «Ще послуги (N)»: додаткові посилання — теж у розгортанні, на картці лише назва, ціна й суть (мінімізація 05.11.2026)
             ls = links + [x for x in al[1] if x[0] not in {u for u, _ in links}]
             al = [re.sub(r'\d+', str(len(ls)), al[0], count=1), ls]
             links = []
@@ -381,17 +387,12 @@ def pfilter(x, lang='uk'):
 
 
 def project(x, lang='uk'):
-    # «· сторінка проєкту →» у рядку статусу — лише коли біля H2 немає кнопки «Відкрити →»: H2, кнопка й це посилання вели на одну сторінку
-    # (Михайло 24.11.2026: «прибирай дублювання»)
-    op = '' if x.get('btn') else f' · <a href="{a(x["href"])}">{e(x["open"])}</a>'
-    meta = f'<p class="xs-meta"><span class="xs-stat">{e(x["status"])}</span>{e(x["meta"])}{op}</p>'
+    meta = f'<p class="xs-meta"><span class="xs-stat">{e(x["status"])}</span>{e(x["meta"])}</p>'
     tu = tour_of(x.get('href'), lang)
     tour = f'<a class="xs-tour" href="{a(tu)}">{ICO360}{e(TOUR_T.get(lang) or TOUR_T["en"])}</a>' if tu else ''
-    acts = (tour + (f'<a href="{a(x["href"])}">{e(x["btn"])}</a>' if x.get('btn') else ''))
-    o = (f'<div class="xs-head"><h2><a href="{a(x["href"])}">{e(x["h2"])}</a></h2>'
-         + (f'<span class="xs-ha">{acts}</span>' if tour else acts) + '</div>' + meta + ''.join(f'<p>{rich(p)}</p>' for p in x.get('p', [])))
-    o += (f'<div class="xs-st" tabindex="0" role="region" aria-label="{a(x["label"])}">'
-          + ''.join(f'<a href="{a(x["href"])}"{_wd(c)}>{img(c, None, "(max-width:767px) 60vw, 300px")}</a>' for c in x['items']) + '</div>')
+    # 17.12.2026 (Михайло: «мінімізувати кожну головну сторінку»): картка сітки — одна обкладинка, назва, статус; решта фото — на сторінці проєкту
+    o = (f'<a class="xs-pcv" href="{a(x["href"])}" tabindex="-1" aria-hidden="true">{img(x["items"][0], None, "(max-width:599px) 100vw, 400px")}</a>{tour}'
+         f'<h2><a href="{a(x["href"])}">{e(x["h2"])}</a></h2>' + meta)
     ks = pf_keys(x, lang)  # типи для фільтра (.xs-pf): <section data-k="flat tour" …>
     s = wrap(x, o, 'xs-proj')
     return s.replace('<section ', f'<section data-k="{" ".join(ks)}" ', 1) if ks else s

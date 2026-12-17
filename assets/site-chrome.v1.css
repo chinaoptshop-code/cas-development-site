@@ -283,6 +283,24 @@ article .gd-slot{margin:32px 0 0;padding:0}
 .lf-after .lf-tg{display:flex;width:max-content;max-width:100%;align-items:center;gap:8px;min-height:44px;margin:10px 0 0;padding:0 18px;border:1px solid var(--ac,#bf9148);border-radius:999px;color:var(--tx,#ede8df);text-decoration:none;font-weight:600}
 .lf-after .lf-tg:hover,.lf-after .lf-tg:focus-visible{background:rgba(191,145,72,.12)}.lf-after .lf-tg img{width:20px;height:20px;flex:none}
 
+/* ══ «Що входить у дизайн-проєкт» (.ds — landing.scope_html, Михайло 17.12.2026): 8 частин з аркушами реального проєкту + 3 пакети; відкрито одразу, не плитка.
+   Телефон — рядок «аркуш · текст», 760+ — 2 у ряд, 1100+ — 4 у ряд (2 рівні ряди) */
+.ds-in{color:var(--mu);max-width:62ch;margin:0 0 22px}.ds-in a{display:inline-block;color:var(--ac,#bf9148)}
+.ds,.ds-pk{list-style:none;margin:0;padding:0}
+.ds{display:grid;gap:0}
+.ds>li{display:grid;grid-template-columns:7.25rem minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--ln)}
+.ds a{display:block;align-self:start;border-radius:10px;overflow:hidden;background:#fff}
+.ds img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.ds h3{margin:0 0 6px;font-size:var(--fs-h3);line-height:1.25}.ds h3 span{color:var(--ac,#bf9148)}
+.ds :is(p,li){margin:0;font-size:var(--fs-small,.8125rem);line-height:1.5}.ds ul{list-style:none;margin:0;padding:0}
+.ds ul li{position:relative;padding-inline-start:14px}.ds ul li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:1px;background:var(--ac,#bf9148)}
+.ds small{display:block;margin-top:8px;color:var(--mu,#8a837c);font-size:var(--fs-small,.8125rem)}
+.ds-h{margin:34px 0 12px;font-size:var(--fs-h3)}
+.ds-pk li{display:grid;gap:2px 16px;padding:14px 0;border-top:1px solid var(--ln);font-size:var(--fs-small,.8125rem);line-height:1.5}.ds-pk b{font-size:1rem}.ds-pk .pk-p{margin:0;font-size:1rem}
+.ds-b{margin:22px 0 0}
+@media(min-width:760px){.ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}.ds>li{grid-template-columns:minmax(0,1fr);align-content:start;padding:0;border:0}.ds img{aspect-ratio:4/3}
+  .ds-pk li{grid-template-columns:minmax(0,16rem) minmax(0,15rem) minmax(0,1fr);align-items:baseline}}
+@media(min-width:1100px){.ds{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ══ Порівняння пакетів дизайну (.pk — tools/site/landing.py packages_html, /styleguide/#packages); телефон — свайп-картки */
 .pk-in{color:var(--mu);max-width:62ch;margin:0 0 22px}
 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -529,14 +547,20 @@ html.sch-hide .pf-filter-wrap{top:0!important}
    вступ і «хто ці люди» сховані, як у зібраній сцені. «Ландшафт» / «Ресторан» / «Будинок на воді» — доріжка .la-run (100vh + етапи × clamp(400px,50vh,560px), як у їхніх JS) + панель налаштувань --lx.
    «Комплекс» — кадр генплану 10:7 (2/3 ширини з 901 px) + панель. Зміниш висоту сцени в JS/CSS — зміни й тут (перевірка: CLS-тест зі швидкою прокруткою й затриманим CSS). */
 @media(prefers-reduced-motion:no-preference){
-  .js body:not(:has(.hx-home)) .bz[data-bz]:not(.bz-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(var(--n,19) * var(--bz-per) + 100svh - var(--sch-h,64px) - var(--bz-bot));margin:0;overflow:hidden}
+  .js body:not(:has(.hx-home,.hxl)) .bz[data-bz]:not(.bz-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(var(--n,19) * var(--bz-per) + 100svh - var(--sch-h,64px) - var(--bz-bot));margin:0;overflow:hidden}
   .js body:has(.hx-home) .bz[data-bz-c]:not(.bz-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(max(min(60vh,540px),26.75rem) + 1.25rem + 8px);margin:0;overflow:hidden} /* ПК: кадр або колонка етапів (≈26.75rem, без пирога — 08.11), що вища */
   .bz[data-la]{--lsn:16}.bz[data-rs]{--lsn:14}.bz[data-wh]{--lsn:12} /* кількість етапів; не --ln — це колір ліній (рамка перемикача й кадру), інакше рамки зникають */
   .bz:is([data-la],[data-rs],[data-wh]){--lx:58px} /* --lx — панель налаштувань над доріжкою: 1 ряд ≈ 58 px, кожен перенос ряду ≈ +50 px */
-  .js body:not(:has(.hx-home)) .bz:is([data-la],[data-rs],[data-wh]):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(100vh + var(--lsn) * clamp(400px,50vh,560px) + var(--lx));margin:0;overflow:hidden}
+  .js body:not(:has(.hx-home,.hxl)) .bz:is([data-la],[data-rs],[data-wh]):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(100vh + var(--lsn) * clamp(400px,50vh,560px) + var(--lx));margin:0;overflow:hidden}
   .js .bz[data-rp]:not(.rp-on):not(.bz-no)>.w>.rp-list{display:flow-root}
   .js .bz[data-rp]:not(.rp-on):not(.bz-no)>.w>.rp-list::before{content:"";float:left;width:0;padding-top:calc((100% + 4px) * .4667 + 146px)}
 }
+/* сторінки послуг (.hxl, 17.12.2026): компактна сцена — резерв = кадр + панель, решта тексту блоку сховано одразу, як у зібраній */
+@media(prefers-reduced-motion:no-preference){.js body:has(.hxl) .bz:is([data-bz],[data-la],[data-rs],[data-wh]):not(.bz-on):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{box-sizing:border-box;height:calc(max(min(60vh,540px),26.75rem) + 28px);margin:0;overflow:hidden}
+  .js body:has(.hxl) .bz:is([data-la],[data-rs],[data-wh]):not(.la-on):not(.bz-no)>.w>:is(.bz-p,.bz-cta,.bz-team,.la-pies,.la-price,.rs-price,.rs-case,.wh-price){display:none}}
+@media(prefers-reduced-motion:no-preference) and (max-width:767px){.js body:has(.hxl) .bz:is([data-bz],[data-la],[data-rs],[data-wh]):not(.bz-on):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{height:calc(min(40svh,340px) + 334px)}}
+@media(prefers-reduced-motion:no-preference) and (max-width:767px) and (max-height:700px){.js body:has(.hxl) .bz:is([data-bz],[data-la],[data-rs],[data-wh]):not(.bz-on):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{height:calc(min(40svh,340px) + var(--bzs,257px))}.bz[data-bz=house]{--bzs:300px}}
+@media(prefers-reduced-motion:no-preference) and (min-width:768px) and (max-height:500px){.js body:has(.hxl) .bz:is([data-bz],[data-la],[data-rs],[data-wh]):not(.bz-on):not(.la-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{height:calc(max(min(60vh,540px),17.5rem) + 20px)}}
 @media(prefers-reduced-motion:no-preference) and (min-width:2200px){.js .bz[data-rp]:not(.rp-on):not(.bz-no)>.w>.rp-list::before{padding-top:calc((100% + 4px) * .4667 + 84px)}}
 @media(prefers-reduced-motion:no-preference) and (min-width:768px) and (max-height:500px){.js body:has(.hx-home) .bz[data-bz-c]:not(.bz-on):not(.bz-no):not([data-sw])>.w>ol.bz-st{height:calc(max(min(60vh,540px),17.5rem) + 12px + 8px)}} /* альбомний телефон: панель без рядка номерів і підказки (scene-ui.v1.css, той самий media) — 274–312 px */
 @media(prefers-reduced-motion:no-preference) and (max-width:1099px){.bz:is([data-la],[data-rs]){--lx:112px}}
@@ -620,7 +644,7 @@ html body .hx-home~.bz h2{margin-bottom:10px}
 @media(prefers-reduced-motion:no-preference) and (max-width:389px){.bz[data-rs]:lang(es){--lx:212px}}@media(prefers-reduced-motion:no-preference) and (max-width:419px){.bz[data-la]:lang(ru){--lx:212px}}
 @media(prefers-reduced-motion:no-preference) and (max-width:339px){.bz[data-wh]{--lx:264px}}
 @media(prefers-reduced-motion:no-preference) and (max-width:419px){.bz[data-wh]:lang(zh){--lx:162px}}@media(prefers-reduced-motion:no-preference) and (min-width:1100px){.bz[data-wh]:is(:lang(zh),:lang(en),:lang(ar)){--lx:58px}}@media(prefers-reduced-motion:no-preference) and (min-width:390px) and (max-width:419px){.bz[data-wh]:lang(ar){--lx:162px}}
-.js body:has(.hx-home) .bz[data-bz-c]:not(.bz-no) :is(.bz-p,.bz-team){display:none}.js body:has(.hx-home) .bz[data-bz-c]:not(.bz-no) .bz-cta{display:none} /* заклик — у панелі сцени (.bz-foot); схований і до збірки — без зсуву */
+.js body:has(.hx-home) .bz[data-bz-c]:not(.bz-no) :is(.bz-p,.bz-team),.js body:has(.hxl) .bz[data-bz]:not(.bz-no) :is(.bz-p,.bz-team){display:none}.js body:has(.hx-home) .bz[data-bz-c]:not(.bz-no) .bz-cta,.js body:has(.hxl) .bz[data-bz]:not(.bz-no) .bz-cta{display:none} /* заклик — у панелі сцени (.bz-foot); схований і до збірки — без зсуву */
 /* ══ Квіз (section.qz-s, ставить /assets/quiz.v1.js на DOMContentLoaded): каркас секції й висоту .qz резервуємо тут — quiz.v1.css вантажиться ліниво біля блоку (CLS) ── */
 .qz-s{padding:56px 0;border-top:1px solid var(--ln,rgba(191,145,72,.18))}
 .qz-w{max-width:1080px;margin:0 auto;padding:0 16px}
@@ -934,6 +958,18 @@ html.js :is([data-c=x]:not(.w),section:has(>.w[data-c=x])){grid-column:span var(
    на весь кадр (4:5 на телефоні, однакова висота в ряду з 760 px), назва й «від $…» поверх темного градієнта; FLUX-ілюстрація — лише без фото.
    Фото й градієнт — під текстом (isolation + від'ємний z-index), зона натиску .ux-h::before лишається на всю плитку; розгорнута — без фото. */
 .ux-tp{display:none}
+/* тихі рядки (ux.py data-ql, Михайло 17.12.2026 «видалити все лишнє», «щоб як на нормальному сайті»): на сторінках послуг деталі («Як працюємо»,
+   ціни за площами, статті, міста) — звичайний список на всю ширину: назва, «від $…» праворуч, плюс; без фото й рамок; тап — розгорнути на місці */
+.js [data-c=x][data-ql]:not(.c-o)::before{content:none!important}
+html.js section:has(>.w[data-ql]){grid-column:1/-1!important;border-color:transparent!important;border-top-color:var(--ln,rgba(191,145,72,.22))!important;border-radius:0;background:none!important}
+html.js section:has(>.w[data-ql]):not(:has(+section>.w[data-ql])){border-bottom-color:var(--ln,rgba(191,145,72,.22))!important}
+.js .w[data-c=x][data-ql]:not(.c-o){min-height:60px;box-sizing:border-box;display:flex!important;align-items:center;gap:16px;padding:12px 4px}
+.js .w[data-c=x][data-ql]:not(.c-o) .xh{flex:1 1 auto;order:0}
+.js .w[data-c=x][data-ql] .xh{padding:0!important;margin-inline-end:40px;font-size:var(--fs-h4,1.0625rem)!important;line-height:1.35;font-weight:500;color:var(--tx,#ede8df)}
+.js .w[data-c=x][data-ql][data-xs]:not(.c-o) .xh{margin-inline-end:0}
+.js .w[data-c=x][data-ql] .xh .ic{display:none!important}
+.js .w[data-c=x][data-ql][data-xs]:not(.c-o)::after{flex:none;margin:0 40px 0 0;margin-inline:0 40px;white-space:nowrap}
+.js .w[data-c=x][data-ql]:not(.c-o) .ux-h::after{top:calc(50% - 7px);inset-inline-end:8px}
 .js [data-c=x]:not(.c-o):has(>.ux-tp){isolation:isolate;overflow:hidden;display:flex!important;flex-direction:column;justify-content:flex-end;aspect-ratio:4/5;min-height:0!important;padding:14px 14px 16px!important}
 .js section:has(>.w[data-c=x]>:is(.ux-tp,.ux-wb)),.js [data-c=x]:not(.w):has(>:is(.ux-tp,.ux-wb)){overflow:hidden}
 /* самотня плитка-банер — так само: рендер на весь кадр (16:9 телефон, 21:9 ≤ 26rem з 760 px), назва поверх */
@@ -1224,3 +1260,20 @@ main .hero[data-xh] .btns>.btn:first-child{background:var(--ac,#BF9148)}
 /* ghost: посилання-заклик зі стрілкою */
 main .sc-more{font-size:var(--bt-fs);font-weight:var(--bt-fw)}
 html body .scf a.scf-cta{font-size:var(--bt-fs);font-weight:var(--bt-fw);min-height:var(--bt-h)}
+
+/* 17.12.2026: «Гід з цінами» — по сітці сторінки (сітка LIGHT зсувала його ліворуч); питання FAQ: «+» завжди праворуч у своєму полі, не під текстом */
+html.js body main>.gd-slot:not(:empty){margin:24px auto 56px!important;padding-inline:0;width:100%}
+main details>summary:not([class]){position:relative;padding-inline-end:32px!important}
+main details:not([class])>summary:not([class])::after{position:absolute;inset-inline-end:2px;top:50%;translate:0 -50%;float:none!important;margin:0}
+/* «Коротко» — звичайний вступний абзац, без картки й рамки */
+html body section:has(>.w>.card>[data-c=h]) .card{background:none;border:0;padding:0;max-width:46rem}
+html body main>.pmap.xs-pmap{padding-inline:0}
+@media(min-width:1200px){html body main>#video>div{box-sizing:border-box;padding-inline:var(--gut,0px)}}
+/* блог (17.12.2026): тема — список назв у рядки без карток і описів (опис лишається в DOM і на сторінці статті); було 29 екранів на телефоні */
+html body main>section[id^="t-"] .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+html body main>section[id^="t-"] .cards>a{display:flex;align-items:center;min-height:52px;padding:10px 0;border:0;border-bottom:1px solid var(--ln,rgba(191,145,72,.18));border-radius:0;background:none}
+html body main>section[id^="t-"] .cards>a>h3{margin:0;font-size:var(--fs-body,1rem);font-weight:500;line-height:1.4}
+html body main>section[id^="t-"] .cards>a>p{display:none}
+html body main>section[id^="t-"]{padding-block:28px!important;border:0}
+@media(min-width:768px){html body main>section[id^="t-"] .cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}}
+.js .w[data-c=x][data-ql]:not(.c-o) .xh{padding-inline-end:36px!important;margin-inline-end:0}.js .w[data-c=x][data-ql][data-xs]:not(.c-o) .xh{padding-inline-end:0!important}

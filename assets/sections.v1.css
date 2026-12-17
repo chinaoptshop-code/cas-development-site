@@ -130,7 +130,7 @@ main>.hx-home+section.xs-strip{padding-top:12px!important}
 .xs-proj .xs-st>a.wd{grid-column:span 2}.xs-proj .xs-st>a.wd img{aspect-ratio:auto;height:100%} /* альбомне фото — дві клітинки (rich._wd) */
 .xs-stat{display:inline-block;border:1px solid var(--ac);color:var(--ac);border-radius:999px;padding:2px 10px;margin-inline-end:10px}
 .xs-cta :is(h2,.xh)[data-i]{display:inline-block;padding-inline-start:1.32em}
-.xs-ct{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.xs-ct{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))} /* ≤ 3 колонки: «@cas_development» не ламається */
 .xs-sub{color:var(--mu);margin:-12px 0 20px}
 .xs-proj .xs-head{margin-bottom:6px}.xs-proj .xs-head h2{margin:0}
 .xs-proj,.xs-strip,.xs-covers,.xs-svc{content-visibility:auto;contain-intrinsic-size:auto 640px}
@@ -288,7 +288,20 @@ main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem
 /* Фільтр портфоліо за типом обʼєкта (rich.pfilter, 30.11.2026): радіокнопки-«пігулки» — Tab у групу, ←/→ між типами; без JS — CSS :has() на .pf-g (спільний контейнер фільтра й карток, не main — CLAUDE.md).
    Тап-ціль — уся пігулка (input на всю площу, прозорий). Без підтримки :has() видно всі проєкти. */
 .xs-pf{--sp-sec:1.75rem}
-.xs-pf+.xs-proj{border-top:0;--sp-sec:2rem}
+/* /portfolio — сітка карток: обкладинка 4:3, назва, статус (17.12.2026; раніше — 20 стрічок по 10–60 фото, 17 екранів) */
+html body #p-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;box-sizing:border-box;width:100%;max-width:var(--cw,1200px);margin-inline:auto;padding:0 0 var(--sp-sec,5rem)}
+html body #p-filter>section{grid-column:span 1;padding:0!important;border:0!important;margin:0;min-width:0;content-visibility:visible}
+html body #p-filter>section>.w{max-width:none;padding:0;margin:0;position:relative}
+html body #p-filter>.xs-pf{grid-column:1/-1;padding:28px 0 0!important}
+.xs-pcv{display:block;overflow:hidden;border-radius:14px;background:var(--bg2);margin-bottom:14px}
+.xs-pcv img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+html body #p-filter .xs-proj h2{font-size:var(--fs-h4,1.125rem);line-height:1.3;margin:0}
+html body #p-filter .xs-proj h2 a{display:block;padding:6px 0}
+html body #p-filter .xs-meta{margin:2px 0 0}
+.xs-proj a.xs-tour{position:absolute;top:10px;inset-inline-end:10px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(8,7,9,.78);color:var(--tx,#ede8df);font-size:var(--fs-small,.8125rem);text-decoration:none;white-space:nowrap}
+@media(min-width:600px){html body #p-filter{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+@media(min-width:1024px){html body #p-filter{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.xs-proj:hover .xs-pcv img{transform:scale(1.035)}}
 .xs-pf .pf{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
 .xs-pf legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pf-c{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ln,rgba(191,145,72,.3));border-radius:999px;
@@ -310,3 +323,13 @@ main>.hx-home~section .xs-head,main>.hx-home~section>.w>h2{margin-bottom:1.75rem
    має запас (min-height 19.5rem — однакова висота вкладок), тож відступ секції малий; висота самої сцени й резерв (bzres) не змінюються — CLS той самий */
 main>.hx-home~section.bz{padding-bottom:1.25rem!important} /* !important — загальне правило padding-block секцій main у site-chrome.v1.css має вищу специфічність */
 @media(min-width:768px){main>.hx-home~section.bz{padding-bottom:2.5rem!important}}
+
+/* 17.12.2026: картки послуг — однакової висоти, «Ще послуги» внизу; розгорнута — не розтягує сусідні */
+html body .xs-svc .xs-sv:not(:has(details[open])){align-items:stretch}
+.xs-svc .xs-cb>.xs-all{margin-top:auto}
+html body .xs-svc .xs-all>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-small,.8125rem);padding-inline-end:0!important}
+html body .xs-svc .xs-all>summary::after{position:static!important;translate:none!important;flex:none}
+html.js .xs-sv .xs-cb>p:not([class]){-webkit-line-clamp:6;line-clamp:6}
+/* портфоліо: два стовпці на телефоні — статус над описом, кнопка 3D-туру менша */
+@media(max-width:599px){html body #p-filter .xs-meta{display:block;font-size:var(--fs-small,.8125rem)}html body #p-filter .xs-stat{display:table;margin:0 0 4px}
+html body #p-filter .xs-proj a.xs-tour{top:6px;inset-inline-end:6px;padding:0 10px}}

@@ -485,7 +485,6 @@ def topics_block(lang, items, pre):
         links = []
         cl = (hubs.LINKS.get(lang) or {}).get(k)
         if cl and light._exists(cl[0]): links.append(f'<a href="{cl[0]}">{esc(cl[1])} →</a>')
-        if hubs.CALC.get(lang) and light._exists(hubs.CALC[lang]): links.append(f'<a href="{hubs.CALC[lang]}">{esc(hu["calc"])} →</a>')
         cards = ''.join(f'<a href="{pre}{x["slug"]}"><h3>{esc(x["title"])}</h3><p>{esc(x["description"])}</p></a>' for x in by[k])
         o.append(f'<section id="{hubs.ANCHOR[k]}"><div class="w"><h2>{esc(hubs.label(lang, k))}</h2>'
                  + (f'<p class="bt-l">{" · ".join(links)}</p>' if links else '') + f'<div class="cards">{cards}</div></div></section>')

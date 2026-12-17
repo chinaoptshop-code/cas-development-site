@@ -150,7 +150,7 @@ def family(src):
 BPS = [424, 599, 767, 1023, 1099, 1366, 1699, 2199]
 SLOT_BPS = {'strip': [767, 1023, 1366, 2199], 'covers': [767, 1099, 1366, 1699], 'split': [767, 1023, 1366],
             'af': [800, 1366], 'agf': [800, 1366], 'tph': [767],
-            'svc': [599, 767, 1099, 1366], 'sp': [767]}
+            'svc': [599, 767, 1099, 1366], 'sp': [767], 'pcv': [599, 1023]}
 
 
 def _fmt(v):
@@ -212,6 +212,7 @@ def pick(fam, lo, hi):
 def _slot(anc):
     """anc — класи предків від найближчого. → (слот, індекс предка-контейнера)"""
     for k, c in enumerate(anc):
+        if 'xs-pcv' in c: return 'pcv', k  # обкладинка в сітці портфоліо (rich.project)
         if 'xs-st' in c: return (('projw' if 'wd' in anc[0] else 'proj') if any('xs-proj' in x for x in anc[k:]) else 'strip'), k
         if 'xs-cvsp' in c: return 'sp', k
         if 'xs-cv' in c: return 'covers', k
@@ -283,6 +284,7 @@ def fix(tag, slot, home, i=0, n=1):
         return tag
     if slot == 'strip': fn = lambda vw: cov(w_strip(vw, home), .8)
     elif slot == 'covers': fn = lambda vw: cov(w_covers(vw), .8)
+    elif slot == 'pcv': fn = lambda vw: cov((cont(vw) - (12 if vw < 600 else 16)) / 2 if vw < 1024 else (cont(vw) - 48) / 3, 4 / 3)
     elif slot == 'sp': fn = lambda vw: cov(*w_sp(vw)) * 1.08
     elif slot == 'split': fn = w_split
     elif slot == 'svc': fn = lambda vw: cov(*w_svc(vw, i, n, home))

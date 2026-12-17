@@ -158,7 +158,9 @@ ANIM = _anim_urls()
 #   секції — плитки (data-c="x" на <div class="w">): іконка + назва (H2) + рядок «від $…» (data-xs); тап — розгортає на місці.
 #          Текст лишається в DOM (SEO, FAQPage). Не плитки: форма, калькулятор, квіз, гід, «Будинок з нуля», карта, контакти.
 LIGHT_CLUSTERS = ('home', 'services', 'about', 'contact', 'design', 'worldwide', 'renovation', 'construction', 'calculator', 'landscape', 'resort', 'restaurant', 'office', 'furnishing')
-LIGHT_EXTRA = ('/portfolio', '/remont-kvartyr-kyiv', '/ru/remont-kvartir-kiev', '/vartist-remontu-kvartyry-kyiv', '/ru/stoimost-remonta-kvartiry-kiev')
+LIGHT_EXTRA = ('/portfolio', '/remont-kvartyr-kyiv', '/ru/remont-kvartir-kiev', '/vartist-remontu-kvartyry-kyiv', '/ru/stoimost-remonta-kvartiry-kiev',
+               '/remont-komertsiinykh-prymishchen-kyiv', '/biznes-pid-kliuch-kyiv', '/remont-restoranu-kafe-kyiv', '/ru/remont-restorana-kafe-kiev')  # комерція й «бізнес під ключ» — той самий короткий вигляд (Михайло 17.12.2026)
+LIGHT_BIZ = ('/remont-komertsiinykh-prymishchen-kyiv', '/biznes-pid-kliuch-kyiv')
 # ручні uk-сторінки: класи секцій, що стають плитками (h2 — нащадок секції; атрибут — на самій <section>)
 LIGHT_CUSTOM = {
 }
@@ -188,7 +190,13 @@ CALC_RX = re.compile(r'\n?\s*<a class="btn ux-calc" href="[^"]*">[^<]*</a>')
 def _tile_ok(sid, body):
     if re.search(r'zayavka|"calc"|kalkulyator', sid) or not re.match(r'\s*(?:<style>.*?</style>\s*)?<h2\b', body, re.S):
         return False
-    return not re.search(r'<form\b|gd-slot|class="bz|data-quiz|class="lq"|href="tel:|class="pk pk-v"', body)  # рівні ремонту — ціни видно одразу (28.11.2026), не плиткою
+    return not re.search(r'<form\b|gd-slot|class="bz|data-quiz|class="lq"|href="tel:|class="pk pk-v"|class="ds"', body)  # рівні ремонту — ціни видно одразу (28.11.2026), не плиткою
+
+
+def _quiet(body):
+    """Секція лише з посиланнями («Інші послуги», «Статті по темі», міста, формати): не фотоплитка, а тихий рядок без фото й ціни
+    (Михайло 17.12.2026: «видалити все лишнє що збиває клієнта») — посилання лишаються в DOM (перелінковка, глибина ≤ 3)."""
+    return 'class="rel' in body and not re.search(r'<(?:img|table|details|ol|ul|form|h3)\b|class="(?:card|btn|gal)', re.sub(r'<h3 class="xh.*?</h3>', '', body, flags=re.S))
 
 
 def _summary(body):
@@ -539,10 +547,13 @@ def _tp_page():
     for k, cat in TP_PAGE.items():
         for p in c.get(k, {}).values():
             out[i18n.path_to_file(p)] = cat
+    for p in LIGHT_BIZ:
+        for q in set((i18n.cluster_of(p) or {}).values()) | {p}:
+            out[i18n.path_to_file(q)] = 'office'
     for p in LIGHT_EXTRA:
-        if 'remont' in p or 'stoimost' in p:
+        if p not in LIGHT_BIZ and ('remont' in p or 'stoimost' in p):
             for q in set((i18n.cluster_of(p) or {}).values()) | {p}:
-                out[i18n.path_to_file(q)] = 'reno'
+                out[i18n.path_to_file(q)] = 'rest' if 'restor' in p else 'reno'
     return out
 
 
@@ -717,10 +728,21 @@ def _teasers(m, lang):
 CROPS = json.load(open(os.path.join(ROOT, 'tools/img/crops.json'), encoding='utf-8'))
 HERO = {'int': 'pidgirland', 'house': 'petrivtsi-house', 'reno': 'tetris-hall', 'rest': 'monpark', 'office': 'office-chicago',
         'resort': 'yablu-rest', 'land': 'monpark', 'bath': 'hoda-estate', 'kitchen': 'pidgirland',
-        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None, 'lstk': None, 'modul': None}
+        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None, 'lstk': None, 'modul': None, 'house2': None, 'land2': None}
 # лазня й глемпінг (29.11.2026, зауваги координатора сайту: на першому екрані була вітальня, не за темою) — кадри банку зображень
 # (AI-візуалізації, не проєкти CAS: src "bank/…" у crops.json), тож alt — «Візуалізація: …» мовою сторінки, без назви проєкту
 HERO_VIS = {
+    # будівництво й ландшафт (17.12.2026, Михайло: «де треба змінити картинки»): був інтерʼєр Petrivtsi House і фасад ресторану Monpark
+    'house2': dict(uk='Візуалізація: двоповерховий будинок з дубовим фасадом і терасою', ru='Визуализация: двухэтажный дом с дубовым фасадом и террасой',
+                   en='Visualization: two-storey house with an oak façade and terrace', es='Visualización: casa de dos plantas con fachada de roble y terraza',
+                   zh='效果图：带橡木外立面和露台的两层住宅', pl='Wizualizacja: piętrowy dom z dębową elewacją i tarasem',
+                   de='Visualisierung: zweigeschossiges Haus mit Eichenfassade und Terrasse', fr='Visualisation : maison à étage avec façade en chêne et terrasse',
+                   pt='Visualização: casa de dois pisos com fachada de carvalho e terraço', ar='تصور: منزل من طابقين بواجهة من خشب البلوط وشرفة'),
+    'land2': dict(uk='Візуалізація: сад із газоном, травами й басейном біля будинку', ru='Визуализация: сад с газоном, травами и бассейном у дома',
+                  en='Visualization: garden with a lawn, grasses and a pool by the house', es='Visualización: jardín con césped, gramíneas y piscina junto a la casa',
+                  zh='效果图：带草坪、观赏草和泳池的住宅花园', pl='Wizualizacja: ogród z trawnikiem, trawami i basenem przy domu',
+                  de='Visualisierung: Garten mit Rasen, Gräsern und Pool am Haus', fr='Visualisation : jardin avec pelouse, graminées et piscine près de la maison',
+                  pt='Visualização: jardim com relvado, gramíneas e piscina junto à casa', ar='تصور: حديقة بعشب ونباتات زينة ومسبح بجوار المنزل'),
     # металокаркас і модульний будинок (30.11.2026, Михайло «так»: на першому екрані була вітальня) — кадри банку: steel-frame-house/10, minimal-house-build/05
     'lstk': dict(uk='Візуалізація: двоповерховий будинок на металокаркасі ввечері', ru='Визуализация: двухэтажный дом на металлокаркасе вечером',
                  en='Visualization: two-storey steel-frame house at dusk', es='Visualización: casa de dos plantas con estructura de acero al atardecer',
@@ -750,7 +772,8 @@ HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby'}
 # сторінки, а запасна тема була чужою): офіс — робочі місця Office Chicago (hx-office2), ресторан — зала Monpark (hx-rest2),
 # готель — лобі Kitana Beach (hx-hotel). Запасний кадр — лише з цього ланцюжка (жодної вітальні на офісі чи ресторані).
 # Ремонт (reno) — вітальня-їдальня Tetris Hall замість спальні; якщо вона вже на сторінці — стіна з ТВ-нішею Tetris Hall (hx-reno2).
-HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house'], 'glamp': ['resort'], 'lstk': ['house'], 'modul': ['house']}
+HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house2'], 'glamp': ['resort'], 'lstk': ['house2'], 'modul': ['house2'], 'house2': ['house'], 'land2': ['land']}
+HERO_NEW = {'house': 'house2', 'land': 'land2'}  # тема → новий кадр (нова назва файлу: /img кешується на рік)
 HXL_RX = re.compile(r'<div class="hxl"><picture class="hx-bg">.*?</picture>\n?', re.S)
 
 
@@ -779,6 +802,7 @@ def _cat_guess(rel):
 
 def _hero_photo(m, rel, lang):
     cat = TP_PAGES.get(rel) or (None if rel in LIGHT or HERO_SKIP.match(rel) or re.match(r'(?:[a-z]{2}/)?index\.html$', rel) else _cat_guess(rel))
+    cat = HERO_NEW.get(cat, cat)
     i = m.find('<div class="w hero">')
     if cat not in HERO or i < 0 or 'class="hx' in m[:i] or 'fetchpriority="high"' in m:
         return m
@@ -853,7 +877,7 @@ def _tp_pick(cat, key, used, k, sp=None, own=frozenset()):
 
 SPAN_RX = re.compile(r'\sstyle="(?:--s[2346]:\d+;?)+"')
 STRIP = [WB_RX, TP_RX, TZ_RX, SPAN_RX, re.compile(r'\sdata-i="[a-z0-9]{2}"'), re.compile(r'\sdata-c="[tsqglxhk]"'), re.compile(r'\sdata-a(?:="[si]")?(?=[\s>])'),
-         re.compile(r'\sdata-xs="[^"]*"'), re.compile(r'\sdata-cn="\d+"'), CALC_RX,
+         re.compile(r'\sdata-xs="[^"]*"'), re.compile(r'\sdata-cn="\d+"'), re.compile(r'\sdata-ql(?=[\s>])'), CALC_RX,
          re.compile(r' data-x[ghpd](?=[\s/>])')]  # маркери :has() з chrome.has_marks (ставить chrome.apply() заново)
 UNWRAP = re.compile(r'<div data-c="l">(<(ul|ol)>.*?</\2>)</div>', re.S)
 REST_RX = re.compile(r'<span class="ux-rest">(.*?)</span>(?=</p>)', re.S)  # друга частина ліду hero (_lead_rest)
@@ -990,19 +1014,21 @@ def _spans(m, lang='', rel=''):
         if depth == 0:
             otag = x.group(0)
             tile = tag in ('section', 'div') and ('data-c="x"' in otag or re.match(r'\s*<div class="w(?:\s[^"]*)?"[^>]*data-c="x"', m[x.end():]))
-            kids.append((x.start(), otag, bool(tile)))
+            quiet = tile and re.match(r'\s*<div class="w(?:\s[^"]*)?"[^>]*\sdata-ql', m[x.end():])  # тихі рядки — окрема серія, без фото
+            kids.append((x.start(), otag, 2 if quiet else bool(tile)))
         if tag not in VOID and not x.group(4):
             depth += 1
-    runs, cur = [], []
+    runs, cur, kind = [], [], False
     for pos, otag, tile in kids:
         if tile is None:
             continue
+        if cur and tile != kind:
+            runs.append((kind, cur)); cur = []
         if tile:
-            cur.append((pos, otag))
-        elif cur:
-            runs.append(cur); cur = []
+            cur.append((pos, otag)); kind = tile
     if cur:
-        runs.append(cur)
+        runs.append((kind, cur))
+    runs = [r for k_, r in runs if k_ != 2]  # тихі рядки — на всю ширину (CSS), без часток ряду
     edits, used, k = [], set(), 0
     cat = TP_PAGES.get(rel, 'mix')
     for hc in set(re.findall(r'/img/p/hxm?-([a-z]+\d?)-\d+\.webp', m)):  # фото hero (будь-якої теми, і з _cat_guess) не повторюємо в плитках
@@ -1043,17 +1069,40 @@ def _spans(m, lang='', rel=''):
                     pid, slug = _tp_pick(cat, h.group(1) if h else '', used, k, sp, own)
                     k += 1
                     edits.append((at, _tp_img(pid, slug, lang, sp, top and run is runs[0] and i < 2)))
-    for at, ins in reversed(edits):
+    for at, ins in sorted(edits, key=lambda x: x[0], reverse=True):
         m = m[:at] + ins + m[at:]
     return m
 
 
-def _collapse(m, light=False):
+def _open_kind(body, seen):
+    """Що на легкій сторінці (крім головних) видно одразу: перший блок карток «Що входить», галерея проєктів і FAQ (перші 3 питання).
+    Решта — тихі рядки (data-ql) без фото: назва, «від $…», тап — розгорнути. Було 8–15 однакових темних фотоплиток, за якими ховалось
+    навіть «Що входить» (Михайло 17.12.2026: «щоб усе як на нормальному сайті й не забагато інформації, яка збиває з толку»)."""
+    if 'class="gal' in body and 'gal' not in seen:
+        return 'gal'
+    if '<div class="grid">' in body and '<ul' in body and 'card' not in seen:
+        return 'card'
+    if len(re.findall(r'<details[ >]', body)) >= 3 and 'q' not in seen:
+        return 'q'
+    return ''
+
+
+def _collapse(m, light=False, quiet=False):
+    seen = set()
+
     def sec(x):
         body = x.group(5)
-        if light and _tile_ok(x.group(2), body):
-            sm = _summary(body)
-            return x.group(1) + ' data-c="x"' + (f' data-xs="{sm}"' if sm else '') + x.group(4) + _tile_h2(body) + x.group(6)
+        q = (light or quiet) and _quiet(body)
+        if light and quiet and not q and _tile_ok(x.group(2), body):
+            k = _open_kind(body, seen)
+            if k:
+                seen.add(k)
+                n = len(re.findall(r'<details[ >]', body))
+                return x.group(1) + (' data-c="q" data-cn="3"' if k == 'q' and n > 3 else '') + x.group(4) + body + x.group(6)
+            q = True
+        if (light or q) and _tile_ok(x.group(2), body):
+            sm = '' if _quiet(body) else _summary(body)
+            return x.group(1) + ' data-c="x"' + (' data-ql' if q else '') + (f' data-xs="{sm}"' if sm else '') + x.group(4) + _tile_h2(body) + x.group(6)
         if light and body.count('<div class="card">') >= 2 and '<div class="grid">' in body:
             # не плитка (контакти, перелік послуг без H2): картки — компактні (назва + перший рядок), тап — деталі
             return x.group(1) + x.group(4) + body.replace('<div class="grid">', '<div class="grid" data-c="k">', 1) + x.group(6)
@@ -1090,7 +1139,8 @@ def _badges(s):
 
     def mark(seg, val=''):
         return a_rx.sub(lambda x: x.group(0) + (f' data-a="{val}"' if val else ' data-a'), seg)
-    s = re.sub(r'<h3\b[^>]*>.*?</h3>', lambda x: mark(x.group(0)), s, flags=re.S)
+    # картки послуг (.xs-cb) — без бейджа: там h3 a::after — клікабельна площа всієї картки, і рамка бейджа розтягувалась на неї овалом (17.12.2026)
+    s = re.sub(r'(?<!<div class="xs-cb">)<h3\b[^>]*>.*?</h3>', lambda x: mark(x.group(0)), s, flags=re.S)
     s = re.sub(r'<div class="rel(?: [^"]*)?"[^>]*>.*?</div>', lambda x: mark(x.group(0), 's'), s, flags=re.S)
     s = re.sub(r'<a href="(?:' + hrefs + r')" class="sv-toggle"', lambda x: x.group(0) + ' data-a="s"', s)
     s = re.sub(r'<nav class="scf-svc-g".*?</nav>', lambda x: mark(x.group(0), 'i'), s, flags=re.S)
@@ -1156,13 +1206,14 @@ def apply(s, rel):
     if light:
         m = _light_custom(m, rel)
         m = re.sub(r'(<!--cas:tldr-->(?:(?!<!--/cas:tldr-->).)*?)<p style="margin:0">', r'\1<p style="margin:0" data-c="h">', m, count=1, flags=re.S)
-    m = _collapse(m, light)
+    quiet = not HERO_SKIP.match(rel) and not re.match(r'(?:[a-z]{2}/)?index\.html$', rel)  # ряди посилань — тихими рядками на всіх лендингах
+    m = _collapse(m, light, quiet)
     if OZD_RX.match(rel):
         m = _ozd(m)
     if rel in ABOUT:
         m = re.sub(r'<div class="xs-tx">(?=(?:<h2[^>]*>.*?</h2>)?<p\b)', '<div class="xs-tx" data-c="t">', m, count=1, flags=re.S)
     m = _hero_photo(m, rel, lm.group(1) if lm else 'uk')  # LIGHT — за кластером; решта (довгий хвіст) — _cat_guess
-    if light:
+    if light or ' data-ql' in m:
         m = _spans(m, lm.group(1) if lm else 'uk', rel)
     if 'rp-teaser' in m:
         m = _teasers(m, lm.group(1) if lm else 'uk')
