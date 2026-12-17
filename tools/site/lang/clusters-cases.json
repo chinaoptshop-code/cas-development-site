@@ -24,6 +24,11 @@
   "zh": "/zh/proekty/a-frame-house",
   "ar": "/ar/proekty/a-frame-house"
  },
+ "case-arc-beauty": {
+  "uk": "/proekty/arc-beauty",
+  "en": "/en/proekty/arc-beauty",
+  "ru": "/ru/proekty/arc-beauty"
+ },
  "case-diamond": {
   "uk": "/proekty/diamond",
   "en": "/en/proekty/diamond",
@@ -71,6 +76,21 @@
   "pt": "/pt/proekty/edelweiss",
   "zh": "/zh/proekty/edelweiss",
   "ar": "/ar/proekty/edelweiss"
+ },
+ "case-emerald-hall": {
+  "uk": "/proekty/emerald-hall",
+  "en": "/en/proekty/emerald-hall",
+  "ru": "/ru/proekty/emerald-hall"
+ },
+ "case-evening-garden": {
+  "uk": "/proekty/evening-garden",
+  "en": "/en/proekty/evening-garden",
+  "ru": "/ru/proekty/evening-garden"
+ },
+ "case-forest-retreat": {
+  "uk": "/proekty/forest-retreat",
+  "en": "/en/proekty/forest-retreat",
+  "ru": "/ru/proekty/forest-retreat"
  },
  "case-hoda-estate": {
   "uk": "/proekty/hoda-estate",
@@ -132,6 +152,11 @@
   "zh": "/zh/proekty/linden-penthouse",
   "ar": "/ar/proekty/linden-penthouse"
  },
+ "case-linen-office": {
+  "uk": "/proekty/linen-office",
+  "en": "/en/proekty/linen-office",
+  "ru": "/ru/proekty/linen-office"
+ },
  "proekt-monpark": {
   "uk": "/proekty/monpark",
   "en": "/en/proekty/monpark",
@@ -143,6 +168,11 @@
   "pt": "/pt/proekty/monpark",
   "zh": "/zh/proekty/monpark",
   "ar": "/ar/proekty/monpark"
+ },
+ "case-oak-house": {
+  "uk": "/proekty/oak-house",
+  "en": "/en/proekty/oak-house",
+  "ru": "/ru/proekty/oak-house"
  },
  "case-office-chicago": {
   "uk": "/proekty/office-chicago",
@@ -180,6 +210,21 @@
   "zh": "/zh/proekty/pidgirland",
   "ar": "/ar/proekty/pidgirland"
  },
+ "case-pine-villa": {
+  "uk": "/proekty/pine-villa",
+  "en": "/en/proekty/pine-villa",
+  "ru": "/ru/proekty/pine-villa"
+ },
+ "case-sand-hotel": {
+  "uk": "/proekty/sand-hotel",
+  "en": "/en/proekty/sand-hotel",
+  "ru": "/ru/proekty/sand-hotel"
+ },
+ "case-skyline-penthouse": {
+  "uk": "/proekty/skyline-penthouse",
+  "en": "/en/proekty/skyline-penthouse",
+  "ru": "/ru/proekty/skyline-penthouse"
+ },
  "case-smart-villa": {
   "uk": "/proekty/smart-villa",
   "en": "/en/proekty/smart-villa",
@@ -203,6 +248,11 @@
   "pt": "/pt/proekty/tetris-hall",
   "zh": "/zh/proekty/tetris-hall",
   "ar": "/ar/proekty/tetris-hall"
+ },
+ "case-travertine-house": {
+  "uk": "/proekty/travertine-house",
+  "en": "/en/proekty/travertine-house",
+  "ru": "/ru/proekty/travertine-house"
  },
  "case-usa-house": {
   "uk": "/proekty/usa-house",

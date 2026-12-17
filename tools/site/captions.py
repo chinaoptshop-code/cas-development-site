@@ -13,9 +13,9 @@ import glob, html, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SKIP = set()
 NO = re.compile(r'(?:^|/)(?:blog|proekty|ozdoba|kabinet|styleguide)(?:/|\.html$)')
-R, D = 'done', 'design'
-STATUS = {'uk': {R: 'Реалізовано', D: 'Дизайн-проєкт'}, 'ru': {R: 'Реализовано', D: 'Дизайн-проект'},
-          'en': {R: 'Completed', D: 'Design project'}}
+R, D, K = 'done', 'design', 'concept'  # concept — проєкти-концепти (tools/site/concepts.py), не реалізовані обʼєкти
+STATUS = {'uk': {R: 'Реалізовано', D: 'Дизайн-проєкт', K: 'Концепт'}, 'ru': {R: 'Реализовано', D: 'Дизайн-проект', K: 'Концепт'},
+          'en': {R: 'Completed', D: 'Design project', K: 'Concept'}}
 # назва: (slug сторінки /proekty/, uk, ru, en, статус) — з розділу «Коротко про проєкт» на сторінках проєктів
 P = {
     'Tetris Hall': ('tetris-hall', 'квартира: дизайн, ремонт і комплектація', 'квартира: дизайн, ремонт и комплектация', 'apartment: design, renovation and furnishing', R),
@@ -37,6 +37,9 @@ P = {
     'House 150': ('house-150', 'будинок 150 м² з басейном', 'дом 150 м² с бассейном', 'house, 150 m², with a pool', D),
     'Yacht VIP': ('yacht-vip', 'особняк преміум-класу', 'особняк премиум-класса', 'premium mansion', D),
     'Dubai Villa': ('dubai-villa', 'вілла в Дубаї', 'вилла в Дубае', 'villa in Dubai', D),
+    'Pine Villa': ('pine-villa', 'вілла з басейном', 'вилла с бассейном', 'villa with a pool', K),
+    'Oak House': ('oak-house', 'двоповерховий будинок', 'двухэтажный дом', 'two-storey house', K),
+    'Evening Garden': ('evening-garden', 'сад із терасою', 'сад с террасой', 'garden with a terrace', K),
     'USA House': ('usa-house', 'будинок 420 м², США', 'дом 420 м², США', 'house, 420 m², USA', D),
 }
 CAP_RX = re.compile(r'<figcaption(?: class="pc")?>(.*?)</figcaption>', re.S)

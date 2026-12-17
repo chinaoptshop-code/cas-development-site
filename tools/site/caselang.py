@@ -395,6 +395,13 @@ def portfolio(lang, check):
     d = load(lang).get('_portfolio')
     if not d:
         return []
+    # концепти (tools/site/concepts.py) є лише uk, ru, en: проєкт без перекладу цією мовою в портфоліо мови не показуємо
+    have = load(lang); no = {'/proekty/' + s for s in cases() if s not in have}
+    src['sections'] = [x for x in src['sections'] if x.get('href') not in no]
+    for x in src.get('ld_raw', []):
+        if x.get('mainEntity'):
+            it = [y['item'] for y in x['mainEntity']['itemListElement'] if y['item']['url'].replace(B, '') not in no]
+            x['mainEntity'].update(numberOfItems=len(it), itemListElement=[{'@type': 'ListItem', 'position': i + 1, 'item': y} for i, y in enumerate(it)])
     t = Tr(lang, '_portfolio')
     t.maps = [d, load(lang).get('_common', {})]
     p = tr_pf(src, t, lang)
