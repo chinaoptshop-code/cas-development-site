@@ -349,7 +349,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     grid.appendChild(stage0); grid.appendChild(side);
     list.parentNode.insertBefore(ctl, list); list.parentNode.insertBefore(grid, list);
     list.classList.add('la-sr');
-    CMP = !RM && !!d.querySelector('.hx-home'); // головні: кадр + casSide (08.11.2026)
+    CMP = !RM && !!d.querySelector('.hx-home,.hxl'); // головні: кадр + casSide (08.11.2026)
     var auHost = apw;
     if (CMP && W.casSide) {
       sec.classList.add('la-cmp', 'rp-cmp'); stage0.classList.add('la-stick');

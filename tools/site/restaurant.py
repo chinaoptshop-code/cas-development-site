@@ -34,6 +34,7 @@ PAGES = {}  # файл → мова
 for _uk in ('/dyzain-restoranu-kafe-kyiv', '/remont-restoranu-kafe-kyiv'):
     for _l, _u in _cl(_uk).items():
         PAGES[i18n.path_to_file(_u)] = _l
+# 17.12.2026: тизерів на /services немає — список лише щоб прибрати старий блок
 TEASE = {i18n.path_to_file(u): l for l, u in _cl('/services').items()}
 
 
@@ -59,13 +60,6 @@ def block(lang):
             f'<script type="application/json" class="rs-ui">{ui}</script></div></section><!--/rs-->')
 
 
-def teaser(lang):
-    h, p, b = T[lang]['teaser']
-    u = DESIGN.get(lang) or DESIGN['uk']
-    return (f'\n<!--rs:t--><section class="rp-teaser rs-teaser"><div class="w"><h2>{e(h)}</h2><p>{e(p)}</p>'
-            f'<p><a class="btn" href="{u}#restaurant-anim">{e(b)}</a></p></div></section><!--/rs:t-->')
-
-
 ANCHORS = ('<!--cas:guarantees-->', '<!--quiz-->', '<section id="zayavka"')
 
 
@@ -81,10 +75,6 @@ def apply(s, rel):
         if k < 0:
             mh = buildanim.HOW.search(s)
             k = mh.start() if mh else next((s.find(a) for a in ANCHORS if s.find(a) >= 0), -1)
-    elif rel in TEASE:
-        add, k = teaser(lang), s.find('<!--rp:t-->')
-        if k < 0:
-            k = next((s.find(a) for a in ANCHORS if s.find(a) >= 0), -1)
     else:
         return s
     if k >= 0:

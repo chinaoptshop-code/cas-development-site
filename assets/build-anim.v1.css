@@ -541,3 +541,9 @@
 /* телефон, повна сцена: заклик «Порахувати мій ремонт →» — кнопка-дія на всю ширину під енкодером і текстом етапу, а не поверх низу кадру
    (там кнопки огляду моделі «+ − ↺» — перекривались); місце під неї в панелі зарезервоване завжди (видима з останнього етапу) — висота блоку не змінюється */
 @media(max-width:767px){.bz:not(.bz-cmp):not(.bz-rm) .bz-go{position:static;order:9;align-self:stretch;width:100%;margin-top:4px}}
+/* сторінки послуг (.hxl, 17.12.2026): компактна сцена з конфігуратором — панель поверх кадру за кнопкою «Налаштувати свій будинок» (усі ширини) */
+.bz-cmp.bz-cz .bz-fig.cfg-open .bz-cfg{display:flex!important;top:0;bottom:0;overflow:auto;overscroll-behavior:contain;gap:12px;padding:16px;box-sizing:border-box;background:rgba(16,14,12,.96);border-radius:14px;z-index:4}
+.bz-cmp.bz-cz .bz-cfg .bz-cx{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--ac,#BF9148);color:#080709;font-weight:600}
+.bz-cmp.bz-cz .bz-cfg button{min-height:36px}
+button.bz-cfgl{background:none;border:0;font:inherit;font-weight:500;cursor:pointer;text-align:start}
+.bz-cz-b::before{content:"+";margin-inline-end:8px}.bz-cz-b[aria-expanded="true"]::before{content:"−"}

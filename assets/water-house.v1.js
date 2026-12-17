@@ -373,7 +373,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     pb.addEventListener('click', function () { go(shown - 1); }); nb.addEventListener('click', function () { go(shown + 1); });
     cnt = el('span', 'la-cnt');
     // повна сцена: замість лічильника «3 з 16» — енкодер етапів (casEnc, Михайло 24.11.2026); компактна — енкодер у casSide
-    if (!RM && !d.querySelector('.hx-home') && W.casEnc) { enc = W.casEnc({ n: N, go: function (i) { go(i); }, title: function (i) { return i < 0 ? sec.querySelector('h2').textContent : (ST[i] || [''])[0]; }, label: sec.querySelector('h2').textContent }); cnt = enc.el; } cap = el('p', 'la-cap'); cap.setAttribute('aria-hidden', 'true'); /* текст етапу вже є в списку .la-sr і в .la-live — без дубля для читача екрана (аудит 29.11.2026) */ live = el('span', 'la-live'); live.setAttribute('aria-live', 'polite');
+    if (!RM && !d.querySelector('.hx-home,.hxl') && W.casEnc) { enc = W.casEnc({ n: N, go: function (i) { go(i); }, title: function (i) { return i < 0 ? sec.querySelector('h2').textContent : (ST[i] || [''])[0]; }, label: sec.querySelector('h2').textContent }); cnt = enc.el; } cap = el('p', 'la-cap'); cap.setAttribute('aria-hidden', 'true'); /* текст етапу вже є в списку .la-sr і в .la-live — без дубля для читача екрана (аудит 29.11.2026) */ live = el('span', 'la-live'); live.setAttribute('aria-live', 'polite');
     nav.appendChild(pb); nav.appendChild(cnt); nav.appendChild(nb);
     stick.appendChild(svg); stick.appendChild(cap); stick.appendChild(nav); stick.appendChild(live);
     estEl.textContent = est();
@@ -386,7 +386,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
       cl('wh_cta', cfg.a + '/' + cfg.f + '/' + cfg.l);
     });
     var foot = el('div', 'la-foot'); foot.appendChild(estEl); foot.appendChild(cta); stick.appendChild(foot);
-    var CMP = !RM && !!d.querySelector('.hx-home'); // головні: компактна сцена в межах екрана — без sticky-доріжки, етапи крокує casAuto і ←/→ (Михайло 05.11.2026)
+    var CMP = !RM && !!d.querySelector('.hx-home,.hxl'); // головні: компактна сцена в межах екрана — без sticky-доріжки, етапи крокує casAuto і ←/→ (Михайло 05.11.2026)
     if (RM || CMP) { box0.appendChild(ctr); box0.appendChild(stick); if (CMP) sec.classList.add('la-cmp'); }
     if (CMP && W.casSide) sdU = W.casSide({ stick: stick, cap: cap, nav: nav, foot: foot, n: N, go: function (i) { go(i); }, title: function (i) { return i < 0 ? sec.querySelector('h2').textContent : ST[i][0]; } }); // єдиний вигляд компактних сцен (Михайло 08.11.2026)
     else { run = el('div', 'la-run'); run.style.height = 'calc(100vh + ' + N + ' * clamp(400px, 50vh, 560px))'; box0.appendChild(ctr); run.appendChild(stick); box0.appendChild(run); }
@@ -406,7 +406,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     if (CMP && W.casAuto) W.casAuto({ root: box0, view: svg, host: nav, step: function () { if (shown >= N - 1) return false; go(shown + 1); return true; },
       restart: function () { go(0); }, atEnd: function () { return shown >= N - 1; } });
     // жести всіх сцен (головні й повні): колесо над кадром ±1 етап, клік/тап збоку, свайп, ←/→; підказка — лише на головних. Повна sticky: go() плавно прокручує до етапу
-    if (W.casGest) W.casGest({ root: box0, view: svg, go: go, cur: function () { return Math.max(0, shown); }, n: N, hint: d.querySelector('.hx-home') ? nav.parentNode : null, before: nav });
+    if (W.casGest) W.casGest({ root: box0, view: svg, go: go, cur: function () { return Math.max(0, shown); }, n: N, hint: d.querySelector('.hx-home,.hxl') ? nav.parentNode : null, before: nav });
   }
   function css() {
     return new Promise(function (res) {

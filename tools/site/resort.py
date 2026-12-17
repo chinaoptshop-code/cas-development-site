@@ -30,13 +30,11 @@ def _cl(uk):
 
 RESORT = _cl('/baza-vidpochynku-pid-klyuch')
 FULL = {}  # файл → мова
-for _uk in ('/baza-vidpochynku-pid-klyuch', '/dyzain-restoranu-kafe-kyiv', '/remont-restoranu-kafe-kyiv'):
+for _uk in ('/baza-vidpochynku-pid-klyuch',):  # 17.12.2026: генплан — лише на «База відпочинку» (на сторінках ресторану він збивав з теми)
     for _l, _u in _cl(_uk).items():
         FULL[i18n.path_to_file(_u)] = _l
-if 'remont-restoranu-kafe-kyiv.html' not in FULL:
-    FULL['remont-restoranu-kafe-kyiv.html'] = 'uk'
 TEASE = {}
-for _uk in ('/services', '/budivnytstvo-budynkiv-kyiv'):
+for _uk in ('/services', '/budivnytstvo-budynkiv-kyiv', '/dyzain-restoranu-kafe-kyiv', '/remont-restoranu-kafe-kyiv'):  # лише прибрати старий блок: тизерів з 17.12.2026 немає
     for _l, _u in _cl(_uk).items():
         TEASE[i18n.path_to_file(_u)] = _l
 HOME = {l: i18n.path_to_file(u) for l, u in _cl('/').items()}
@@ -54,12 +52,6 @@ def block(lang):
     return (f'\n<!--rp--><section class="bz rp" id="resort" data-rp aria-labelledby="rp-h" data-js="{JS}?v={chrome._ver(JS)}" data-css="{CSS}?v={chrome._ver(CSS)}">'
             f'<div class="w"><h2 id="rp-h">{e(t["h"])}</h2><p class="bz-p">{e(t["p"])}</p><ul class="rp-list">{li}</ul>'
             f'<p class="rp-rates">{e(t["rates"])}</p><script type="application/json" class="rp-ui">{data}</script></div></section><!--/rp-->')
-
-
-def teaser(lang):
-    h, p, b = T[lang]['teaser']
-    return (f'\n<!--rp:t--><section class="rp-teaser"><div class="w"><h2>{e(h)}</h2><p>{e(p)}</p>'
-            f'<p><a class="btn" href="{resort_url(lang)}#resort">{e(b)}</a></p></div></section><!--/rp:t-->')
 
 
 def tabs(lang):
@@ -87,10 +79,6 @@ def apply(s, rel):
         k = mh.start() if mh else next((s.find(a) for a in ANCHORS if s.find(a) >= 0), -1)
         if k >= 0:
             s = s[:k].rstrip('\n') + block(lang) + '\n' + s[k:]
-    elif rel in TEASE:
-        k = next((s.find(a) for a in ANCHORS if s.find(a) >= 0), -1)
-        if k >= 0:
-            s = s[:k].rstrip('\n') + teaser(lang) + '\n' + s[k:]
     if HOME.get(lang) == rel:  # головна: перемикач сцен над «Будинок з нуля»
         s = re.sub(r'(<section class="bz" id="build-anim"[^>]*><div class="w">)', lambda x: x.group(1) + tabs(lang), s, count=1)
     return s

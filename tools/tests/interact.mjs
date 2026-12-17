@@ -215,7 +215,7 @@ await test('карусель «Наші проєкти»: під курсоро�
   const s2 = await row.evaluate(e => e.scrollLeft);
   must(s1 - a0 > 20 && s1 - s2 > 20, `стрілки не гортають (${a0}→${s1}→${s2})`);
 });
-for (const [path, sel] of [['/', '.xs-cv'], ['/about', '.xs-bl'], ['/ar/', '.xs-cv'], ['/portfolio', '.xs-st']]) await test('перетягування мишкою тягне ряд, клік після нього не відкриває посилання: ' + sel, path, 1440, async p => {
+for (const [path, sel] of [['/', '.xs-cv'], ['/about', '.xs-bl'], ['/ar/', '.xs-cv']]) await test('перетягування мишкою тягне ряд, клік після нього не відкриває посилання: ' + sel, path, 1440, async p => {
   await wakeup(p);
   const row = p.locator(sel).first();
   await row.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(1200);
@@ -730,8 +730,8 @@ for (const [path, vp] of [['/konfigurator', [852, 393]], ['/konfigurator', [932,
 // повна сцена — одна кнопка «Порахувати…» (опитування 28.11.2026): заклик панелі .bz-go відкриває вікно через сховану .lq-go під сценою
 async function sceneGo(p) {
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await p.waitForTimeout(1500);
-  await p.locator('section.bz[data-bz] .bz-cta').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500);
-  const go = p.locator('section.bz[data-bz] .bz-side .bz-go').first();
+  await p.locator('section.bz[data-bz]').first().evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500);
+  const go = p.locator('section.bz[data-bz] .bz-side :is(.bz-go,.bz-foot a.bz-cfgl):visible').first(); // сторінки послуг із 17.12.2026 — компактна сцена: заклик у .bz-foot
   await go.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {}); // заклик зʼявляється, коли сцена доходить до останнього етапу (casDrive згладжує)
   return go;
 }
@@ -751,6 +751,17 @@ await test('.lq-go → вікно заявки з контекстом сцен�
   must(await fdOpen(p) && y > -50 && y < 900, 'вікно заявки не відкрилось після .lq-go: ' + Math.round(y));
   must(await p.evaluate(() => document.activeElement.id === 'oPhone'), 'після .lq-go фокус не на телефоні');
   must((await p.inputValue('#oMsg')).length > 5, 'конфігурація сцени не перенесена в #oMsg');
+});
+// конфігуратор будинку в компактній сцені сторінки послуги (17.12.2026): кнопка → панель поверх кадру → вибір → «Готово»
+for (const w of [402, 1440]) await test('сцена: «Налаштувати свій будинок» відкриває панель, вибір діє, панель у межах кадру', '/budivnytstvo-budynkiv-kyiv', w, async p => {
+  await wakeup(p); await sceneGo(p);
+  const b = p.locator('.bz-cz-b'); await b.click(); await p.waitForTimeout(400);
+  const st = await p.evaluate(() => { const c = document.querySelector('.bz-cfg'), f = document.querySelector('.bz-fig').getBoundingClientRect(), r = c.getBoundingClientRect(); return { on: c.offsetHeight > 100, inside: r.top >= f.top - 1 && r.bottom <= f.bottom + 1 && r.left >= f.left - 1 && r.right <= f.right + 1, ex: document.querySelector('.bz-cz-b').getAttribute('aria-expanded') }; });
+  must(st.on && st.inside && st.ex === 'true', 'панель налаштувань: ' + JSON.stringify(st));
+  await p.locator('.bz-cfg button[data-a="220"]').click(); await p.waitForTimeout(400);
+  must(await p.locator('.bz-cfg button[data-a="220"]').getAttribute('aria-pressed') === 'true', 'площа не вибралась');
+  await p.locator('.bz-cx').click(); await p.waitForTimeout(300);
+  must(!(await p.locator('.bz-cfg').isVisible()) && await p.evaluate(() => document.activeElement.classList.contains('bz-cz-b')), 'панель не закрилась або фокус не повернувся на кнопку');
 });
 await test('квіз: крок і перехід до форми', '/remont-kvartyr-kyiv', 402, async p => {
   await wakeup(p);

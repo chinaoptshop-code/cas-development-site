@@ -35,7 +35,8 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
   var MOB = W.matchMedia && W.matchMedia('(max-width:767px)');
   var LOW = W.matchMedia && W.matchMedia('(min-width:768px) and (max-height:640px)'); // низький екран ПК-ширини (телефон у ландшафті): налаштування — за кнопкою ⚙, як на телефоні
   // головні (.hx-home): компактна сцена в межах екрана — без довгої sticky-доріжки; етапи крокує автопрогравання (casAuto) і кнопки ←/→ (Михайло 05.11.2026)
-  var CMP = !!d.querySelector('.hx-home');
+  var CMP = !!d.querySelector('.hx-home,.hxl');
+  var CZ = CMP && !!d.querySelector('.hxl'); // сторінка послуги (17.12.2026): та сама компактна сцена, а конфігуратор будинку — панеллю поверх кадру за «Налаштувати свій будинок»
   // «Налаштувати свій будинок →» під компактною сценою головної — повна сцена з конфігуратором на сторінці будівництва (tools/site/lang/clusters.json: construction)
   var CFGL = { uk: ['/budivnytstvo-budynkiv-kyiv', 'Налаштувати свій будинок →'], ru: ['/ru/stroitelstvo-domov-kiev', 'Настроить свой дом →'],
     en: ['/en/house-construction', 'Configure your house →'], es: ['/es/construccion-de-casas', 'Configura tu casa →'], zh: ['/zh/house-construction', '定制您的房子 →'],
@@ -1364,7 +1365,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     }
     function setCfgOpen(v) {
       cfgOpen = v; fig.classList.toggle('cfg-open', v);
-      var b = mats.querySelector('.bz-cb'); if (b) b.setAttribute('aria-expanded', v ? 'true' : 'false');
+      var b = CZ ? sec.querySelector('.bz-cz-b') : mats.querySelector('.bz-cb'); if (b) b.setAttribute('aria-expanded', v ? 'true' : 'false');
       if (v) { var f = cfg.querySelector('button[aria-pressed="true"]'); if (f) try { f.focus({ preventScroll: true }); } catch (x) { } } else if (b) try { b.focus({ preventScroll: true }); } catch (x) { }
     }
     cfg.addEventListener('click', function (e) {
@@ -1385,7 +1386,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     });
     cfg.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cfgOpen) setCfgOpen(false); });
     function placeCfg() { // десктоп: панель над сценою, сцена — нижче (padding у межах fig, висота блоку та сама); телефон — панель за кнопкою поверх сцени
-      var mob = !!(MOB && MOB.matches) || !!(LOW && LOW.matches), on = scene === 'house' && !!ui.cfg && !mob;
+      var mob = CZ || !!(MOB && MOB.matches) || !!(LOW && LOW.matches), on = scene === 'house' && !!ui.cfg && !mob;
       cfg.style.top = on && cpt ? (mats.offsetHeight + 8) + 'px' : '';
       fig.style.paddingTop = on ? (cfg.offsetTop + cfg.offsetHeight + 4) + 'px' : '';
       if (!mob && cfgOpen) setCfgOpen(false);
@@ -1412,7 +1413,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     fig.appendChild(mats); fig.appendChild(cfg); fig.appendChild(cap); fig.appendChild(lg);
     pin.appendChild(skip); pin.appendChild(fig); pin.appendChild(side);
     run.appendChild(pin);
-    if (CMP) sec.classList.add('bz-cmp'); // компактна — до вставки: між вставкою й mode() (наступний кадр) кадр уже має свою висоту (CLS, коли блок у кадрі під час збірки)
+    if (CMP) sec.classList.add('bz-cmp'); if (CZ) sec.classList.add('bz-cz'); // компактна — до вставки: між вставкою й mode() (наступний кадр) кадр уже має свою висоту (CLS, коли блок у кадрі під час збірки)
     cta.parentNode.insertBefore(run, cta);
     sec.classList.add('bz-on');
     // збірка йде трьома задачами: проміжні кадри (панель без сцени, сцена без пирога) мали іншу висоту колонки — на ПК вона «їхала»
@@ -1984,7 +1985,11 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
     if (CMP) {
       var foot = el('div', 'bz-foot'), est = el('p', 'bz-est'), cfgl = el('a', 'bz-cfgl');
       est.textContent = scene === 'house' ? (ui.cfg && ui.cfg.price) || '' : EST_F[lang] || '';
-      if (scene === 'house' && CFGL[lang]) { cfgl.href = CFGL[lang][0] + '#build-anim'; cfgl.textContent = CFGL[lang][1]; }
+      if (CZ && scene === 'house' && ui.cfg && CFGL[lang]) { // кнопка відкриває панель; заклик «Порахувати…» — поруч
+        var czb = el('button', 'bz-cfgl bz-cz-b'); czb.type = 'button'; czb.setAttribute('aria-expanded', 'false'); czb.setAttribute('aria-controls', cfg.id);
+        czb.textContent = CFGL[lang][1].replace(/\s*[→←]$/, ''); czb.addEventListener('click', function () { setCfgOpen(!cfgOpen); if (cfgOpen) { fig.style.scrollMarginTop = '80px'; fig.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }); // телефон: кадр з панеллю — у вікно
+      }
+      if (!czb && scene === 'house' && CFGL[lang]) { cfgl.href = CFGL[lang][0] + '#build-anim'; cfgl.textContent = CFGL[lang][1]; }
       else {
         cfgl.href = d.getElementById('zayavka') ? '#zayavka' : '#' + cta.id; cfgl.textContent = ((data.cta && data.cta[scene]) || (ch3 ? ch3.textContent : '')) + (rtl() ? ' ←' : ' →');
         cfgl.addEventListener('click', function (e) { // контекст сцени (послуга, «Порахувати мою квартиру») — через кнопку .lq-go схованого блоку
@@ -1994,6 +1999,7 @@ function casParseNum(s) { s = String(s == null ? '' : s).replace(/[\s\u00a0\u202
         });
       }
       if (est.textContent) foot.appendChild(est);
+      if (czb) foot.appendChild(czb);
       foot.appendChild(cfgl); side.insertBefore(foot, goA);
     }
     // мікровзаємодії (лише миша, без prefers-reduced-motion): легкий нахил сцени за курсором і «магнітна» кнопка CTA
