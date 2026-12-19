@@ -31,7 +31,7 @@ const R = JSON.parse(JSON.stringify(ctx.CAS_RATES));
 
 it('ставки = CLAUDE.md: Україна й Європа (+~50%), null — «за кошторисом»', () => {
   eq(R, { reno: [550, 850], office: [350, null], box: [600, 900], key: [1100, 1700], arch: [12, 18], land: [50, null],
-          furn: [250, 400], plan: [6, null], dz: [30, 45], full: [45, null] });
+          furn: [250, 400], plan: [6, null], dz: [30, 45], full: [40, null] });
   eq(JSON.parse(JSON.stringify(ctx.CAS_DMIN)), [2500, 4000], 'мінімум дизайну');
 });
 // Типи будинку: ставки коробка / під ключ — Михайло 21.11.2026 (Україна); Європа — ×1,5 за його правилом, угору до 50 (< 1 000) / 100 (≥ 1 000).
@@ -53,7 +53,7 @@ it('casCost: ставка × площа', () => {
 });
 it('дизайн: мінімум $2 500 (усі пакети, Україна) і $4 000 (Європа)', () => {
   eq(casCost('dz', 0, 10), 2500); eq(casCost('dz', 0, 100), 3000); eq(casCost('dz', 1, 10), 4000); eq(casCost('dz', 1, 100), 4500);
-  eq(casCost('plan', 0, 100), 2500); eq(casCost('plan', 0, 1000), 6000); eq(casCost('full', 0, 20), 2500); eq(casCost('full', 0, 100), 4500);
+  eq(casCost('plan', 0, 100), 2500); eq(casCost('plan', 0, 1000), 6000); eq(casCost('full', 0, 20), 2500); eq(casCost('full', 0, 100), 4000);
 });
 it('casCost: без ставки (Європа: офіс, ландшафт, планувальний, повний) і площа ≤ 0 / NaN / ∞ → null', () => {
   ['office', 'land', 'plan', 'full'].forEach(k => eq(casCost(k, 1, 100), null, k));
@@ -144,7 +144,7 @@ it('Європа: ремонт $850, дизайн мін. $4 000, меблюва
   const h = rows({ R: 1, sel: { build: 'key', arch: 'arch', land: 'land' }, a: 150, s: 10 }); eq([brief(h), h.s, h.est], [[['key', 255000, false], ['arch', 2700, false], ['land', null, false]], 257700, true]);
 });
 it('варіанти — у межах однієї позиції: один пакет дизайну, квартира АБО офіс, коробка АБО під ключ', () => {
-  eq(brief(rows({ R: 0, sel: { design: 'full', furn: 'furn' }, a: 100, s: 0 })), [['full', 4500, false], ['furn', 25000, false]]);
+  eq(brief(rows({ R: 0, sel: { design: 'full', furn: 'furn' }, a: 100, s: 0 })), [['full', 4000, false], ['furn', 25000, false]]);
   eq(brief(rows({ R: 0, sel: { design: 'plan' }, a: 100, s: 0 })), [['plan', 2500, true]]);
   eq(brief(rows({ R: 0, sel: { reno: 'office' }, a: 100, s: 0 })), [['office', 35000, false]]);
   eq(brief(rows({ R: 0, sel: { build: 'box' }, a: 150, s: 0 })), [['box', 90000, false]]);

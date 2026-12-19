@@ -33,203 +33,55 @@
      "href": "/es/diseno-interiores",
      "img": "img/svc-design-600.webp",
      "srcset": "/img/svc-design-400.webp 400w, /img/svc-design-600.webp 600w",
-     "price": "desde $30 / m² · proyecto mínimo $2 500",
-     "li": [
-      "concepto y moodboard",
-      "visualizaciones 3D de cada estancia",
-      "planos de ejecución y mediciones",
-      "dirección de diseño en obra"
-     ],
-     "links": [
-      [
-       "/es/diseno-interiores",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Visualización de un salón-comedor con vigas de madera y ventanales panorámicos — proyecto de CAS Development"
-    },
-    {
-     "h": "Ejecución del proyecto de diseño",
-     "href": "/es/ejecucion-proyecto-diseno",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "reforma desde $550 / m² · amueblamiento desde $250 / m²",
-     "li": [
-      "revisión de los planos",
-      "presupuesto antes de empezar",
-      "obra fiel a los planos",
-      "compras y amueblamiento"
-     ],
-     "links": [
-      [
-       "/es/ejecucion-proyecto-diseno",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Office Chicago en Kiev, ya ejecutada: espacio abierto con una isla de plantas vivas entre los puestos"
+     "alt": "Visualización de un salón-comedor con vigas de madera y ventanales panorámicos — proyecto de CAS Development",
+     "price": "desde $30 / m² · mín. $2 500",
+     "p": "Distribución, visualizaciones 3D y planos de ejecución: un proyecto con el que se puede construir."
     },
     {
      "h": "Reforma llave en mano",
      "href": "/es/reforma-llave-en-mano",
      "img": "img/svc-renovation-600.webp",
      "srcset": "/img/svc-renovation-400.webp 400w, /img/svc-renovation-600.webp 600w",
-     "price": "viviendas desde $550 / m² · oficinas desde $350 / m²",
-     "li": [
-      "demoliciones y obra gruesa",
-      "electricidad, fontanería, ventilación",
-      "acabados: azulejos, suelos, techos, pintura",
-      "entrega con 12 meses de garantía"
-     ],
-     "links": [
-      [
-       "/es/reforma-llave-en-mano",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Salón luminoso con ventanales — piso Tetris Hall reformado por CAS Development"
+     "alt": "Salón luminoso con ventanales — piso Tetris Hall reformado por CAS Development",
+     "price": "desde $550 / m²",
+     "p": "Reforma con equipo propio: incluye mano de obra y materiales de obra gruesa; los de acabado, según presupuesto."
     },
     {
      "h": "Construcción de casas",
      "href": "/es/construccion-de-casas",
      "img": "img/svc-construction-600.webp",
      "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "estructura desde $600 / m² · llave en mano desde $1 100 / m²",
-     "li": [
-      "proyecto arquitectónico y fachadas",
-      "cimentación, muros, cubierta",
-      "instalaciones",
-      "acabados interiores y jardín"
-     ],
-     "links": [
-      [
-       "/es/construccion-de-casas",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Fachada de una casa de una planta con cochera — proyecto House 150"
+     "alt": "Fachada de una casa de una planta con cochera — proyecto House 150",
+     "price": "obra gris desde $600 / m² · llave en mano desde $1 100 / m²",
+     "p": "Casas desde la cimentación hasta las llaves: obra gris o llave en mano con acabados."
     },
     {
-     "h": "Amueblamiento llave en mano",
+     "h": "Restaurantes y oficinas",
+     "href": "/es/negocio-llave-en-mano",
+     "img": "img/svc-commercial-600.webp",
+     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
+     "alt": "Sala del restaurante Monpark tras la apertura — ejecutado por CAS Development",
+     "price": "según presupuesto",
+     "p": "Restaurantes, cafeterías, oficinas y salones llave en mano: diseño, reforma y equipamiento."
+    },
+    {
+     "h": "Amueblamiento y equipamiento",
      "href": "/es/amueblamiento-llave-en-mano",
      "img": "img/svc-furnishing-600.webp",
      "srcset": "/img/svc-furnishing-400.webp 400w, /img/svc-furnishing-600.webp 600w",
+     "alt": "Cocina-salón con sofás y frentes claros — proyecto Edelweiss de CAS Development",
      "price": "desde $250 / m²",
-     "li": [
-      "muebles a medida y de China",
-      "iluminación y electrodomésticos",
-      "textiles y decoración",
-      "entrega, montaje y estilismo"
-     ],
-     "links": [
-      [
-       "/es/amueblamiento-llave-en-mano",
-       "Ver más →"
-      ]
-     ],
-     "alt": "Cocina-salón con sofás y frentes claros — proyecto Edelweiss de CAS Development"
+     "p": "Muebles, iluminación y decoración según el proyecto: entrega, montaje y colocación."
     },
     {
-     "h": "Locales comerciales llave en mano",
-     "href": "/es/negocio-llave-en-mano",
-     "img": "img/svc-commercial-600.webp",
-     "price": "diseño desde $30 / m² · equipamiento desde $10 000",
-     "li": [
-      "cafeterías y restaurantes",
-      "salones de belleza y tiendas",
-      "oficinas y pequeños hoteles",
-      "equipamiento de China desde $10 000"
-     ],
-     "links": [
-      [
-       "/es/negocio-llave-en-mano",
-       "Ver más →"
-      ]
-     ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Sala del restaurante Monpark tras la apertura — ejecutado por CAS Development"
+     "h": "Paisajismo",
+     "href": "/es/paisajismo",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "alt": "Parcela urbanizada: césped, tuyas junto a la valla, zona lounge y barbacoa — proyecto Smart Villa",
+     "price": "desde $50 por 100 m²",
+     "p": "Proyecto y acondicionamiento del jardín y del terreno alrededor de la casa."
     }
-   ]
-  },
-  {
-   "t": "rel",
-   "h2": "Otros servicios",
-   "items": [
-    [
-     "/es/calculadora-reforma",
-     "Calculadora del coste de reforma"
-    ],
-    [
-     "/es/complejo-turistico-llave-en-mano",
-     "Proyecto de complejo turístico"
-    ],
-    [
-     "/es/disenador-interiores",
-     "Servicios de diseñador de interiores"
-    ],
-    [
-     "/es/diseno-interiores-piso",
-     "Diseño de interiores de pisos"
-    ],
-    [
-     "/es/diseno-restaurantes-cafeterias",
-     "Diseño de restaurantes y cafeterías"
-    ],
-    [
-     "/es/equipamiento-llave-en-mano",
-     "Equipamiento de proyectos llave en mano"
-    ],
-    [
-     "/es/equipo-de-reformas",
-     "Equipo de reformas"
-    ],
-    [
-     "/es/paisajismo",
-     "Paisajismo"
-    ],
-    [
-     "/es/proyecto-de-casa",
-     "Proyecto de casa unifamiliar"
-    ],
-    [
-     "/es/reforma-bano",
-     "Reforma de baño"
-    ],
-    [
-     "/es/reforma-casa-llave-en-mano",
-     "Reforma de casa llave en mano"
-    ],
-    [
-     "/es/reforma-cocina",
-     "Reforma de cocina"
-    ],
-    [
-     "/es/reforma-locales-comerciales",
-     "Reforma de locales comerciales"
-    ],
-    [
-     "/es/reforma-obra-nueva",
-     "Reforma de piso de obra nueva"
-    ],
-    [
-     "/es/reforma-oficinas",
-     "Reforma de oficinas llave en mano"
-    ],
-    [
-     "/es/sobre-nosotros",
-     "Sobre el estudio"
-    ],
-    [
-     "/es/preguntas-frecuentes",
-     "Preguntas frecuentes"
-    ],
-    [
-     "/es/contacto",
-     "Contacto"
-    ],
-    [
-     "/es/portfolio",
-     "Portafolio"
-    ]
    ]
   }
  ]

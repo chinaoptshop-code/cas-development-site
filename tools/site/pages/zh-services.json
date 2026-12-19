@@ -33,203 +33,55 @@
      "href": "/zh/interior-design",
      "img": "img/svc-design-600.webp",
      "srcset": "/img/svc-design-400.webp 400w, /img/svc-design-600.webp 600w",
-     "price": "$30 / m² 起 · 项目最低 $2 500",
-     "li": [
-      "概念方案与情绪板",
-      "各空间 3D 效果图",
-      "施工图与材料清单",
-      "施工现场设计监督"
-     ],
-     "links": [
-      [
-       "/zh/interior-design",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "带木梁和全景窗的客餐厅效果图 — CAS Development 设计方案"
-    },
-    {
-     "h": "设计方案落地",
-     "href": "/zh/design-implementation",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "装修 $550 / m² 起 · 软装 $250 / m² 起",
-     "li": [
-      "图纸审核",
-      "开工前出具预算",
-      "严格按图施工",
-      "采购与软装配置"
-     ],
-     "links": [
-      [
-       "/zh/design-implementation",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "已落地的基辅 Office Chicago：开放办公区，工位之间设有绿植岛"
+     "alt": "带木梁和全景窗的客餐厅效果图 — CAS Development 设计方案",
+     "price": "$30 / m² 起 · 最低 $2 500",
+     "p": "平面布局、3D 效果图与施工图——可直接据此施工的方案。"
     },
     {
      "h": "交钥匙装修",
      "href": "/zh/turnkey-renovation",
      "img": "img/svc-renovation-600.webp",
      "srcset": "/img/svc-renovation-400.webp 400w, /img/svc-renovation-600.webp 600w",
-     "price": "住宅 $550 / m² 起 · 办公室 $350 / m² 起",
-     "li": [
-      "拆除与基础施工",
-      "电气、给排水、通风",
-      "精装修：瓷砖、地面、吊顶、涂装",
-      "交付并提供 12 个月质保"
-     ],
-     "links": [
-      [
-       "/zh/turnkey-renovation",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "带落地窗的明亮客厅 — CAS Development 完成装修的 Tetris Hall 公寓"
+     "alt": "带落地窗的明亮客厅 — CAS Development 完成装修的 Tetris Hall 公寓",
+     "price": "$550 / m² 起",
+     "p": "自有团队施工：价格含人工与基础材料，饰面材料按预算另计。"
     },
     {
      "h": "住宅建造",
      "href": "/zh/house-construction",
      "img": "img/svc-construction-600.webp",
      "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "主体结构 $600 / m² 起 · 含装修交钥匙 $1 100 / m² 起",
-     "li": [
-      "建筑设计与立面",
-      "地基、墙体、屋面",
-      "机电管网",
-      "室内装修与庭院景观"
-     ],
-     "links": [
-      [
-       "/zh/house-construction",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "带车棚的单层住宅外立面 — House 150 项目"
+     "alt": "带车棚的单层住宅外立面 — House 150 项目",
+     "price": "主体结构 $600 / m² 起 · 交钥匙 $1,100 / m² 起",
+     "p": "从地基到交付钥匙：主体结构或含装修的交钥匙住宅。"
     },
     {
-     "h": "家具软装交钥匙",
+     "h": "餐厅与办公室",
+     "href": "/zh/business-fit-out",
+     "img": "img/svc-commercial-600.webp",
+     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
+     "alt": "开业后的 Monpark 餐厅大厅 — CAS Development 落地项目",
+     "price": "按预算报价",
+     "p": "餐厅、咖啡馆、办公室与沙龙交钥匙：设计、装修与配套。"
+    },
+    {
+     "h": "家具配置与采购",
      "href": "/zh/furnishing",
      "img": "img/svc-furnishing-600.webp",
      "srcset": "/img/svc-furnishing-400.webp 400w, /img/svc-furnishing-600.webp 600w",
+     "alt": "配软体家具和浅色柜门的客厅与开放式厨房 — CAS Development 的 Edelweiss 设计项目",
      "price": "$250 / m² 起",
-     "li": [
-      "定制家具与成品家具",
-      "灯具与家电",
-      "布艺与饰品",
-      "运输、安装与陈设"
-     ],
-     "links": [
-      [
-       "/zh/furnishing",
-       "了解详情 →"
-      ]
-     ],
-     "alt": "配软体家具和浅色柜门的客厅与开放式厨房 — CAS Development 的 Edelweiss 设计项目"
+     "p": "按设计方案配置家具、灯具与饰品，负责运输、安装与摆放。"
     },
     {
-     "h": "商业空间交钥匙",
-     "href": "/zh/business-fit-out",
-     "img": "img/svc-commercial-600.webp",
-     "price": "设计 $30 / m² 起 · 配置 $10 000 起",
-     "li": [
-      "咖啡馆与餐厅",
-      "美容沙龙与门店",
-      "办公室与精品酒店",
-      "整体配置 $10 000 起"
-     ],
-     "links": [
-      [
-       "/zh/business-fit-out",
-       "了解详情 →"
-      ]
-     ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "开业后的 Monpark 餐厅大厅 — CAS Development 落地项目"
+     "h": "景观设计",
+     "href": "/zh/landscape-design",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "alt": "地块景观：草坪、沿围栏的侧柏、休闲区和烧烤区 — Smart Villa 项目",
+     "price": "每100 m² $50 起",
+     "p": "花园及房屋周边场地的设计与营造。"
     }
-   ]
-  },
-  {
-   "t": "rel",
-   "h2": "其他服务",
-   "items": [
-    [
-     "/zh/apartment-design",
-     "公寓室内设计"
-    ],
-    [
-     "/zh/bathroom-renovation",
-     "卫生间装修"
-    ],
-    [
-     "/zh/commercial-renovation",
-     "商业空间装修"
-    ],
-    [
-     "/zh/house-design",
-     "私人住宅设计"
-    ],
-    [
-     "/zh/house-renovation",
-     "住宅交钥匙装修"
-    ],
-    [
-     "/zh/interior-designer",
-     "室内设计师服务"
-    ],
-    [
-     "/zh/kitchen-renovation",
-     "厨房装修"
-    ],
-    [
-     "/zh/landscape-design",
-     "景观设计"
-    ],
-    [
-     "/zh/new-build-renovation",
-     "新房装修"
-    ],
-    [
-     "/zh/office-renovation",
-     "办公室交钥匙装修"
-    ],
-    [
-     "/zh/renovation-calculator",
-     "装修费用计算器"
-    ],
-    [
-     "/zh/renovation-crew",
-     "装修施工队"
-    ],
-    [
-     "/zh/resort-turnkey",
-     "度假基地规划设计"
-    ],
-    [
-     "/zh/restaurant-design",
-     "餐厅与咖啡馆设计"
-    ],
-    [
-     "/zh/turnkey-procurement",
-     "项目交钥匙配套"
-    ],
-    [
-     "/zh/about",
-     "关于我们"
-    ],
-    [
-     "/zh/faq",
-     "常见问题"
-    ],
-    [
-     "/zh/contact",
-     "联系我们"
-    ],
-    [
-     "/zh/portfolio",
-     "作品集"
-    ]
    ]
   }
  ]

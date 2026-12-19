@@ -407,6 +407,9 @@
       busy(btn, true, t.sending);
       var data = base(form);
       data.name = val('oName') || NONAME; data.phone = '+' + d; data.area = val('oArea'); data.message = val('oMsg');
+      // «Як зручніше звʼязатися?» (fieldset.o-via, tools/site/leadform.py, 19.12.2026): бекенд не змінюємо — вибір іде на початок коментаря
+      var via = form.querySelector('input[name="via"]:checked'), VIA = { tg: 'Telegram', wa: 'WhatsApp', call: 'дзвінок' };
+      if (via && VIA[via.value]) data.message = 'Зручний звʼязок: ' + VIA[via.value] + (data.message ? '. ' + data.message : '');
       data.form = form.dataset.form || 'landing';
       post(data, function () {
         busy(btn, false);

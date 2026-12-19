@@ -299,8 +299,10 @@ def build(slug, lang):
     def hold(m):
         keep[f'\x00{len(keep)}\x00'] = m.group(0)
         return f'\x00{len(keep) - 1}\x00'
-    body = re.sub(r'<!--m-fix--><div class="mbar".*?</div><!--/mb-menu-->', lambda m: m.group(0).replace('>Подзвонити</a>', '>' + CALL[lang] + '</a>'), body, flags=re.S)
-    body = re.sub(r'<!--chrome:h-->.*?<!--/chrome:h-->|<!--chrome:f-->.*?<!--/chrome:f-->|<!--chrome:skip-->.*?<!--/chrome:skip-->|<!--m-fix--><div class="mbar".*?</div><!--/mb-menu-->', hold, body, flags=re.S)
+    # пігулка / нижня панель звʼязку (з 19.12.2026 — .mbar[data-bar] без вкладеного меню): до першого </div> (+ <!--/mb-menu--> старої розмітки)
+    MB = r'<!--m-fix--><div class="mbar"(?:(?!</div>).)*</div>(?:<!--/mb-menu-->)?'
+    body = re.sub(MB, lambda m: m.group(0).replace('>Подзвонити</a>', '>' + CALL[lang] + '</a>'), body, flags=re.S)
+    body = re.sub(r'<!--chrome:h-->.*?<!--/chrome:h-->|<!--chrome:f-->.*?<!--/chrome:f-->|<!--chrome:skip-->.*?<!--/chrome:skip-->|' + MB, hold, body, flags=re.S)
     body = tr_html(body, t)
     body = desc_alts(body, lang)
     body = body.replace('"/proekty/gal/', '"/' + i18n.meta(lang)['prefix'] + 'proekty/gal/')  # хвіст довгої галереї — JSON мови (gallery())

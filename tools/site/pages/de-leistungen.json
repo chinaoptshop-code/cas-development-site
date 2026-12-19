@@ -33,203 +33,55 @@
      "href": "/de/innenarchitektur",
      "img": "img/svc-design-600.webp",
      "srcset": "/img/svc-design-400.webp 400w, /img/svc-design-600.webp 600w",
-     "price": "ab $30 / m² · Mindestprojekt $2 500",
-     "li": [
-      "Konzept und Moodboard",
-      "3D-Visualisierungen aller Räume",
-      "Ausführungspläne und Spezifikationen",
-      "künstlerische Bauleitung"
-     ],
-     "links": [
-      [
-       "/de/innenarchitektur",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Visualisierung eines Wohn-Essbereichs mit Holzbalken und Panoramafenstern — Designprojekt von CAS Development"
-    },
-    {
-     "h": "Umsetzung von Designprojekten",
-     "href": "/de/umsetzung-designprojekt",
-     "img": "img/svc-implementation-600.webp",
-     "srcset": "/img/svc-implementation-400.webp 400w, /img/svc-implementation-600.webp 600w",
-     "price": "Renovierung ab $550 / m² · Einrichtung ab $250 / m²",
-     "li": [
-      "Prüfung der Pläne",
-      "Kostenvoranschlag vor Baubeginn",
-      "Ausführung exakt nach Plan",
-      "Einkauf und Einrichtung"
-     ],
-     "links": [
-      [
-       "/de/umsetzung-designprojekt",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Umgesetztes Büro Office Chicago in Kyjiw: Großraum mit einer Insel aus lebenden Pflanzen zwischen den Arbeitsplätzen"
+     "alt": "Visualisierung eines Wohn-Essbereichs mit Holzbalken und Panoramafenstern — Designprojekt von CAS Development",
+     "price": "ab $30 / m² · mind. $2 500",
+     "p": "Grundrisse, 3D-Visualisierungen und Ausführungspläne – ein Projekt, nach dem gebaut werden kann."
     },
     {
      "h": "Schlüsselfertige Renovierung",
      "href": "/de/renovierung-schluesselfertig",
      "img": "img/svc-renovation-600.webp",
      "srcset": "/img/svc-renovation-400.webp 400w, /img/svc-renovation-600.webp 600w",
-     "price": "Wohnungen und Häuser ab $550 / m² · Büros ab $350 / m²",
-     "li": [
-      "Abbruch und Rohbauarbeiten",
-      "Elektrik, Sanitär, Lüftung",
-      "Ausbau: Fliesen, Böden, Decken, Malerarbeiten",
-      "Übergabe mit 12 Monaten Gewährleistung"
-     ],
-     "links": [
-      [
-       "/de/renovierung-schluesselfertig",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Helles Wohnzimmer mit bodentiefen Fenstern — Wohnung Tetris Hall nach der Renovierung durch CAS Development"
+     "alt": "Helles Wohnzimmer mit bodentiefen Fenstern — Wohnung Tetris Hall nach der Renovierung durch CAS Development",
+     "price": "ab $550 / m²",
+     "p": "Renovierung mit eigenem Team: Arbeit und Rohbaumaterial inklusive, Ausbaumaterial laut Kostenvoranschlag."
     },
     {
      "h": "Hausbau",
      "href": "/de/hausbau",
      "img": "img/svc-construction-600.webp",
      "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "Rohbau ab $600 / m² · schlüsselfertig mit Ausbau ab $1 100 / m²",
-     "li": [
-      "Architekturplanung und Fassaden",
-      "Fundament, Wände, Dach",
-      "Haustechnik",
-      "Innenausbau und Gartengestaltung"
-     ],
-     "links": [
-      [
-       "/de/hausbau",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150"
+     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150",
+     "price": "Rohbau ab $600 / m² · schlüsselfertig ab $1 100 / m²",
+     "p": "Häuser vom Fundament bis zur Schlüsselübergabe: Rohbau oder schlüsselfertig mit Ausbau."
     },
     {
-     "h": "Schlüsselfertige Einrichtung",
+     "h": "Restaurants und Büros",
+     "href": "/de/gewerbe-schluesselfertig",
+     "img": "img/svc-commercial-600.webp",
+     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
+     "alt": "Gastraum des Restaurants Monpark nach der Eröffnung — umgesetzt von CAS Development",
+     "price": "laut Kostenvoranschlag",
+     "p": "Restaurants, Cafés, Büros und Salons schlüsselfertig: Design, Renovierung und Einrichtung."
+    },
+    {
+     "h": "Einrichtung und Beschaffung",
      "href": "/de/einrichtung-schluesselfertig",
      "img": "img/svc-furnishing-600.webp",
      "srcset": "/img/svc-furnishing-400.webp 400w, /img/svc-furnishing-600.webp 600w",
+     "alt": "Wohnküche mit Polstermöbeln und hellen Fronten — Designprojekt Edelweiss von CAS Development",
      "price": "ab $250 / m²",
-     "li": [
-      "Möbel nach Maß und aus China",
-      "Licht und Haushaltsgeräte",
-      "Textilien und Deko",
-      "Lieferung, Montage und Styling"
-     ],
-     "links": [
-      [
-       "/de/einrichtung-schluesselfertig",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Wohnküche mit Polstermöbeln und hellen Fronten — Designprojekt Edelweiss von CAS Development"
+     "p": "Möbel, Licht und Deko passend zum Entwurf – geliefert, montiert und aufgestellt."
     },
     {
-     "h": "Gewerberäume schlüsselfertig",
-     "href": "/de/gewerbe-schluesselfertig",
-     "img": "img/svc-commercial-600.webp",
-     "price": "Design ab $30 / m² · Ausstattung ab $10 000",
-     "li": [
-      "Cafés und Restaurants",
-      "Beauty-Salons und Läden",
-      "Büros und kleine Hotels",
-      "Ausstattung aus China ab $10 000"
-     ],
-     "links": [
-      [
-       "/de/gewerbe-schluesselfertig",
-       "Mehr erfahren →"
-      ]
-     ],
-     "srcset": "/img/svc-commercial-400.webp 400w, /img/svc-commercial-600.webp 600w",
-     "alt": "Gastraum des Restaurants Monpark nach der Eröffnung — umgesetzt von CAS Development"
+     "h": "Gartengestaltung",
+     "href": "/de/gartengestaltung",
+     "img": "img/svc-landscape-600.webp",
+     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
+     "alt": "Gestaltetes Grundstück: Rasen, Thujen am Zaun, Lounge-Bereich und Grill — Projekt Smart Villa",
+     "price": "ab $50 pro Ar",
+     "p": "Planung und Anlage des Gartens und der Außenanlagen rund ums Haus."
     }
-   ]
-  },
-  {
-   "t": "rel",
-   "h2": "Weitere Leistungen",
-   "items": [
-    [
-     "/de/neubauwohnung-ausbau",
-     "Ausbau von Neubauwohnungen"
-    ],
-    [
-     "/de/kuechenrenovierung",
-     "Küchenrenovierung"
-    ],
-    [
-     "/de/badsanierung",
-     "Badsanierung"
-    ],
-    [
-     "/de/haussanierung",
-     "Haussanierung"
-    ],
-    [
-     "/de/bueroumbau",
-     "Büroumbau"
-    ],
-    [
-     "/de/gewerberaeume-renovierung",
-     "Renovierung von Gewerberäumen"
-    ],
-    [
-     "/de/handwerkerteam",
-     "Handwerkerteam"
-    ],
-    [
-     "/de/wohnungsdesign",
-     "Wohnungsdesign"
-    ],
-    [
-     "/de/innenarchitekt",
-     "Innenarchitekt"
-    ],
-    [
-     "/de/restaurantdesign",
-     "Restaurant- und Café-Design"
-    ],
-    [
-     "/de/gartengestaltung",
-     "Gartengestaltung"
-    ],
-    [
-     "/de/hausplanung",
-     "Hausplanung"
-    ],
-    [
-     "/de/ferienanlage-schluesselfertig",
-     "Ferienanlage schlüsselfertig"
-    ],
-    [
-     "/de/objekteinrichtung",
-     "Objekteinrichtung"
-    ],
-    [
-     "/de/renovierungskosten-rechner",
-     "Kostenrechner"
-    ],
-    [
-     "/de/ueber-uns",
-     "Über das Studio"
-    ],
-    [
-     "/de/faq",
-     "FAQ"
-    ],
-    [
-     "/de/kontakt",
-     "Kontakt"
-    ],
-    [
-     "/de/portfolio",
-     "Portfolio"
-    ]
    ]
   }
  ]

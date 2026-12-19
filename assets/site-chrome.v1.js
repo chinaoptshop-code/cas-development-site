@@ -119,6 +119,20 @@
     if (mq) { var on = function (e) { if (e.matches) set(false); }; mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on); }
     window.addEventListener('pageshow', function () { if (isOpen()) set(false); });
   }
+  // ── Меню шапки: «Послуги» з випадним списком (Михайло 19.12.2026; розмітка — tools/site/chrome.py header): кнопка .sch-ddb відкриває
+  // і закриває (aria-expanded), Esc і клік поза списком — закривають; після закриття кнопкою/Esc список не вискакує знову від наведення,
+  // доки курсор не вийде за межі пункту (.x). Без JS — наведення й :focus-within (site-chrome.v1.css).
+  (function () {
+    var dd = d.querySelector('.sch-dd'), b = dd && dd.querySelector('.sch-ddb');
+    if (!b) return;
+    function open() { return b.getAttribute('aria-expanded') === 'true'; }
+    function put(v) { b.setAttribute('aria-expanded', v ? 'true' : 'false'); dd.classList.toggle('x', !v); }
+    b.addEventListener('click', function () { put(!open()); if (open()) { var a = dd.querySelector('.sch-ddm a'); if (a) a.focus({ preventScroll: true }); } });
+    dd.addEventListener('mouseleave', function () { dd.classList.remove('x'); });
+    dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget) && open()) put(false); });
+    d.addEventListener('click', function (e) { if (open() && !dd.contains(e.target)) put(false); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (open() || dd.contains(d.activeElement))) { put(false); b.focus(); } });
+  })();
   // ── Діалоги: лайтбокси (#lb, #plb, #sdlb, .lb) і шторки Оздоби (.sheet) ─────────────────────────
   // role=dialog + aria-modal; закритий — inert; при відкритті фокус усередину, Tab не виходить за межі,
   // Esc закриває, після закриття фокус повертається туди, звідки відкрили. Alt великого фото — з мініатюри.
@@ -346,7 +360,7 @@
   if (!s || !m) return;
   s.addEventListener('click', function () { if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1'); try { m.focus({ preventScroll: true }); } catch (x) { m.focus(); } });
 })();
-// ── Кружечок «Зв'язатися» (.mbar[data-one] .mb-tg, tools/site/chrome.py mbar_lead; поруч — кружечок бота a.mb-bot): тап — меню (ряд іконок: Подзвонити, Telegram, WhatsApp, Viber, WeChat; «Залишити номер» — текстом);
+// ── (до 19.12.2026; з 19.12.2026 — панель .mbar[data-bar] без меню, тут нічого не робиться) Кружечок «Зв'язатися» (.mbar[data-one] .mb-tg, tools/site/chrome.py mbar_lead; поруч — кружечок бота a.mb-bot): тап — меню (ряд іконок: Подзвонити, Telegram, WhatsApp, Viber, WeChat; «Залишити номер» — текстом);
 // закривається повторним тапом, тапом поза меню, Esc і після вибору пункту. «Залишити номер» прокручує до форми — /assets/lead-form.v1.js.
 (function () {
   var d = document, bar = d.querySelector('.mbar[data-one]');
@@ -411,7 +425,7 @@
   d.addEventListener('focusin', function (e) { var t = e.target; if (hid && t && t.closest && t.closest('.sch,.mbar')) { acc = 0; set(false); } });
   // елемент під фокусом опинився під кружечками в куті екрана — трохи прокручуємо, щоб його було видно (WCAG 2.4.11)
   d.addEventListener('focusin', function (e) {
-    var t = e.target, b = mob.matches && d.querySelector('.mbar[data-one]'); // обидва кружечки (дзвінок і бот) — прямокутник панелі без меню
+    var t = e.target, b = mob.matches && d.querySelector('.mbar[data-bar],.mbar[data-one]'); // нижня панель звʼязку (19.12.2026; раніше — кружечки)
     if (!b || !t || !t.getBoundingClientRect || (t.closest && t.closest('.mbar'))) return;
     requestAnimationFrame(function () { // після власної прокрутки браузера до елемента
       if (d.activeElement !== t || hid) return;
@@ -1103,7 +1117,7 @@
     if (box) return box;
     var l = lang(), t = TX[l], a = d.querySelector('a[data-ck]');
     box = d.createElement('div'); box.className = 'ck'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Cookies');
-    if (d.querySelector('.mbar[data-one]')) box.classList.add('ck-up'); /* телефон: над пігулкою «Звʼязатися» */
+    if (d.querySelector('.mbar[data-one],.mbar[data-bar]')) box.classList.add('ck-up'); /* телефон: над нижньою панеллю звʼязку (19.12.2026; було — над кружечками) */
     var p = d.createElement('p'), m = d.createElement('a');
     m.href = a ? a.getAttribute('href') : PP[l] + '#cookies'; m.textContent = t[1];
     st = d.createElement('span'); st.className = 'ck-st'; st.setAttribute('aria-live', 'polite');

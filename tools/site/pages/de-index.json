@@ -4,8 +4,8 @@
  "service": "Alle Leistungen",
  "title": "CAS Development — Innendesign, Renovierung und Bau in Kyjiw",
  "description": "Studio in Kyjiw seit 2016: Innenarchitektur ab $30/m², schlüsselfertige Renovierung ab $550/m², Hausbau, Möbel direkt ab Werk in China. 150+ Projekte.",
- "h1": "Bau, Innenarchitektur und schlüsselfertige Renovierung",
- "line": "Kyjiw · Ukraine · Worldwide",
+ "h1": "Innenarchitektur und schlüsselfertige Renovierung – vom Entwurf bis zur Schlüsselübergabe",
+ "line": "Kostenvoranschlag vor Baubeginn: Genauigkeit ±5 %, wenn CAS die Renovierung ausführt.",
  "price": "Design ab $30 / m² · Renovierung ab $550 / m² · Bau ab $600 / m²",
  "lead": "CAS Development ist ein Studio für Innenarchitektur und Architektur, 2016 in Kyjiw gegründet. Über 150 realisierte Projekte: Wohnungen, Einfamilienhäuser, Villen, Restaurants, Salons und Büros. Ein Team begleitet Sie von der ersten Skizze bis zur Schlüsselübergabe — und bezieht Möbel direkt von Herstellern in China.",
  "btn2": [
@@ -34,52 +34,12 @@
    ],
    "items": [
     {
-     "href": "/proekty/petrivtsi-house",
-     "img": "img/p/1N5oaUn_7eYM7i-900.webp",
-     "srcset": "/img/p/1N5oaUn_7eYM7i-400.webp 400w, /img/p/1N5oaUn_7eYM7i-900.webp 900w",
-     "alt": "Wohnzimmer mit Kamin — Petrivtsi House, Projekt von CAS Development",
-     "name": "Petrivtsi House",
-     "loc": "Privathaus"
-    },
-    {
-     "href": "/proekty/hoda-estate",
-     "img": "img/p/1f3m1_qf4mDosh-900.webp",
-     "srcset": "/img/p/1f3m1_qf4mDosh-400.webp 400w, /img/p/1f3m1_qf4mDosh-900.webp 900w",
-     "alt": "Wohnzimmer — Hoda Estate, Projekt von CAS Development",
-     "name": "Hoda Estate",
-     "loc": "Landhaus"
-    },
-    {
-     "href": "/proekty/usa-house",
-     "img": "img/p/1vWmbYVTmViGgW-900.webp",
-     "srcset": "/img/p/1vWmbYVTmViGgW-400.webp 400w, /img/p/1vWmbYVTmViGgW-900.webp 900w",
-     "alt": "Wohnzimmer — USA House, Projekt von CAS Development",
-     "name": "USA House",
-     "loc": "Privathaus"
-    },
-    {
-     "href": "/proekty/pidgirland",
-     "img": "img/p/1IPpJjg5VkUVC8-900.webp",
-     "srcset": "/img/p/1IPpJjg5VkUVC8-400.webp 400w, /img/p/1IPpJjg5VkUVC8-900.webp 900w",
-     "alt": "Wohnbereich — Pidgirland, Projekt von CAS Development",
-     "name": "Pidgirland",
-     "loc": "Privathaus"
-    },
-    {
-     "href": "/proekty/hodos-villa",
-     "img": "img/p/1xskjqBvCXgXuL-900.webp",
-     "srcset": "/img/p/1xskjqBvCXgXuL-400.webp 400w, /img/p/1xskjqBvCXgXuL-900.webp 900w",
-     "alt": "Essbereich — Hodos Villa, Projekt von CAS Development",
-     "name": "Hodos Villa",
-     "loc": "Villa"
-    },
-    {
-     "href": "/proekty/linden-penthouse",
-     "img": "img/p/1WCwE-qMQJujwW-900.webp",
-     "srcset": "/img/p/1WCwE-qMQJujwW-400.webp 400w, /img/p/1WCwE-qMQJujwW-900.webp 900w",
-     "alt": "Wohnzimmer — Linden Penthouse, Projekt von CAS Development",
-     "name": "Linden Penthouse",
-     "loc": "Penthouse"
+     "href": "/proekty/monpark",
+     "img": "img/p/1jKOiN3xyCjZCL-900.webp",
+     "srcset": "/img/p/1jKOiN3xyCjZCL-400.webp 400w, /img/p/1jKOiN3xyCjZCL-900.webp 900w",
+     "alt": "Monpark — Restaurant Monpark",
+     "name": "Monpark",
+     "loc": "Restaurant und Terrasse"
     },
     {
      "href": "/proekty/tetris-hall",
@@ -90,12 +50,12 @@
      "loc": "Wohnung"
     },
     {
-     "href": "/proekty/monpark",
-     "img": "img/p/1jKOiN3xyCjZCL-900.webp",
-     "srcset": "/img/p/1jKOiN3xyCjZCL-400.webp 400w, /img/p/1jKOiN3xyCjZCL-900.webp 900w",
-     "alt": "Monpark — Restaurant Monpark",
-     "name": "Monpark",
-     "loc": "Restaurant und Terrasse"
+     "href": "/proekty/petrivtsi-house",
+     "img": "img/p/1N5oaUn_7eYM7i-900.webp",
+     "srcset": "/img/p/1N5oaUn_7eYM7i-400.webp 400w, /img/p/1N5oaUn_7eYM7i-900.webp 900w",
+     "alt": "Wohnzimmer mit Kamin — Petrivtsi House, Projekt von CAS Development",
+     "name": "Petrivtsi House",
+     "loc": "Privathaus"
     },
     {
      "href": "/proekty/office-chicago",
@@ -106,28 +66,20 @@
      "loc": "Büro"
     },
     {
-     "href": "/proekty/smart-villa",
-     "img": "img/p/1kHF6cjS291puf-900.webp",
-     "srcset": "/img/p/1kHF6cjS291puf-400.webp 400w, /img/p/1kHF6cjS291puf-900.webp 900w",
-     "alt": "Smart Villa — eine 170 m² große Villa mit Pool und Lounge-Bereich",
-     "name": "Smart Villa",
-     "loc": "Villa"
+     "href": "/proekty/linden-penthouse",
+     "img": "img/p/1WCwE-qMQJujwW-900.webp",
+     "srcset": "/img/p/1WCwE-qMQJujwW-400.webp 400w, /img/p/1WCwE-qMQJujwW-900.webp 900w",
+     "alt": "Wohnzimmer — Linden Penthouse, Projekt von CAS Development",
+     "name": "Linden Penthouse",
+     "loc": "Penthouse"
     },
     {
-     "href": "/proekty/dubai-villa",
-     "img": "img/p/1uBxYPk7W36Rp0-900.webp",
-     "srcset": "/img/p/1uBxYPk7W36Rp0-400.webp 400w, /img/p/1uBxYPk7W36Rp0-900.webp 900w",
-     "alt": "Dubai Villa, Dubai, VAE — eine Villa in Dubai",
-     "name": "Dubai Villa",
+     "href": "/proekty/hodos-villa",
+     "img": "img/p/1xskjqBvCXgXuL-900.webp",
+     "srcset": "/img/p/1xskjqBvCXgXuL-400.webp 400w, /img/p/1xskjqBvCXgXuL-900.webp 900w",
+     "alt": "Essbereich — Hodos Villa, Projekt von CAS Development",
+     "name": "Hodos Villa",
      "loc": "Villa"
-    },
-    {
-     "href": "/proekty/kitana-beach",
-     "img": "img/p/1A9yy4nI-gf9h3-900.webp",
-     "srcset": "/img/p/1A9yy4nI-gf9h3-400.webp 400w, /img/p/1A9yy4nI-gf9h3-900.webp 900w",
-     "alt": "Kitana Beach, Bodrum, Türkei — Strandresort",
-     "name": "Kitana Beach",
-     "loc": "Strandresort"
     }
    ],
    "spacious": true
@@ -154,14 +106,15 @@
        "Mehr erfahren →"
       ]
      ],
-     "alt": "Visualisierung eines Wohn-Essbereichs mit Holzbalken und Panoramafenstern — Designprojekt von CAS Development"
+     "alt": "Visualisierung eines Wohn-Essbereichs mit Holzbalken und Panoramafenstern — Designprojekt von CAS Development",
+     "sub": "Grundrisse, 3D-Visualisierungen, Ausführungspläne"
     },
     {
      "h": "Schlüsselfertige Renovierung",
      "href": "/de/renovierung-schluesselfertig",
      "img": "img/svc-renovation-600.webp",
      "srcset": "/img/svc-renovation-400.webp 400w, /img/svc-renovation-600.webp 600w",
-     "price": "Wohnungen und Häuser ab $550 / m² · Büros ab $350 / m²",
+     "price": "ab $550 / m²",
      "p": "Komplettpaket mit eigenen Teams: Rohbau- und Ausbauarbeiten, Haustechnik, Material, Endreinigung.",
      "links": [
       [
@@ -169,29 +122,15 @@
        "Mehr erfahren →"
       ]
      ],
-     "alt": "Helles Wohnzimmer mit bodentiefen Fenstern — Wohnung Tetris Hall nach der Renovierung durch CAS Development"
-    },
-    {
-     "h": "Schlüsselfertige Einrichtung",
-     "href": "/de/einrichtung-schluesselfertig",
-     "img": "img/svc-furnishing-600.webp",
-     "srcset": "/img/svc-furnishing-400.webp 400w, /img/svc-furnishing-600.webp 600w",
-     "price": "ab $250 / m²",
-     "p": "Möbel, Licht, Textilien und Deko passend zum Entwurf — geliefert, montiert und gestylt.",
-     "links": [
-      [
-       "/de/einrichtung-schluesselfertig",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Wohnküche mit Polstermöbeln und hellen Fronten — Designprojekt Edelweiss von CAS Development"
+     "alt": "Helles Wohnzimmer mit bodentiefen Fenstern — Wohnung Tetris Hall nach der Renovierung durch CAS Development",
+     "sub": "Arbeiten und Rohbaumaterial; Ausbaumaterial separat laut Kostenvoranschlag"
     },
     {
      "h": "Hausbau",
      "href": "/de/hausbau",
      "img": "img/svc-construction-600.webp",
      "srcset": "/img/svc-construction-400.webp 400w, /img/svc-construction-600.webp 600w",
-     "price": "Rohbau ab $600 / m² · schlüsselfertig mit Ausbau ab $1 100 / m²",
+     "price": "ab $600 / m²",
      "p": "Einfamilienhäuser vom Fundament und Dach bis zu Innenausbau und Garten.",
      "links": [
       [
@@ -199,24 +138,54 @@
        "Mehr erfahren →"
       ]
      ],
-     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150"
-    },
-    {
-     "h": "Gartengestaltung",
-     "href": "/de/gartengestaltung",
-     "img": "img/svc-landscape-600.webp",
-     "srcset": "/img/svc-landscape-400.webp 400w, /img/svc-landscape-600.webp 600w",
-     "price": "ab $50 pro Ar",
-     "p": "Planung und Anlage von Gärten und Außenanlagen rund ums Haus.",
-     "links": [
-      [
-       "/de/gartengestaltung",
-       "Mehr erfahren →"
-      ]
-     ],
-     "alt": "Gestaltetes Grundstück: Rasen, Thujen am Zaun, Lounge-Bereich und Grill — Projekt Smart Villa"
+     "alt": "Fassade eines eingeschossigen Hauses mit Carport — Projekt House 150",
+     "sub": "Schlüsselfertige Häuser: vom Fundament bis zur Schlüsselübergabe"
     }
    ]
+  },
+  {
+   "t": "steps",
+   "cls": "xs-how",
+   "h2": "So arbeiten wir",
+   "items": [
+    [
+     "Anfrage oder Anruf",
+     "Sie erzählen uns von Ihrem Objekt – die telefonische Beratung ist kostenlos."
+    ],
+    [
+     "Aufmaß und Designprojekt",
+     "Wir kommen vor Ort, nehmen das Aufmaß und erstellen das Designprojekt: Grundrisse, 3D-Visualisierungen, Pläne."
+    ],
+    [
+     "Kostenvoranschlag und Vertrag",
+     "Den Kostenvoranschlag erhalten Sie vor Baubeginn. Der Vertrag lässt sich aus der Ferne unterschreiben."
+    ],
+    [
+     "Renovierung und Übergabe",
+     "Fotoberichte alle 1–2 Wochen und ein Online-Kundenkonto. Übergabe mit 12 Monaten Garantie."
+    ]
+   ]
   }
+ ],
+ "cta": "Anfrage senden",
+ "trust": [
+  "150+ Projekte seit 2016",
+  "12 Monate Garantie",
+  "Eigenes Team"
+ ],
+ "ask": "Was brauchen Sie?",
+ "go": [
+  [
+   "/de/renovierung-schluesselfertig",
+   "Wohnung"
+  ],
+  [
+   "/de/hausbau",
+   "Haus"
+  ],
+  [
+   "/de/gewerbe-schluesselfertig",
+   "Restaurant oder Büro"
+  ]
  ]
 }

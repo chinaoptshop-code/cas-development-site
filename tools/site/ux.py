@@ -321,9 +321,11 @@ def _light_hero(m, rel, lang, full):
     hp = hp.replace('<p>', '<p data-c="h">', 1) if '<p>' in hp else hp
     hp = _lead_rest(_lead_dup(hp))
     m = m[:i] + hp + m[k:]
-    # головні (10 мов): з 30.11.2026 (Михайло: «Так додавай все що зробив і роби все що не встиг раніше», аудит 29.11.2026 —
-    # «на головній в hero немає жодної кнопки») — ті самі «Подзвонити» + «Порахувати», що на внутрішніх (design kit);
-    # «Порахувати» відкриває вікно заявки (#zayavka). Було 08.11.2026 — hero без кнопок.
+    # головні (10 мов, Михайло 19.12.2026: «зробити його продаваємим і простим…»): кнопки ставить landing.hero_html —
+    # «Залишити заявку» (вікно заявки, перша) і «Подзвонити»; без «Порахувати» й без перестановки «Подзвонити» наперед
+    # (було 30.11.2026 — «Подзвонити» + «Порахувати», до того 08.11.2026 — hero без кнопок)
+    if home:
+        return m
     m = _call_first(m, i, lang)
     k = m.find('<div class="btns">', i)
     if k < 0 or k > _close(m, 'div', i):
@@ -331,9 +333,7 @@ def _light_hero(m, rel, lang, full):
     a = m.find('</a>', k)
     if a < 0:
         return m
-    if home:
-        href = '#zayavka'
-    elif 'id="calc"' in full:
+    if 'id="calc"' in full:
         href = '#calc'
     elif rel in _quiz_pages():
         href = '#kalkulyator'

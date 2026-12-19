@@ -10,19 +10,54 @@
 .hx .hero{padding-top:88px;min-height:min(80vh,760px);display:flex;flex-direction:column;justify-content:flex-end}
 .hx .hero p{color:#d3ccc1}.hx .facts div{background:rgba(8,7,9,.82)}
 @media(max-width:767px){.hx .hero{min-height:0;padding-top:120px}.hx::before,[dir=rtl] .hx::before{background:linear-gradient(0deg,var(--bg) 8%,rgba(8,7,9,.8) 55%,rgba(8,7,9,.6) 100%)}}
-/* hero головних (Михайло 05.11.2026): H1 «Будівництво, проєктування інтерʼєру та ремонт під ключ» + рядок «Київ · Україна · Worldwide»;
-   нижчий перший екран (≤ ~72vh), компактніший H1 на ПК (≤ 2 рядки, без «висячого» слова), без рядка довіри — стрічка фото одразу під ним */
+/* hero головних (Михайло 19.12.2026, замість 05.11.2026 «H1 + рядок „Київ · Україна · Worldwide“, без рядка довіри»): H1 «Дизайн і ремонт під ключ —
+   від проєкту до ключів», рядок про кошторис ±5 %, факти, входи й кнопки (нижче); компактніший H1 на ПК (≤ 2 рядки, без «висячого» слова) */
 .hx-home .hero h1{text-wrap:balance}
 html body .hx.hx-home .hero{min-height:min(68vh,38rem);padding-bottom:20px}
 .hx-home .hero .btns::after{content:none!important}
 .hx-home .hero>.price{display:none}.js .hx-home .hero:has(>.price)>[data-c=h]{display:block}
-.hx-home .hero>[data-c=h]{letter-spacing:.08em;margin-top:14px}
+.hx-home .hero>[data-c=h]{margin-top:14px;font-size:clamp(1rem,.95rem + .25vw,1.1875rem);line-height:1.45;color:#efe9df;max-width:36em}
+/* головна (Михайло 19.12.2026: «зробити його продаваємим і простим, щоб він зрозуміло виглядав і привертав увагу і клієнт легко міг знайти
+   те що шукає»): H1 про результат + рядок про кошторис ±5 %, ряд фактів .hx-tr (150+ · 12 міс. · своя команда), «Що вам потрібно?» — три
+   великі входи .hx-go (квартира / будинок / ресторан чи офіс → лендинги), далі «Залишити заявку» (заливка) і «Подзвонити». Розмітка —
+   landing.hero_html; затемнення фото легше (нижче), текст — на найтемнішій частині градієнта + тінь (контраст ≥ WCAG AA) */
+.hx-home .hero{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hx-home .hero .btn{text-shadow:none}
+.hx-tr{display:flex;flex-wrap:wrap;gap:6px 20px;margin:16px 0 0;padding:0;list-style:none;font-size:var(--fs-small,.875rem);line-height:1.4;color:#efe9df}
+.hx-tr li{display:inline-flex;align-items:center;gap:8px}
+.hx-tr li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ac,#BF9148)}
+.hx-go{margin:24px 0 0;max-width:44rem}
+.hx-go>p{margin:0 0 10px!important;font-size:var(--fs-small,.875rem);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#e6dccd}
+.hx-go>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hx-go a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:3.5rem;padding:.75rem 1rem;box-sizing:border-box;border:1px solid rgba(191,145,72,.7);border-radius:14px;
+  background:rgba(14,13,12,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f6f1e8;font-family:var(--fh);font-size:clamp(1.0625rem,1rem + .3vw,1.3rem);font-weight:600;
+  line-height:1.2;text-decoration:none;text-shadow:none;transition:background .2s,border-color .2s}
+.hx-go a::after{content:"→";flex:none;color:var(--ac,#BF9148);font-family:var(--ff)}
+[dir=rtl] .hx-go a::after{content:"←"}
+.hx-go a:hover{background:rgba(191,145,72,.2);border-color:var(--ac,#BF9148)}
+.hx-go a:focus-visible{outline:2px solid #f3d7a6;outline-offset:2px}
+.hx-home .hero .btns{margin-top:18px}
+@media(max-width:767px){
+  .hx-tr{gap:4px 14px;margin-top:12px}
+  .hx-go{margin-top:18px}
+  .hx-go>div{gap:8px}
+  .hx-go a{flex-direction:column;justify-content:center;gap:0;min-height:3.75rem;padding:.5rem .4rem;text-align:center;font-size:.9375rem;overflow-wrap:break-word;hyphens:auto}
+  .hx-go a::after{content:none}
+}
+@media(max-width:359px){.hx-go a{font-size:.8125rem}}
+@media(prefers-reduced-motion:reduce){.hx-go a{transition:none}}
 @media(min-width:768px){.hx-home .hero h1{font-size:clamp(2.2rem,1.2rem + 2.2vw,3.4rem);max-width:17em!important;line-height:1.12}} /* 17em (було 22em, 24.11.2026): H1 на весь перший екран ПК — у два рядки, правий нижній кут вільний під плашку cookies */
-/* головні (Михайло 08.11.2026): hero без кнопок; на телефоні — фото на весь екран (від низу шапки до низу вікна), H1 + рядок унизу кадру на затемненні,
-   над зоною пігулки «Зв'язатися» (76 px); стрічка фото — вже за першим екраном. На ПК — висота як була (≤ вікна). */
+/* головні: на телефоні — фото на весь екран (від низу шапки до низу вікна), текст hero унизу кадру на затемненні, над нижньою панеллю звʼязку
+   (76 px); карусель проєктів — уже за першим екраном (кнопки hero — з 19.12.2026 «Залишити заявку» + «Подзвонити», Михайло; 08.11.2026 — без кнопок). */
 @media(max-width:767px){
   html body .hx.hx-home .hero{min-height:calc(100vh - var(--sch-h,64px));min-height:calc(100svh - var(--sch-h,64px));padding-top:96px;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-  .hx.hx-home::before,[dir=rtl] .hx.hx-home::before{background:linear-gradient(0deg,var(--bg) 0,rgba(8,7,9,.86) 22%,rgba(8,7,9,.45) 50%,rgba(8,7,9,.12) 100%)}
+  /* 19.12.2026: верх кадру світліший (було .45 на 50 % і .12 угорі), під текстом (низ ~ ¾ кадру) — не слабше ~.5 */
+  .hx.hx-home::before,[dir=rtl] .hx.hx-home::before{background:linear-gradient(0deg,var(--bg) 0,rgba(8,7,9,.86) 24%,rgba(8,7,9,.68) 50%,rgba(8,7,9,.5) 72%,rgba(8,7,9,.1) 90%,rgba(8,7,9,0) 100%)}
+}
+/* ПК і планшети (Михайло 19.12.2026, «привертав увагу»): легше затемнення головної — праворуч і вгорі фото майже без нього (було .94 / .78 / .38 по ширині);
+   текст hero — ліворуч унизу, де горизонтальний і нижній градієнти складаються (≥ .5 під H1, ≥ .6 під дрібним текстом) */
+@media(min-width:768px){
+  .hx.hx-home::before{background:linear-gradient(90deg,rgba(8,7,9,.8) 0,rgba(8,7,9,.6) 45%,rgba(8,7,9,.25) 70%,rgba(8,7,9,.05) 100%),linear-gradient(0deg,var(--bg) 0,rgba(8,7,9,.6) 20%,rgba(8,7,9,.35) 45%,rgba(8,7,9,0) 70%)}
+  [dir=rtl] .hx.hx-home::before{background:linear-gradient(270deg,rgba(8,7,9,.8) 0,rgba(8,7,9,.6) 45%,rgba(8,7,9,.25) 70%,rgba(8,7,9,.05) 100%),linear-gradient(0deg,var(--bg) 0,rgba(8,7,9,.6) 20%,rgba(8,7,9,.35) 45%,rgba(8,7,9,0) 70%)}
 }
 main>.hx-home+section.xs-strip{padding-top:12px!important}
 /* головні на ПК (Михайло 09.11.2026): перший екран = hero + стрічка фото разом; стрічка — на всю ширину вікна (без порожніх полів),
@@ -245,6 +280,15 @@ main>.hx-home+section.xs-strip{padding-top:12px!important}
   .xs-si .xs-pr{font-size:.8125rem;line-height:1.3}
 }
 @media(prefers-reduced-motion:reduce){.xs-si>.xs-c,.xs-si h3 a{transition:none}}
+.xs-si .xs-sb{margin:0;font-size:var(--fs-small,.875rem);line-height:1.4;color:var(--mu)}
+@media(max-width:767px){.xs-si .xs-sb{font-size:.8125rem;line-height:1.3}}
+/* «Як ми працюємо» на головних (Михайло 19.12.2026; опитування 28.11.2026 «додати короткий блок „Як ми працюємо“»): 4 кроки — секція steps
+   з "cls": "xs-how" у <мова>-index.json (landing._section_html, розмітка ol.steps — як на лендингах); ПК — 4 колонки, планшет — 2, телефон — список */
+.xs-how .steps{gap:16px}
+.xs-how .steps li{grid-template-columns:44px 1fr}
+@media(min-width:768px){.xs-how .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}}
+@media(min-width:1100px){.xs-how .steps{grid-template-columns:repeat(4,minmax(0,1fr))}.xs-how .steps li{grid-template-columns:none;gap:8px;border-bottom:0;border-top:1px solid var(--ln);padding:16px 0 0}}
+.xs-how .steps b{font-family:var(--fh);font-size:var(--fs-h3,1.25rem);line-height:1.2;margin-bottom:6px}
 /* «Про студію» та інші сторінки (Михайло 24.11.2026, «прибирай дублювання… повиправляй, поадаптовуй»): факти — рівні клітинки в один ряд
    (3 після ±5 %, що лишився в гарантіях і FAQ), на телефоні — колонкою «число · підпис»; фото + текст — два рівні блоки 50/50 однакової висоти */
 @media(min-width:600px){.xs-facts:not(.xs-trust) .facts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}

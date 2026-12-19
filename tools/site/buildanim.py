@@ -12,7 +12,7 @@
 Скрипт (і CSS) вантажить site-chrome.v1.js після першої прокрутки; за ~3 екрани до блоку скрипт бере JSON і малює ізометричну SVG-сцену кодом
 (без картинок і бібліотек) і веде її за прокруткою; prefers-reduced-motion — статичні кадри зі степером.
 Сцени: house — будинок (19 етапів для кожної технології: block / brick / frame / brus), flat — ремонт квартири ≈86 м² (19 етапів; data-bz-v="old" —
-старт із варіанта «Вторинка з демонтажем», інакше «Новобудова з нуля»; рентген мереж); data-bz-c — компактна версія (головна, перемикач «Будинок / Квартира»).
+старт із варіанта «Вторинка з демонтажем», інакше «Новобудова з нуля»; рентген мереж); data-bz-c — компактна версія (з 19.12.2026 на головних не стоїть: Михайло — «продаваємий і простий»).
 
 Бюджет лендингу 64 КБ (tools/ui/ui.py): повний текст — лише із запасом RESERVE; далі tier 1 — лише назви етапів, tier 2 — ще й без вступу/команди,
 tier 3 — без списку (список будує скрипт із JSON). Не вміщується й так — блок не ставимо (скрипт друкує, де саме).
@@ -53,10 +53,9 @@ PAGES = {
     'ru/stoimost-remonta-kvartiry-kiev.html': ('flat', 0),
     'ru/kapitalnyy-remont-kvartiry-kiev.html': ('flat', 0),
     'en/turnkey-renovation.html': ('flat', 0),
-    'index.html': ('house', 1),
-    'ru/index.html': ('house', 1),
-    'en/index.html': ('house', 1),
-    # es, zh, pl, de, fr, ar (тексти — tools/site/buildanim_i18n/<мова>.json): будівництво, ремонт під ключ, калькулятор, головна — компактно
+    # головних (10 мов) тут більше немає (Михайло 19.12.2026: «зробити його продаваємим і простим…» — довга сцена «Будинок з нуля — 19 етапів»
+    # і перемикач сцен з головних прибрано; на сторінках будівництва, ремонту й калькулятора сцени лишаються)
+    # es, zh, pl, de, fr, ar (тексти — tools/site/buildanim_i18n/<мова>.json): будівництво, ремонт під ключ, калькулятор
     'es/construccion-de-casas.html': ('house', 0), 'zh/house-construction.html': ('house', 0), 'pl/budowa-domow.html': ('house', 0),
     'de/hausbau.html': ('house', 0), 'fr/construction-maison.html': ('house', 0), 'ar/house-construction.html': ('house', 0),
     'es/reforma-llave-en-mano.html': ('flat', 0), 'zh/turnkey-renovation.html': ('flat', 0), 'pl/remont-pod-klucz.html': ('flat', 0),
@@ -64,9 +63,7 @@ PAGES = {
     'kalkuliator-remontu.html': ('flat', 0), 'ru/kalkulyator-remonta.html': ('flat', 0), 'en/renovation-cost-calculator.html': ('flat', 0),
     'es/calculadora-reforma.html': ('flat', 0), 'zh/renovation-calculator.html': ('flat', 0), 'pl/kalkulator-remontu.html': ('flat', 0),
     'de/renovierungskosten-rechner.html': ('flat', 0), 'fr/calculateur-renovation.html': ('flat', 0), 'ar/renovation-calculator.html': ('flat', 0),
-    'es/index.html': ('house', 1), 'zh/index.html': ('house', 1), 'pl/index.html': ('house', 1),
-    'de/index.html': ('house', 1), 'fr/index.html': ('house', 1), 'ar/index.html': ('house', 1),
-    'pt/construcao-de-moradias.html': ('house', 0), 'pt/remodelacao-chave-na-mao.html': ('flat', 0), 'pt/calculadora-obras.html': ('flat', 0), 'pt/index.html': ('house', 1),
+    'pt/construcao-de-moradias.html': ('house', 0), 'pt/remodelacao-chave-na-mao.html': ('flat', 0), 'pt/calculadora-obras.html': ('flat', 0),
     # «Будинок під ключ у Конча-Заспі» мовами (як uk budynok-pid-kliuch-koncha-zaspa.html; i18n/p2-1811, 18.11.2026)
     'ru/dom-pod-klyuch-koncha-zaspa.html': ('house', 0), 'en/turnkey-house-koncha-zaspa.html': ('house', 0), 'es/casa-llave-en-mano-koncha-zaspa.html': ('house', 0),
     'pl/dom-pod-klucz-koncza-zaspa.html': ('house', 0), 'de/haus-schluesselfertig-kontscha-saspa.html': ('house', 0), 'fr/maison-cle-en-main-kontcha-zaspa.html': ('house', 0),

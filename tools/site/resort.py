@@ -79,7 +79,7 @@ def apply(s, rel):
         k = mh.start() if mh else next((s.find(a) for a in ANCHORS if s.find(a) >= 0), -1)
         if k >= 0:
             s = s[:k].rstrip('\n') + block(lang) + '\n' + s[k:]
-    if HOME.get(lang) == rel:  # головна: перемикач сцен над «Будинок з нуля»
+    if HOME.get(lang) == rel:  # головна: перемикач сцен над «Будинок з нуля» (з 19.12.2026 сцени на головних немає — Михайло: «продаваємий і простий»; лише знімає старий)
         s = re.sub(r'(<section class="bz" id="build-anim"[^>]*><div class="w">)', lambda x: x.group(1) + tabs(lang), s, count=1)
     return s
 

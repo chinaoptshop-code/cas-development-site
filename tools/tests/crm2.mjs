@@ -28,7 +28,7 @@ await it('GET віддає типи пропозиції: спершу пріо�
   eq(d.offers.slice(0, 5).map(o => o.key), ['dz', 'reno', 'key', 'box', 'office']);
   const by = Object.fromEntries(d.offers.map(o => [o.key, o.rate]));
   eq([by.dz, by.reno, by.office, by.furn, by.box, by.key, by.arch, by.land, by.plan, by.full],
-    [[30, 45], [550, 850], [350, null], [250, 400], [600, 900], [1100, 1700], [12, 18], [50, null], [6, null], [45, null]]);
+    [[30, 45], [550, 850], [350, null], [250, 400], [600, 900], [1100, 1700], [12, 18], [50, null], [6, null], [40, null]]);
   eq(d.offers.find(o => o.key === 'dz').min, [2500, 4000]); eq(d.offers.find(o => o.key === 'reno').min, null);
   eq(d.offers.find(o => o.key === 'land').unit, 'сотка');
 });

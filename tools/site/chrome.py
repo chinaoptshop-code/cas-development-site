@@ -419,8 +419,44 @@ def lang_menu(lang, alts, label):
             f'<div class="sch-ld-m">{"".join(items)}</div></details>')
 
 
-CALC_SHORT = {'uk': 'Калькулятор', 'ru': 'Калькулятор', 'en': 'Calculator', 'es': 'Calculadora', 'pl': 'Kalkulator',
-              'fr': 'Calculateur', 'pt': 'Calculadora', 'de': 'Rechner', 'zh': '计算器', 'ar': 'الحاسبة'}
+# Меню шапки (Михайло 19.12.2026: «зробити його продаваємим і простим… і клієнт легко міг знайти те що шукає»; замінює меню з
+# «Блог», «Оздоба», «FAQ» і окремим «Калькулятор» 26.10.2026): Послуги (посилання на сторінку послуг + випадний список 6 напрямів →
+# головні лендинги мови), Портфоліо, Ціни (калькулятор мови — там ціни), Про студію, Контакти. Блог, FAQ і решта — у футері
+# («Усі послуги студії»). Пункти — з кластерів hreflang (tools/site/lang/clusters*.json): лише наявні сторінки мови.
+NAV_KEYS = ('services', 'portfolio', 'calculator', 'about', 'contact')
+NAV_DD = ('design', 'renovation', 'construction', 'business', 'furnishing', 'landscape')
+PRICES_L = {'uk': 'Ціни', 'ru': 'Цены', 'en': 'Prices', 'es': 'Precios', 'pl': 'Ceny', 'de': 'Preise', 'fr': 'Tarifs', 'pt': 'Preços',
+            'zh': '价格', 'ar': 'الأسعار'}
+DD_T = {  # підпис кнопки списку (aria-label) і 6 напрямів — порядок NAV_DD
+    'uk': ('Напрями послуг', 'Дизайн інтерʼєру', 'Ремонт під ключ', 'Будівництво будинків', 'Ресторани й офіси', 'Меблювання й комплектація', 'Ландшафтний дизайн'),
+    'ru': ('Направления услуг', 'Дизайн интерьера', 'Ремонт под ключ', 'Строительство домов', 'Рестораны и офисы', 'Меблировка и комплектация', 'Ландшафтный дизайн'),
+    'en': ('Service areas', 'Interior design', 'Turnkey renovation', 'House construction', 'Restaurants and offices', 'Furnishing and procurement', 'Landscape design'),
+    'es': ('Áreas de servicio', 'Diseño de interiores', 'Reforma llave en mano', 'Construcción de casas', 'Restaurantes y oficinas', 'Amueblamiento y equipamiento', 'Paisajismo'),
+    'pl': ('Rodzaje usług', 'Projektowanie wnętrz', 'Remont pod klucz', 'Budowa domów', 'Restauracje i biura', 'Umeblowanie i wyposażenie', 'Projektowanie ogrodów'),
+    'de': ('Leistungsbereiche', 'Innenarchitektur', 'Schlüsselfertige Renovierung', 'Hausbau', 'Restaurants und Büros', 'Einrichtung und Beschaffung', 'Gartengestaltung'),
+    'fr': ('Nos domaines', 'Architecture d’intérieur', 'Rénovation clé en main', 'Construction de maisons', 'Restaurants et bureaux', 'Ameublement et approvisionnement', 'Architecture paysagère'),
+    'pt': ('Áreas de serviço', 'Design de interiores', 'Remodelação chave na mão', 'Construção de moradias', 'Restaurantes e escritórios', 'Mobiliário e aprovisionamento', 'Arquitetura paisagista'),
+    'zh': ('服务方向', '室内设计', '交钥匙装修', '住宅建造', '餐厅与办公室', '家具配置与采购', '景观设计'),
+    'ar': ('مجالات الخدمات', 'التصميم الداخلي', 'التجديد بنظام تسليم المفتاح', 'بناء المنازل', 'المطاعم والمكاتب', 'التأثيث والتوريد', 'تنسيق الحدائق'),
+}
+
+
+def nav_links(lang):
+    """[(href, назва)] пунктів меню шапки мови (NAV_KEYS) і [(href, назва)] випадного списку «Послуги» (NAV_DD) — лише наявні сторінки."""
+    cl, t = i18n.clusters(), T[lang]
+    names = {h: n for h, n in t['nav']}
+    out = []
+    for k in NAV_KEYS:
+        h = (cl.get(k) or {}).get(lang)
+        if not h or not (i18n.exists(h) or h == HOME[lang]):
+            continue
+        n = PRICES_L.get(lang, PRICES_L['en']) if k == 'calculator' else names.get(h)
+        if n is None:  # назва з меню мови (lang/<мова>.json або T вище) — інакше пункт пропускаємо
+            continue
+        out.append((h, n))
+    dd = DD_T.get(lang, DD_T['en'])
+    sub = [((cl.get(k) or {}).get(lang), dd[i + 1]) for i, k in enumerate(NAV_DD)]
+    return out, [(h, n) for h, n in sub if h and i18n.exists(h)]
 
 
 def _call_l(lang):
@@ -433,7 +469,22 @@ def _call_l(lang):
 
 def header(lang, path, alts, tools='', cta_href=None):
     t = T[lang]
-    items = ''.join(f'<a href="{h}"' + (' aria-current="page"' if current(lang, path, h) else '') + f'>{n}</a>' for h, n in _live(t['nav']))
+    top, sub = nav_links(lang)
+    svc = (i18n.clusters().get('services') or {}).get(lang)
+    cur = lambda h: ' aria-current="page"' if current(lang, path, h) else ''
+    dd_l = DD_T.get(lang, DD_T['en'])[0]
+    subl = ''.join(f'<a href="{h}"{cur(h)}>{n}</a>' for h, n in sub)
+    # ПК: «Послуги» — посилання на сторінку послуг + кнопка випадного списку (aria-expanded; без JS список відкривають наведення
+    # й фокус усередині — :focus-within; site-chrome.v1.js «Меню шапки: Послуги» — клік, Esc, клік поза списком); телефон — підпункти в меню бургера
+    items, mitems = '', ''
+    for h, n in top:
+        if h == svc and sub:
+            items += (f'<div class="sch-dd"><a href="{h}"{cur(h)}>{n}</a><button type="button" class="sch-ddb" aria-expanded="false" aria-controls="sch-dd"'
+                      f' aria-label="{dd_l}"></button><div class="sch-ddm" id="sch-dd">{subl}</div></div>')
+            mitems += f'<a href="{h}"{cur(h)}>{n}</a><div class="sch-msub" role="group" aria-label="{dd_l}">{subl}</div>'
+        else:
+            items += f'<a href="{h}"{cur(h)}>{n}</a>'
+            mitems += f'<a href="{h}"{cur(h)}>{n}</a>'
     cta = cta_href or t['cta_href']
     tools_html = f'<div class="sch-tools">{tools}</div><!--/sch-tools-->' if tools.strip() else ''
     # месенджери мобільного меню — лише іконки, як у футері (Михайло 21.11.2026): назва — aria-label і title, іконки — CSS (.bi-*);
@@ -444,21 +495,9 @@ def header(lang, path, alts, tools='', cta_href=None):
     msg += flags.chat_icon(lang, title=False)  # чат на сайті — лише іконкою, коли CHAT_PUBLIC (tools/site/flags.py)
     kab_cur = ' aria-current="page"' if path == KAB_HREF or path.startswith(KAB_HREF + '/') else ''
     kab = f'<a class="sch-kab" href="{KAB_HREF}" title="{t["kab_full"]}"{kab_cur}><span>{t["kab"]}</span></a>'
-    # швидкі кнопки мобільного меню: кабінет і калькулятор вартості (якщо сторінка калькулятора цією мовою є)
-    calc = next(((h, n) for _, links in t['groups'] for h, n in _live(links) if re.search(r'kalk|calc', h)), None)
+    # швидка кнопка мобільного меню — кабінет (калькулятор — пункт «Ціни» в меню, 19.12.2026)
     quick = f'<a class="sch-mkab" href="{KAB_HREF}"{kab_cur}>{t["kab_full"]}</a>'
-    # калькулятор — і в десктопному меню (Михайло 26.10.2026), коротким підписом після «Оздоби»
     nav_items = items
-    if calc and lang in ('uk', 'ru'):  # у довших мовах меню вже на межі ширини шапки
-        cl = CALC_SHORT.get(lang, calc[1])
-        ca = f'<a href="{calc[0]}"' + (' aria-current="page"' if calc[0] == path else '') + f'>{cl}</a>'
-        k = nav_items.find('href="/ozdoba')
-        if k < 0:  # Оздоба прихована (flags.OZDOBA_PUBLIC) — калькулятор після «Портфоліо»
-            k = nav_items.find('portfolio"')
-        k = nav_items.find('</a>', k) + 4 if k >= 0 else len(nav_items)
-        nav_items = nav_items[:k] + ca + nav_items[k:]
-    if calc:
-        quick += f'<a class="sch-mcalc" href="{calc[0]}"' + (' aria-current="page"' if calc[0] == path else '') + f'>{calc[1]}</a>'
     return (
         f'<!--chrome:h--><header class="sch{" sch--tools" if tools_html else ""}" id="top">\n'
         '<div class="sch-in">\n'
@@ -475,7 +514,7 @@ def header(lang, path, alts, tools='', cta_href=None):
         '</div>\n'
         f'<div class="sch-menu" id="sch-menu" role="dialog" aria-modal="true" aria-label="{t["menu"]}" hidden><div class="sch-menu-in">\n'
         f'  <div class="sch-mq">{quick}</div>\n'
-        f'  <nav class="sch-mnav" aria-label="{t["nav_label"]}">{items}</nav>\n'
+        f'  <nav class="sch-mnav" aria-label="{t["nav_label"]}">{mitems}</nav>\n'
         f'  <div class="sch-mlang" role="group" aria-label="{t["lang_label"]}">{lang_links(lang, alts, "sch-lang")}</div>\n'
         f'  <div class="sch-mcta"><a class="sch-cta" href="{cta}">{t["cta"]}</a><a class="sch-mtel" href="tel:{PHONE}">{PHONE_SVG}{_call_l(lang)}</a></div>\n'
         f'  <div class="sch-mmsg" role="group" aria-label="{t["msg"]}">{msg}</div>\n'
@@ -721,12 +760,8 @@ def mbar_logos(s):
     return s[:k] + blk + s[e:]
 
 
-# Нижня панель → ОДНА компактна кнопка «Зв'язатися» в куті (Михайло 05.11.2026: «зменш "Залишити заявку" — до одного знизу»);
-# з 23.11.2026 — круглі кнопки без тексту: кружечок дзвінка (меню нижче) і поруч кружечок бота-помічника (a.mb-bot[data-chat], лише CHAT_PUBLIC).
-# Тап по кружечку дзвінка відкриває невелике меню: ряд іконок Подзвонити (tel:), Telegram, WhatsApp, Viber, WeChat (лише іконки, Михайло 21.11.2026 — mb_icons) і «Залишити номер» (до єдиної форми #zayavka;
-# /assets/lead-form.v1.js прокручує до поля телефону й ставить фокус). Посилання панелі з усіма атрибутами лишаються як були.
-# Стилі — «Кнопка Зв'язатися» в site-chrome.v1.css (.mbar[data-one]; на ПК панелі немає — у шапці телефон і «Заявка»),
-# відкриття/закриття — site-chrome.v1.js. Ідемпотентно: згенеровані частини (кнопка, обгортка, Viber, «Залишити номер») знімаємо й ставимо заново.
+# Нижня панель → з 05.11.2026 одна кнопка «Зв'язатися», з 23.11.2026 два кружечки (дзвінок з меню й бот); з 19.12.2026 — панель із чотирьох кнопок
+# (mbar_lead нижче). MB_LEAD_RX знімає стару розмітку (кружечки, меню, «Залишити номер», Viber, WeChat), MB_ONE і mb_icons() — для старих сторінок і тестів.
 MB_ONE = dict(uk=("Зв'язатися",), ru=('Связаться',), en=('Contact',), es=('Contactar',), zh=('联系我们',), pl=('Kontakt',), de=('Kontakt',), fr=('Contact',), pt=('Contactar',), ar=('تواصل معنا',))
 VIBER = 'viber://chat?number=%2B380978667755'
 MB_LEAD_RX = re.compile(r'<style id="mb-lead">.*?</style>|<a class="mb-(?:lead|vb|wx|chat|bot)"[^>]*>.*?</a>\n?|<button type="button" class="mb-tg"[^>]*>.*?</button>\n?|<div class="mb-menu"[^>]*>\n?|</div><!--/mb-menu-->\n?', re.S)
@@ -785,40 +820,39 @@ def mb_icons(body, lang):
     return re.sub(r'(<a\b(?![^>]*class="mb-lead")[^>]*>)(.*?)</a>', one, body, flags=re.S)
 
 
+# Нижня панель звʼязку на телефоні (Михайло 19.12.2026: шлях до заявки на кожній сторінці; замінює два кружечки 23.11.2026 і меню під ними):
+# рівно чотири кнопки — Подзвонити (tel:), Telegram, WhatsApp, Заявка (#zayavka — вікно заявки lead-form.v1.js; на сторінці без форми — форма мови).
+# Іконки — CSS (.mbar[data-bar] у site-chrome.v1.css), підписи короткі (MB_REQ), чат — іконкою у футері й меню шапки.
+MB_REQ = {'uk': 'Заявка', 'ru': 'Заявка', 'en': 'Request', 'es': 'Solicitud', 'pl': 'Zapytanie', 'de': 'Anfrage', 'fr': 'Demande', 'pt': 'Pedido',
+          'zh': '提交需求', 'ar': 'طلب'}
+
+
 def mbar_lead(s, lang, rel=''):
-    """Панель .mbar → кнопка «Зв'язатися» + меню (ідемпотентно)."""
-    import leadform  # тексти легкої заявки (tools/site/leadform.py)
+    """Панель .mbar → нижня панель із чотирьох кнопок (ідемпотентно; старі кружечки й меню знімає)."""
+    import leadform
     k = s.find('<!--m-fix--><div class="mbar"')
     if k < 0:
         return MB_LEAD_RX.sub('', s)
     e = s.find('</div>', s.find('>', k))
     e2 = s.find('</div><!--/mb-menu-->', k)
-    if 0 <= e2 <= e:  # уже згенеровано: кінець панелі — після обгортки меню
+    if 0 <= e2 <= e:  # стара розмітка (кружечки): кінець панелі — після обгортки меню
         e = s.find('</div>', e2 + len('</div><!--/mb-menu-->'))
-    head = s[:k]
-    blk = MB_LEAD_RX.sub('', s[k:e])
-    head = MB_LEAD_RX.sub('', head)
-    k = len(head)
+    head = MB_LEAD_RX.sub('', s[:k])
+    blk = s[k:e]
     if 'class="mb-call"' not in blk:
-        return head + blk + s[e:]
+        return head + MB_LEAD_RX.sub('', blk) + s[e:]
     if 'id="zayavka"' in s: href = '#zayavka'
     elif 'id="lead"' in s: href = '#lead'
     else: href = T[lang]['cta_href']
-    lab = leadform.T.get(lang, leadform.T['uk'])['mb']
-    one = MB_ONE.get(lang, MB_ONE['en'])[0]
-    m = re.match(r'(<!--m-fix--><div class="mbar")[^>]*>\n?', blk)  # aria-label панелі — «Швидкий зв'язок» мовою сторінки (landing.py FORM_UK шукає його в шаблоні)
-    body = blk[m.end():].strip('\n')
-    img = lambda n: f'<img src="/assets/brand/{n}.svg" width="32" height="32" alt="" loading="lazy" decoding="async">'
-    vb = '' if 'viber://' in body else f'<a class="mb-vb" href="{VIBER}" target="_blank" rel="noopener">{img("viber")}</a>\n'
-    wx = f'<a class="mb-wx" href="weixin://" data-wx="{WECHAT}" aria-label="WeChat {WECHAT}">{img("wechat")}</a>\n'
-    body = mb_icons(body, lang)
+    c = leadform._call(lang)
+    call = html.escape(c[0] if c else 'Подзвонити')
+    m = re.match(r'(<!--m-fix--><div class="mbar")[^>]*>', blk)  # aria-label панелі — «Швидкий зв'язок» мовою сторінки (landing.py FORM_UK шукає його в шаблоні)
     aria = ((i18n.ui(lang) or {}).get('form') or {}).get('mbar') or {'ru': 'Быстрая связь'}.get(lang, "Швидкий зв'язок")
-    # два кружечки (Михайло 23.11.2026: «кружечок "подзвонити"… а біля нього кружечок з ботом-асистентом»): видимого тексту немає,
-    # назва — aria-label/title; іконки — CSS-маски (.mb-tg — слухавка, .mb-bot — чат), бот — перед дзвінком (дзвінок у самому куті)
-    one = one.replace('"', '&quot;')
-    out = (f'{m.group(1)} data-one role="navigation" aria-label="{aria}">\n{flags.chat_icon(lang, circle=True, href=href)}'
-           f'<button type="button" class="mb-tg" aria-expanded="false" aria-controls="mb-menu" aria-label="{one}" title="{one}"></button>\n'
-           f'<div class="mb-menu" id="mb-menu">\n{body}\n{mb_icons(vb, lang)}{wx}<a class="mb-lead" href="{href}">{lab}</a>\n</div><!--/mb-menu-->\n')
+    out = (f'{m.group(1)} data-bar role="navigation" aria-label="{aria}">\n'
+           f'<a class="mb-call" href="tel:{PHONE}"><span>{call}</span></a>\n'
+           f'<a class="mb-tgm" href="https://t.me/+380978667755" target="_blank" rel="noopener"><span>Telegram</span></a>\n'
+           f'<a class="mb-wam" href="{WA_URL}" target="_blank" rel="noopener"><span>WhatsApp</span></a>\n'
+           f'<a class="mb-lead" href="{href}"><span>{MB_REQ.get(lang, MB_REQ["en"])}</span></a>\n')
     return head + out + s[e:]
 
 

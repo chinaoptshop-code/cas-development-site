@@ -159,6 +159,44 @@ def _field(s, fid, lo, hi):
     return _wrapper(s, m.start(), lo, hi) if m else None
 
 
+# «Як зручніше звʼязатися?» (Telegram / WhatsApp / Дзвінок) у формі заявки (Михайло 19.12.2026 — шлях до заявки; опитування 28.11.2026:
+# «Вікно заявки: вибір месенджера для відповіді»): необовʼязковий вибір; бекенд (functions/api/leads.js) не змінюємо — lead-form.v1.js
+# дописує вибір на початок коментаря (поле message), яке й так іде в заявку й сповіщення. Підписи — мовою сторінки, значення tg / wa / call.
+VIA = {
+    'uk': ('Як зручніше звʼязатися?', 'Дзвінок'), 'ru': ('Как удобнее связаться?', 'Звонок'), 'en': ('How should we contact you?', 'Phone call'),
+    'es': ('¿Cómo prefiere que le contactemos?', 'Llamada'), 'pl': ('Jak się z Tobą skontaktować?', 'Telefon'), 'de': ('Wie dürfen wir Sie kontaktieren?', 'Anruf'),
+    'fr': ('Comment préférez-vous être contacté ?', 'Appel'), 'pt': ('Como prefere ser contactado?', 'Chamada'), 'zh': ('您希望我们如何联系您？', '电话'),
+    'ar': ('كيف تفضّل أن نتواصل معك؟', 'اتصال هاتفي'),
+}
+VIA_RX = re.compile(r'\n?[ \t]*<fieldset class="o-via">.*?</fieldset>', re.S)
+
+
+def via_html(lang):
+    lg, call = VIA.get(lang, VIA['en'])
+    opt = lambda v, n: f'<label><input type="radio" name="via" value="{v}">{e(n)}</label>'
+    return f'<fieldset class="o-via"><legend>{e(lg)}</legend>{opt("tg", "Telegram")}{opt("wa", "WhatsApp")}{opt("call", call)}</fieldset>'
+
+
+def add_via(s, lang):
+    """Вибір способу звʼязку у формі #of — перед «Додати коментар» (або перед кнопкою). Ідемпотентно."""
+    m = re.search(r'<form\b[^>]*\bid="of"[^>]*>', s)
+    if not m:
+        return s
+    lo, hi = m.start(), s.find('</form>', m.start())
+    if hi < 0:
+        return s
+    f = VIA_RX.sub('', s[lo:hi])
+    k = f.find('<details class="o-more">')
+    if k < 0:
+        k = f.find('<button')
+    if k < 0:
+        return s[:lo] + f + s[hi:]
+    j = f.rfind('\n', 0, k)
+    ind = f[j + 1:k] if j >= 0 and not f[j + 1:k].strip() else ''
+    f = f[:k] + via_html(lang) + '\n' + ind + f[k:]
+    return s[:lo] + f + s[hi:]
+
+
 def upgrade_form(s, lang):
     m = re.search(r'<form\b[^>]*\bid="of"[^>]*>', s)
     if not m:
@@ -396,7 +434,7 @@ def apply(s, rel):
         s = hero_call(s, lang_of(s))  # але перша кнопка hero — «Подзвонити», як на інших мовах контактів (QA 03.11.2026)
     elif 'id="of"' in s or '<!--lq-->' in s:
         lang = lang_of(s)
-        s = upgrade_form(s, lang)
+        s = add_via(upgrade_form(s, lang), lang)
         if not NO_QUICK.search(rel):
             s = add_quick(s, lang)
         else:

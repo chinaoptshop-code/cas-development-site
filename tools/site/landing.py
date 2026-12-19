@@ -113,7 +113,7 @@ FORM_UK = {
 
 
 def _lead_p(p):
-    """Лід hero. "line" (головні, Михайло 05.11.2026: «Київ · Україна · Worldwide») — видимий рядок під H1,
+    """Лід hero. "line" (головні: з 19.12.2026 — рядок про кошторис ±5 %, Михайло; було 05.11.2026 «Київ · Україна · Worldwide») — видимий рядок під H1,
     увесь "lead" — після нього; ux._lead_rest ховає його в span.ux-rest (у DOM для SEO, тап — розгортає)."""
     if p.get('line'):
         ln = e(p['line'])
@@ -252,7 +252,7 @@ PACKAGES = {
                pk=[('Distribución', 'desde $6/m²'), ('Proyecto de diseño estándar', 'desde $30/m²'), ('Completo, con supervisión del diseñador', 'desde $40/m²')],
                items=[('plano de medición del espacio', 0), ('2–3 opciones de distribución', 0), ('plano de mobiliario', 0), ('cuadro de superficies', 0),
                       ('visualizaciones 3D de todas las estancias', 1), ('planos de ejecución para la reforma', 1),
-                      ('especificaciones de materiales y mobiliario', 1), ('selección de muebles, iluminación y decoración', 1), ('alzados de paredes, planos de muebles', 2),
+                      ('especificaciones de materiales y muebles', 1), ('selección de muebles, luz y decoración', 1), ('alzados de paredes, planos de muebles', 2),
                       ('supervisión del diseñador durante la reforma', 2)],
                plus='Todo lo del paquete «{}», además de:', cta='Hablar de este paquete', hint='Deslice para comparar →',
                note='Mínimo $2\u202f500 para cualquier paquete; el importe exacto y el alcance se fijan en el contrato. La compra de muebles va aparte (equipamiento).'),
@@ -275,8 +275,8 @@ PACKAGES = {
     'fr': dict(h='Formules de projet de design : comparaison',
                pk=[('Plan d’aménagement', 'à partir de $6/m²'), ('Projet de design standard', 'à partir de $30/m²'), ('Complet, avec suivi de l’auteur', 'à partir de $40/m²')],
                items=[('relevé des lieux', 0), ('2–3 variantes d’aménagement', 0), ('plan d’implantation du mobilier', 0), ('tableau des surfaces', 0),
-                      ('visualisations 3D de toutes les pièces', 1), ('plans d’exécution pour la rénovation', 1),
-                      ('spécifications des matériaux et du mobilier', 1), ('sélection du mobilier, de l’éclairage et de la décoration', 1), ('élévations des murs, plans de meubles', 2),
+                      ('visualisations 3D de toutes les pièces', 1), ('plans d’exécution des travaux', 1),
+                      ('spécifications des matériaux et du mobilier', 1), ('choix du mobilier, de l’éclairage et de la déco', 1), ('élévations des murs, plans de meubles', 2),
                       ('suivi de l’auteur pendant la rénovation', 2)],
                plus='Tout ce que comprend la formule « {} », plus :', cta='Parler de cette formule', hint='Faites défiler pour comparer →',
                note='Minimum $2\u202f500 pour toute formule ; le montant exact et le contenu sont fixés dans le contrat. L’achat du mobilier est à part (équipement).'),
@@ -959,10 +959,20 @@ def hero_html(p):
     # друга кнопка за замовчуванням — «Подзвонити» мовою сторінки, не номер телефону (Михайло 16.11.2026); tel: той самий
     btn2 = p.get('btn2') or ['tel:+380978667755', (leadform._call(p['lang']) or ['+380 97 866 77 55'])[0]]
     if p.get('hero_img'):  # перший екран з фото (rich.hero_bg): .hx — фон, текст поверх
-        hx = 'hx hx-home' if p['slug'] == 'index' else 'hx'  # головні: нижчий hero без рядка довіри (Михайло 05.11.2026)
+        hx = 'hx hx-home' if p['slug'] == 'index' else 'hx'  # головні: свій hero — H1, рядок, факти, входи, кнопки (Михайло 19.12.2026; було 05.11.2026 — без рядка довіри)
         o = [crumbs, f'<div class="{hx}">' + richsec.hero_bg(p['hero_img'], full=p['slug'] == 'index'), '<div class="w hero">']
-        if p['slug'] == 'index':  # головна (10 мов): H1 + рядок + «Подзвонити»; «Порахувати» (вікно заявки) додає ux._light_hero (Михайло 30.11.2026; до того — hero без кнопок, 08.11.2026)
-            o += [f'  <h1>{e(p["h1"])}</h1>'] + ([f'  <div class="price">{e(p["price"])}</div>'] if p.get('price') else []) + [_lead_p(p), '  <div class="btns">',
+        if p['slug'] == 'index':
+            # головна (10 мов, Михайло 19.12.2026: «зробити його продаваємим і простим, щоб він зрозуміло виглядав і привертав увагу
+            # і клієнт легко міг знайти те що шукає»; замінює hero 05.11/30.11.2026): H1 про результат, рядок про кошторис ±5 %,
+            # три факти ("trust" — лише з CLAUDE.md), «Що вам потрібно?» — три великі входи ("go": квартира / будинок / комерція →
+            # лендинги мови), кнопки «Залишити заявку» (вікно заявки #zayavka, заливка) і «Подзвонити» (tel:). ux._light_hero їх не переставляє.
+            o += [f'  <h1>{e(p["h1"])}</h1>'] + ([f'  <div class="price">{e(p["price"])}</div>'] if p.get('price') else []) + [_lead_p(p)]
+            if p.get('trust'):
+                o.append('  <ul class="hx-tr">' + ''.join(f'<li>{e(x)}</li>' for x in p['trust']) + '</ul>')
+            if p.get('go'):
+                o.append(f'  <nav class="hx-go" aria-labelledby="hx-q"><p id="hx-q">{e(p["ask"])}</p><div>'
+                         + ''.join(f'<a href="{a(u)}">{e(n)}</a>' for u, n in p['go']) + '</div></nav>')
+            o += ['  <div class="btns">', f'    <a class="btn main" href="#zayavka">{e(p.get("cta") or t["cta"])}</a>',
                   f'    <a class="btn" href="tel:+380978667755">{e(leadform._call(p["lang"])[0])}</a>', '  </div>']
             return o + ['</div></div>\n']
         o += ([f'  <p class="kick">{e(p["kicker"])}</p>'] if p.get('kicker') else []) + [f'  <h1>{e(p["h1"])}</h1>']
