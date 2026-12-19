@@ -56,7 +56,7 @@
    "mainEntity": {
     "@type": "ItemList",
     "name": "Проєкти CAS Development",
-    "numberOfItems": 30,
+    "numberOfItems": 35,
     "itemListElement": [
      {
       "@type": "ListItem",
@@ -472,6 +472,76 @@
        "@id": "https://cas-develop.com/proekty/arc-beauty#work",
        "name": "Arc Beauty Studio",
        "url": "https://cas-develop.com/proekty/arc-beauty",
+       "creator": {
+        "@id": "https://cas-develop.com/#business"
+       },
+       "creativeWorkStatus": "Концепт"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 31,
+      "item": {
+       "@type": "CreativeWork",
+       "@id": "https://cas-develop.com/proekty/cellar-lounge#work",
+       "name": "Cellar Lounge",
+       "url": "https://cas-develop.com/proekty/cellar-lounge",
+       "creator": {
+        "@id": "https://cas-develop.com/#business"
+       },
+       "creativeWorkStatus": "Концепт"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 32,
+      "item": {
+       "@type": "CreativeWork",
+       "@id": "https://cas-develop.com/proekty/birch-row#work",
+       "name": "Birch Row",
+       "url": "https://cas-develop.com/proekty/birch-row",
+       "creator": {
+        "@id": "https://cas-develop.com/#business"
+       },
+       "creativeWorkStatus": "Концепт"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 33,
+      "item": {
+       "@type": "CreativeWork",
+       "@id": "https://cas-develop.com/proekty/olive-house#work",
+       "name": "Olive House",
+       "url": "https://cas-develop.com/proekty/olive-house",
+       "creator": {
+        "@id": "https://cas-develop.com/#business"
+       },
+       "creativeWorkStatus": "Концепт"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 34,
+      "item": {
+       "@type": "CreativeWork",
+       "@id": "https://cas-develop.com/proekty/pechersk-apartment#work",
+       "name": "Pechersk Apartment",
+       "url": "https://cas-develop.com/proekty/pechersk-apartment",
+       "creator": {
+        "@id": "https://cas-develop.com/#business"
+       },
+       "creativeWorkStatus": "Концепт"
+      }
+     },
+     {
+      "@type": "ListItem",
+      "position": 35,
+      "item": {
+       "@type": "CreativeWork",
+       "@id": "https://cas-develop.com/proekty/lumen-showroom#work",
+       "name": "Lumen Showroom",
+       "url": "https://cas-develop.com/proekty/lumen-showroom",
        "creator": {
         "@id": "https://cas-develop.com/#business"
        },
@@ -1110,6 +1180,96 @@
      "img": "img/p/cx-arc-beauty-1-900.webp",
      "srcset": "/img/p/cx-arc-beauty-1-400.webp 400w, /img/p/cx-arc-beauty-1-900.webp 900w",
      "alt": "Arc Beauty Studio — салон краси, концепт CAS Development"
+    }
+   ]
+  },
+  {
+   "t": "project",
+   "id": "p-cellar-lounge",
+   "h2": "Cellar Lounge",
+   "href": "/proekty/cellar-lounge",
+   "status": "Концепт",
+   "meta": "Винний бар",
+   "k": [
+    "comm"
+   ],
+   "items": [
+    {
+     "img": "img/p/cx-cellar-lounge-1-900.webp",
+     "srcset": "/img/p/cx-cellar-lounge-1-400.webp 400w, /img/p/cx-cellar-lounge-1-900.webp 900w",
+     "alt": "Cellar Lounge — винний бар, концепт CAS Development"
+    }
+   ]
+  },
+  {
+   "t": "project",
+   "id": "p-birch-row",
+   "h2": "Birch Row",
+   "href": "/proekty/birch-row",
+   "status": "Концепт",
+   "meta": "Ряд таунхаусів",
+   "k": [
+    "house"
+   ],
+   "items": [
+    {
+     "img": "img/p/cx-birch-row-1-900.webp",
+     "srcset": "/img/p/cx-birch-row-1-400.webp 400w, /img/p/cx-birch-row-1-900.webp 900w",
+     "alt": "Birch Row — ряд таунхаусів, концепт CAS Development"
+    }
+   ]
+  },
+  {
+   "t": "project",
+   "id": "p-olive-house",
+   "h2": "Olive House",
+   "href": "/proekty/olive-house",
+   "status": "Концепт",
+   "meta": "Інтерʼєр будинку",
+   "k": [
+    "house"
+   ],
+   "items": [
+    {
+     "img": "img/p/cx-olive-house-1-900.webp",
+     "srcset": "/img/p/cx-olive-house-1-400.webp 400w, /img/p/cx-olive-house-1-900.webp 900w",
+     "alt": "Olive House — інтерʼєр будинку, концепт CAS Development"
+    }
+   ]
+  },
+  {
+   "t": "project",
+   "id": "p-pechersk-apartment",
+   "h2": "Pechersk Apartment",
+   "href": "/proekty/pechersk-apartment",
+   "status": "Концепт",
+   "meta": "Спальня в квартирі",
+   "k": [
+    "flat"
+   ],
+   "items": [
+    {
+     "img": "img/p/cx-pechersk-apartment-1-900.webp",
+     "srcset": "/img/p/cx-pechersk-apartment-1-400.webp 400w, /img/p/cx-pechersk-apartment-1-900.webp 900w",
+     "alt": "Pechersk Apartment — спальня в квартирі, концепт CAS Development"
+    }
+   ]
+  },
+  {
+   "t": "project",
+   "id": "p-lumen-showroom",
+   "h2": "Lumen Showroom",
+   "href": "/proekty/lumen-showroom",
+   "status": "Концепт",
+   "meta": "Шоурум світла",
+   "k": [
+    "comm"
+   ],
+   "items": [
+    {
+     "img": "img/p/cx-lumen-showroom-1-900.webp",
+     "srcset": "/img/p/cx-lumen-showroom-1-400.webp 400w, /img/p/cx-lumen-showroom-1-900.webp 900w",
+     "alt": "Lumen Showroom — шоурум світла, концепт CAS Development"
     }
    ]
   },

@@ -7,35 +7,6 @@
  "h1": "Design de interiores — em Kyiv e online para todo o mundo",
  "price": "a partir de $30 / m² · projeto mínimo $2 500",
  "lead": "A CAS Development projeta interiores de apartamentos, moradias e espaços comerciais. Projetamos para que o interior possa ser executado dentro do orçamento e, se quiser, executamo-lo nós.",
- "cards": [
-  [
-   "Interiores residenciais",
-   [
-    "apartamentos e penthouses",
-    "moradias e villas",
-    "apartamentos para arrendamento",
-    "divisões isoladas"
-   ]
-  ],
-  [
-   "Interiores comerciais",
-   [
-    "escritórios",
-    "restaurantes, cafés, bares",
-    "salões de beleza",
-    "hotéis e complexos turísticos"
-   ]
-  ],
-  [
-   "O que inclui o projeto",
-   [
-    "planta e zonamento",
-    "visualizações 3D",
-    "desenhos de execução",
-    "medições e orçamento"
-   ]
-  ]
- ],
  "about": [
   [
    "Um estúdio que pensa na execução",
@@ -91,28 +62,6 @@
   [
    "img/p/1OGn3TXnLkQenE-900.webp",
    "Yacht Restaurant"
-  ]
- ],
- "steps": [
-  [
-   "Briefing",
-   "Conhecemo-nos e falamos de estilo, hábitos e orçamento."
-  ],
-  [
-   "Planta",
-   "Várias opções de planta à escolha."
-  ],
-  [
-   "Visualizações 3D",
-   "Cada divisão em 3D, com revisões."
-  ],
-  [
-   "Desenhos",
-   "Documentação completa para a obra."
-  ],
-  [
-   "Execução",
-   "Se quiser: obra, móveis e acompanhamento do design."
   ]
  ],
  "faq": [
@@ -174,5 +123,6 @@
  "btn2": [
   "https://wa.me/380978667755",
   "WhatsApp"
- ]
+ ],
+ "scope": true
 }

@@ -7,44 +7,6 @@
  "h1": "Prix de l’architecture d’intérieur à Kyiv : tarifs et packs",
  "price": "dès $30 / m² · projet minimum $2 500",
  "lead": "L’architecture d’intérieur chez CAS Development à Kyiv coûte à partir de $30 le m², avec un minimum de $2 500 par projet. Le prix comprend les plans, les visualisations 3D, les plans d’exécution pour l’équipe et le descriptif des matériaux. Ci-dessous, des exemples de calcul pour un appartement et une maison et ce qui fait varier le total.",
- "cards": [
-  [
-   "Plan",
-   [
-    "relevé et plan de l’existant",
-    "variantes de plan",
-    "implantation du mobilier",
-    "plans d’éclairage et de prises"
-   ]
-  ],
-  [
-   "3D et style",
-   [
-    "concept et style",
-    "visualisations 3D des pièces",
-    "choix des couleurs et matières",
-    "corrections jusqu’à validation"
-   ]
-  ],
-  [
-   "Plans",
-   [
-    "plans d’exécution pour l’équipe",
-    "électricité, plomberie, plafonds, sols",
-    "choix du carrelage et des finitions",
-    "descriptif des matériaux"
-   ]
-  ],
-  [
-   "Budget",
-   [
-    "sélection du mobilier et des luminaires",
-    "devis des travaux sur projet",
-    "±5 % du devis si CAS réalise les travaux",
-    "suivi de l’architecte — à part"
-   ]
-  ]
- ],
  "about": [
   [
    "Combien coûte le projet d’un appartement : exemples",
@@ -66,32 +28,6 @@
    [
     "Dans un studio, une équipe travaille sur le projet — architecte, designer, ingénieurs et économiste — et, après le projet, la même équipe mène les travaux, l’équipement et la livraison."
    ]
-  ]
- ],
- "steps": [
-  [
-   "Brief",
-   "Surface, mode de vie, souhaits, budget."
-  ],
-  [
-   "Relevé",
-   "Cotes et plan de l’existant."
-  ],
-  [
-   "Plan",
-   "Variantes et implantation du mobilier."
-  ],
-  [
-   "Concept et 3D",
-   "Style, matériaux, visualisations."
-  ],
-  [
-   "Plans",
-   "Plans d’exécution et descriptif."
-  ],
-  [
-   "Devis",
-   "Devis des travaux sur projet."
   ]
  ],
  "faq": [
@@ -121,7 +57,6 @@
   ]
  ],
  "guarantees": true,
- "packages": true,
  "gallery": [
   [
    "img/p/1rJCChE1lDiB_j-900.webp",
@@ -198,5 +133,6 @@
    "/fr/contact",
    "Contact"
   ]
- ]
+ ],
+ "scope": true
 }

@@ -7,44 +7,6 @@
  "h1": "Preço do design de interiores em Kyiv: tarifas e pacotes",
  "price": "a partir de $30 / m² · projeto mínimo $2 500",
  "lead": "O design de interiores na CAS Development em Kyiv custa a partir de $30 por m², com um mínimo de $2 500 por projeto. O preço inclui distribuição, visualizações 3D, desenhos de execução para a obra e especificação de materiais. Abaixo, exemplos de cálculo para um apartamento e uma casa e o que influencia o total.",
- "cards": [
-  [
-   "Distribuição",
-   [
-    "medição e levantamento do existente",
-    "opções de distribuição",
-    "disposição do mobiliário",
-    "plantas de iluminação e tomadas"
-   ]
-  ],
-  [
-   "3D e estilo",
-   [
-    "conceito e estilo",
-    "visualizações 3D das divisões",
-    "seleção de cores e texturas",
-    "correções até à aprovação"
-   ]
-  ],
-  [
-   "Desenhos",
-   [
-    "desenhos de execução para a obra",
-    "eletricidade, canalização, tetos, pavimentos",
-    "seleção de azulejos e acabamentos",
-    "especificação de materiais"
-   ]
-  ],
-  [
-   "Orçamento",
-   [
-    "seleção de móveis e iluminação",
-    "orçamento da obra segundo o projeto",
-    "±5% do orçamento se a obra for feita pela CAS",
-    "acompanhamento do designer, à parte"
-   ]
-  ]
- ],
  "about": [
   [
    "Quanto custa o projeto de um apartamento: exemplos",
@@ -66,32 +28,6 @@
    [
     "Num estúdio trabalha uma equipa — arquiteto, designer, engenheiros e orçamentista — e, depois do projeto, a mesma equipa trata da obra, do equipamento e da entrega."
    ]
-  ]
- ],
- "steps": [
-  [
-   "Briefing",
-   "Área, estilo de vida, desejos, orçamento."
-  ],
-  [
-   "Medição",
-   "Medidas e levantamento do existente."
-  ],
-  [
-   "Distribuição",
-   "Opções e mobiliário."
-  ],
-  [
-   "Conceito e 3D",
-   "Estilo, materiais, visualizações."
-  ],
-  [
-   "Desenhos",
-   "Desenhos de execução e especificação."
-  ],
-  [
-   "Orçamento",
-   "Orçamento da obra segundo o projeto."
   ]
  ],
  "faq": [
@@ -121,7 +57,6 @@
   ]
  ],
  "guarantees": true,
- "packages": true,
  "gallery": [
   [
    "img/p/1rJCChE1lDiB_j-900.webp",
@@ -198,5 +133,6 @@
    "/pt/contacto",
    "Contactos"
   ]
- ]
+ ],
+ "scope": true
 }

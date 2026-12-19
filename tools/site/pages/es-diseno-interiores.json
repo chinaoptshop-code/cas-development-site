@@ -7,35 +7,6 @@
  "h1": "Diseño de interiores — en Kiev y en línea para todo el mundo",
  "price": "desde $30 / m² · proyecto mínimo $2 500",
  "lead": "CAS Development diseña interiores de pisos, casas y espacios comerciales. Proyectamos para que el interior pueda ejecutarse dentro del presupuesto, y si lo desea, lo ejecutamos nosotros.",
- "cards": [
-  [
-   "Interiores residenciales",
-   [
-    "pisos y áticos",
-    "casas y villas",
-    "apartamentos de alquiler",
-    "estancias sueltas"
-   ]
-  ],
-  [
-   "Interiores comerciales",
-   [
-    "oficinas",
-    "restaurantes, cafeterías, bares",
-    "salones de belleza",
-    "hoteles y complejos turísticos"
-   ]
-  ],
-  [
-   "Qué incluye el proyecto",
-   [
-    "distribución y zonificación",
-    "visualizaciones 3D",
-    "planos de ejecución",
-    "mediciones y presupuesto"
-   ]
-  ]
- ],
  "about": [
   [
    "Un estudio que piensa en la ejecución",
@@ -93,28 +64,6 @@
    "Yacht Restaurant"
   ]
  ],
- "steps": [
-  [
-   "Briefing",
-   "Nos conocemos y hablamos de estilo, hábitos y presupuesto."
-  ],
-  [
-   "Distribución",
-   "Varias opciones de distribución para elegir."
-  ],
-  [
-   "Visualizaciones 3D",
-   "Cada estancia en 3D, con revisiones."
-  ],
-  [
-   "Planos",
-   "Documentación completa para la obra."
-  ],
-  [
-   "Ejecución",
-   "Si lo desea: obra, muebles y dirección de diseño."
-  ]
- ],
  "faq": [
   [
    "¿Cuánto cuesta el diseño de interiores?",
@@ -170,5 +119,6 @@
  "btn2": [
   "https://wa.me/380978667755",
   "WhatsApp"
- ]
+ ],
+ "scope": true
 }

@@ -7,35 +7,6 @@
  "h1": "Architecture d’intérieur — à Kyiv et en ligne dans le monde entier",
  "price": "dès $30 / m² · projet minimum $2 500",
  "lead": "CAS Development conçoit les intérieurs d’appartements, de maisons et d’espaces commerciaux. Nous concevons pour que l’intérieur soit réalisable dans le budget — et nous le réalisons nous-mêmes si vous le souhaitez.",
- "cards": [
-  [
-   "Résidentiel",
-   [
-    "appartements et penthouses",
-    "maisons et villas",
-    "appartements locatifs",
-    "pièces isolées"
-   ]
-  ],
-  [
-   "Commercial",
-   [
-    "bureaux",
-    "restaurants, cafés, bars",
-    "salons de beauté",
-    "hôtels et complexes de loisirs"
-   ]
-  ],
-  [
-   "Contenu du projet",
-   [
-    "aménagement et zonage",
-    "visualisations 3D",
-    "plans d’exécution",
-    "descriptifs et devis"
-   ]
-  ]
- ],
  "about": [
   [
    "Un studio qui pense à la réalisation",
@@ -93,28 +64,6 @@
    "Yacht Restaurant"
   ]
  ],
- "steps": [
-  [
-   "Brief",
-   "Nous faisons connaissance : style, habitudes, budget."
-  ],
-  [
-   "Aménagement",
-   "Plusieurs variantes d’aménagement au choix."
-  ],
-  [
-   "Visualisations 3D",
-   "Chaque pièce en 3D, avec retouches."
-  ],
-  [
-   "Plans",
-   "Dossier complet pour les artisans."
-  ],
-  [
-   "Réalisation",
-   "En option — travaux, mobilier et suivi de chantier."
-  ]
- ],
  "faq": [
   [
    "Combien coûte l’architecture d’intérieur ?",
@@ -170,5 +119,6 @@
  "btn2": [
   "https://wa.me/380978667755",
   "WhatsApp"
- ]
+ ],
+ "scope": true
 }

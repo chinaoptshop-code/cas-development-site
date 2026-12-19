@@ -7,35 +7,6 @@
  "h1": "Projektowanie wnętrz — w Kijowie i online na całym świecie",
  "price": "od $30 / m² · minimalny projekt $2 500",
  "lead": "CAS Development projektuje wnętrza mieszkań, domów i przestrzeni komercyjnych. Projektujemy tak, by wnętrze dało się zrealizować w budżecie — a jeśli chcesz, realizujemy je sami.",
- "cards": [
-  [
-   "Wnętrza mieszkalne",
-   [
-    "mieszkania i penthouse’y",
-    "domy i wille",
-    "apartamenty na wynajem",
-    "pojedyncze pomieszczenia"
-   ]
-  ],
-  [
-   "Wnętrza komercyjne",
-   [
-    "biura",
-    "restauracje, kawiarnie, bary",
-    "salony urody",
-    "hotele i ośrodki wypoczynkowe"
-   ]
-  ],
-  [
-   "Zakres projektu",
-   [
-    "układ i strefowanie",
-    "wizualizacje 3D",
-    "rysunki wykonawcze",
-    "zestawienia i kosztorys"
-   ]
-  ]
- ],
  "about": [
   [
    "Studio, które myśli o realizacji",
@@ -93,28 +64,6 @@
    "Yacht Restaurant"
   ]
  ],
- "steps": [
-  [
-   "Brief",
-   "Poznajemy się i omawiamy styl, nawyki i budżet."
-  ],
-  [
-   "Układ",
-   "Kilka wariantów aranżacji do wyboru."
-  ],
-  [
-   "Wizualizacje 3D",
-   "Każde pomieszczenie w 3D, z poprawkami."
-  ],
-  [
-   "Rysunki",
-   "Pełna dokumentacja dla wykonawców."
-  ],
-  [
-   "Realizacja",
-   "Opcjonalnie — remont, meble i nadzór autorski."
-  ]
- ],
  "faq": [
   [
    "Ile kosztuje projekt wnętrza?",
@@ -170,5 +119,6 @@
  "btn2": [
   "https://wa.me/380978667755",
   "WhatsApp"
- ]
+ ],
+ "scope": true
 }

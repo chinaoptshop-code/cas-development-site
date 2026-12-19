@@ -16,44 +16,6 @@
    "furnish"
   ]
  },
- "cards": [
-  [
-   "Layout",
-   [
-    "measurements and measured plan",
-    "layout options",
-    "furniture arrangement",
-    "lighting and socket plans"
-   ]
-  ],
-  [
-   "3D and style",
-   [
-    "concept and style",
-    "3D visualisations of rooms",
-    "colour and texture selection",
-    "revisions until approval"
-   ]
-  ],
-  [
-   "Drawings",
-   [
-    "working drawings for the crew",
-    "electrics, plumbing, ceilings, floors",
-    "tile and finish selection",
-    "materials specification"
-   ]
-  ],
-  [
-   "Budget",
-   [
-    "furniture and lighting selection",
-    "renovation estimate to the design",
-    "±5% of the estimate if CAS renovates",
-    "designer supervision — separately"
-   ]
-  ]
- ],
  "about": [
   [
    "How much an apartment design project costs: examples",
@@ -74,32 +36,6 @@
    [
     "In a studio a team works on the project — architect, designer, engineers and estimator — and after the design one team handles renovation, procurement and handover."
    ]
-  ]
- ],
- "steps": [
-  [
-   "Brief",
-   "Area, lifestyle, wishes, budget."
-  ],
-  [
-   "Survey",
-   "Measurements and measured plan."
-  ],
-  [
-   "Layout",
-   "Options and furniture arrangement."
-  ],
-  [
-   "Concept and 3D",
-   "Style, materials, visualisations."
-  ],
-  [
-   "Drawings",
-   "Working drawings and specification."
-  ],
-  [
-   "Estimate",
-   "Renovation estimate to the design."
   ]
  ],
  "faq": [
@@ -129,7 +65,6 @@
   ]
  ],
  "guarantees": true,
- "packages": true,
  "gallery": [
   [
    "img/p/1rJCChE1lDiB_j-900.webp",
@@ -206,5 +141,6 @@
    "/en/contact",
    "Contact"
   ]
- ]
+ ],
+ "scope": true
 }

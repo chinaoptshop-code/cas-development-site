@@ -29,6 +29,16 @@
   "en": "/en/proekty/arc-beauty",
   "ru": "/ru/proekty/arc-beauty"
  },
+ "case-birch-row": {
+  "uk": "/proekty/birch-row",
+  "en": "/en/proekty/birch-row",
+  "ru": "/ru/proekty/birch-row"
+ },
+ "case-cellar-lounge": {
+  "uk": "/proekty/cellar-lounge",
+  "en": "/en/proekty/cellar-lounge",
+  "ru": "/ru/proekty/cellar-lounge"
+ },
  "case-diamond": {
   "uk": "/proekty/diamond",
   "en": "/en/proekty/diamond",
@@ -157,6 +167,11 @@
   "en": "/en/proekty/linen-office",
   "ru": "/ru/proekty/linen-office"
  },
+ "case-lumen-showroom": {
+  "uk": "/proekty/lumen-showroom",
+  "en": "/en/proekty/lumen-showroom",
+  "ru": "/ru/proekty/lumen-showroom"
+ },
  "proekt-monpark": {
   "uk": "/proekty/monpark",
   "en": "/en/proekty/monpark",
@@ -185,6 +200,16 @@
   "pt": "/pt/proekty/office-chicago",
   "zh": "/zh/proekty/office-chicago",
   "ar": "/ar/proekty/office-chicago"
+ },
+ "case-olive-house": {
+  "uk": "/proekty/olive-house",
+  "en": "/en/proekty/olive-house",
+  "ru": "/ru/proekty/olive-house"
+ },
+ "case-pechersk-apartment": {
+  "uk": "/proekty/pechersk-apartment",
+  "en": "/en/proekty/pechersk-apartment",
+  "ru": "/ru/proekty/pechersk-apartment"
  },
  "case-petrivtsi-house": {
   "uk": "/proekty/petrivtsi-house",

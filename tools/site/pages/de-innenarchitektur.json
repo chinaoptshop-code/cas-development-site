@@ -7,35 +7,6 @@
  "h1": "Innenarchitektur — in Kyjiw und online weltweit",
  "price": "ab $30 / m² · Mindestprojekt $2 500",
  "lead": "CAS Development plant Innenräume für Wohnungen, Einfamilienhäuser und Gewerbeflächen. Wir planen so, dass sich das Interieur im Budget umsetzen lässt — und setzen es auf Wunsch selbst um.",
- "cards": [
-  [
-   "Wohnräume",
-   [
-    "Wohnungen und Penthäuser",
-    "Einfamilienhäuser und Villen",
-    "Apartments zur Vermietung",
-    "einzelne Räume"
-   ]
-  ],
-  [
-   "Gewerbe",
-   [
-    "Büros",
-    "Restaurants, Cafés, Bars",
-    "Beauty-Salons",
-    "Hotels und Resorts"
-   ]
-  ],
-  [
-   "Leistungsumfang",
-   [
-    "Grundriss und Zonierung",
-    "3D-Visualisierungen",
-    "Ausführungspläne",
-    "Spezifikationen und Kostenvoranschlag"
-   ]
-  ]
- ],
  "about": [
   [
    "Ein Studio, das an die Umsetzung denkt",
@@ -93,28 +64,6 @@
    "Yacht Restaurant"
   ]
  ],
- "steps": [
-  [
-   "Briefing",
-   "Kennenlernen, Stil, Gewohnheiten und Budget."
-  ],
-  [
-   "Grundriss",
-   "Mehrere Möblierungsvarianten zur Auswahl."
-  ],
-  [
-   "3D-Visualisierungen",
-   "Jeder Raum in 3D, mit Korrekturschleifen."
-  ],
-  [
-   "Pläne",
-   "Vollständige Dokumentation für die Ausführung."
-  ],
-  [
-   "Umsetzung",
-   "Auf Wunsch — Renovierung, Möbel und künstlerische Bauleitung."
-  ]
- ],
  "faq": [
   [
    "Was kostet Innenarchitektur?",
@@ -170,5 +119,6 @@
  "btn2": [
   "https://wa.me/380978667755",
   "WhatsApp"
- ]
+ ],
+ "scope": true
 }

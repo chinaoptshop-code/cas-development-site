@@ -7,35 +7,6 @@
  "h1": "Interior design — in Kyiv and online worldwide",
  "price": "from $30 / m² · minimum project $2,500",
  "lead": "CAS Development designs interiors for apartments, private houses and commercial spaces. We design so that the interior can be built within budget — and we build it ourselves if you wish.",
- "cards": [
-  [
-   "Residential interiors",
-   [
-    "apartments and penthouses",
-    "private houses and villas",
-    "apartments for rent",
-    "individual rooms"
-   ]
-  ],
-  [
-   "Commercial interiors",
-   [
-    "offices",
-    "restaurants, cafés, bars",
-    "beauty salons",
-    "hotels and resorts"
-   ]
-  ],
-  [
-   "What the project includes",
-   [
-    "layout and zoning",
-    "3D visualisations",
-    "working drawings",
-    "specifications and estimate"
-   ]
-  ]
- ],
  "about": [
   [
    "A design studio that thinks about implementation",
@@ -91,28 +62,6 @@
   [
    "img/p/1OGn3TXnLkQenE-900.webp",
    "Yacht Restaurant"
-  ]
- ],
- "steps": [
-  [
-   "Brief",
-   "We get to know you and discuss style, habits and budget."
-  ],
-  [
-   "Layout",
-   "Several furniture layout options to choose from."
-  ],
-  [
-   "3D visualisations",
-   "Every room shown in 3D, with revisions."
-  ],
-  [
-   "Drawings",
-   "A complete documentation package for the builders."
-  ],
-  [
-   "Implementation",
-   "Optionally — renovation, furniture and designer supervision."
   ]
  ],
  "faq": [
@@ -171,9 +120,9 @@
   "https://wa.me/380978667755",
   "WhatsApp"
  ],
- "packages": true,
  "prices": {
   "h2": "Design, renovation and furnishing for 40, 65, 80 and 120 m²",
   "p": "A design project is only part of the budget. Here is the lower bound at the studio’s base rates for typical areas, if you also order renovation and furnishing."
- }
+ },
+ "scope": true
 }

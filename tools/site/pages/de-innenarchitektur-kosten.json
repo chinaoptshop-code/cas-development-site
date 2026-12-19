@@ -7,44 +7,6 @@
  "h1": "Kosten für Innenarchitektur in Kyjiw: Preise und Pakete",
  "price": "ab $30 / m² · Mindestprojekt $2 500",
  "lead": "Innenarchitektur bei CAS Development in Kyjiw kostet ab $30 pro m², mindestens $2 500 pro Projekt. Im Preis enthalten sind Grundrisse, 3D-Visualisierungen, Ausführungspläne für das Team und die Materialspezifikation. Unten finden Sie Rechenbeispiele für Wohnung und Haus und was die Summe beeinflusst.",
- "cards": [
-  [
-   "Grundriss",
-   [
-    "Aufmaß und Bestandsplan",
-    "Grundrissvarianten",
-    "Möblierung",
-    "Licht- und Steckdosenpläne"
-   ]
-  ],
-  [
-   "3D und Stil",
-   [
-    "Konzept und Stil",
-    "3D-Visualisierungen der Räume",
-    "Auswahl von Farben und Texturen",
-    "Korrekturen bis zur Freigabe"
-   ]
-  ],
-  [
-   "Pläne",
-   [
-    "Ausführungspläne für das Team",
-    "Elektro, Sanitär, Decken, Böden",
-    "Auswahl von Fliesen und Oberflächen",
-    "Materialspezifikation"
-   ]
-  ],
-  [
-   "Budget",
-   [
-    "Auswahl von Möbeln und Leuchten",
-    "Kostenvoranschlag der Renovierung",
-    "±5 % vom Kostenvoranschlag, wenn CAS renoviert",
-    "Künstlerische Oberleitung — separat"
-   ]
-  ]
- ],
  "about": [
   [
    "Was ein Designprojekt für eine Wohnung kostet: Beispiele",
@@ -66,32 +28,6 @@
    [
     "Im Studio arbeitet ein Team am Projekt — Architekt, Designer, Ingenieure und Kalkulator —, und nach der Planung führt dasselbe Team Renovierung, Ausstattung und Übergabe aus."
    ]
-  ]
- ],
- "steps": [
-  [
-   "Briefing",
-   "Fläche, Lebensstil, Wünsche, Budget."
-  ],
-  [
-   "Aufmaß",
-   "Maße und Bestandsplan."
-  ],
-  [
-   "Grundriss",
-   "Varianten und Möblierung."
-  ],
-  [
-   "Konzept und 3D",
-   "Stil, Materialien, Visualisierungen."
-  ],
-  [
-   "Pläne",
-   "Ausführungspläne und Spezifikation."
-  ],
-  [
-   "Kostenvoranschlag",
-   "Renovierungskosten nach Entwurf."
   ]
  ],
  "faq": [
@@ -121,7 +57,6 @@
   ]
  ],
  "guarantees": true,
- "packages": true,
  "gallery": [
   [
    "img/p/1rJCChE1lDiB_j-900.webp",
@@ -198,5 +133,6 @@
    "/de/kontakt",
    "Kontakt"
   ]
- ]
+ ],
+ "scope": true
 }

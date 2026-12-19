@@ -7,44 +7,6 @@
  "h1": "Cena projektu wnętrza w Kijowie: cennik i pakiety",
  "price": "od $30 / m² · minimalny projekt $2 500",
  "lead": "Projekt wnętrza w CAS Development w Kijowie kosztuje od $30 za m², minimum $2 500 za projekt. W cenie są układ, wizualizacje 3D, rysunki wykonawcze dla ekipy i specyfikacja materiałów. Poniżej przykłady wyliczeń dla mieszkania i domu oraz co wpływa na sumę.",
- "cards": [
-  [
-   "Układ",
-   [
-    "pomiary i inwentaryzacja",
-    "warianty układu",
-    "rozmieszczenie mebli",
-    "schematy światła i gniazdek"
-   ]
-  ],
-  [
-   "3D i styl",
-   [
-    "koncepcja i styl",
-    "wizualizacje 3D pomieszczeń",
-    "dobór kolorów i faktur",
-    "poprawki do akceptacji"
-   ]
-  ],
-  [
-   "Rysunki",
-   [
-    "rysunki wykonawcze dla ekipy",
-    "elektryka, hydraulika, sufity, podłogi",
-    "dobór płytek i wykończeń",
-    "specyfikacja materiałów"
-   ]
-  ],
-  [
-   "Budżet",
-   [
-    "dobór mebli i oświetlenia",
-    "kosztorys remontu według projektu",
-    "±5% kosztorysu, jeśli remont robi CAS",
-    "nadzór autorski — osobno"
-   ]
-  ]
- ],
  "about": [
   [
    "Ile kosztuje projekt mieszkania: przykłady",
@@ -66,32 +28,6 @@
    [
     "W studiu nad projektem pracuje zespół — architekt, projektant, inżynierowie i kosztorysant — a po projekcie jeden zespół prowadzi remont, kompletację i odbiór."
    ]
-  ]
- ],
- "steps": [
-  [
-   "Brief",
-   "Powierzchnia, styl życia, oczekiwania, budżet."
-  ],
-  [
-   "Pomiar",
-   "Pomiary i inwentaryzacja."
-  ],
-  [
-   "Układ",
-   "Warianty i rozmieszczenie mebli."
-  ],
-  [
-   "Koncepcja i 3D",
-   "Styl, materiały, wizualizacje."
-  ],
-  [
-   "Rysunki",
-   "Rysunki wykonawcze i specyfikacja."
-  ],
-  [
-   "Kosztorys",
-   "Kosztorys remontu według projektu."
   ]
  ],
  "faq": [
@@ -121,7 +57,6 @@
   ]
  ],
  "guarantees": true,
- "packages": true,
  "gallery": [
   [
    "img/p/1rJCChE1lDiB_j-900.webp",
@@ -198,5 +133,6 @@
    "/pl/kontakt",
    "Kontakt"
   ]
- ]
+ ],
+ "scope": true
 }
