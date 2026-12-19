@@ -26,7 +26,7 @@
   "log_c": "Planung und Abstimmungen laufen online; zum Aufmaß und zu den wichtigen Bauphasen kommen wir nach dem Zeitplan im Vertrag, Bedingungen und Kosten von Anreise und Unterkunft des Teams sind individuell. Zwischen den Besuchen gibt es alle 1–2 Wochen Fotoberichte, gegen Aufpreis eine Online-Kamera auf der Baustelle rund um die Uhr.",
   "log_t": "Unsere Bauleiter nehmen die Besuche in ihren normalen Zeitplan auf, genau wie in den Kyjiwer Stadtteilen, und die Materialien kommen aus Kyjiwer Lagern. Zwischen den Besuchen gibt es alle 1–2 Wochen Fotoberichte; gegen Aufpreis eine Online-Kamera auf der Baustelle rund um die Uhr.",
   "fq": {
-   "design_cost": ["Was kostet ein Designprojekt {in}?", "Ab $30 pro m², mindestens $2 500. Das Planungspaket gibt es ab $6 pro m², das Komplettpaket mit Begleitung durch den Designer ab $45 pro m²."],
+   "design_cost": ["Was kostet ein Designprojekt {in}?", "Ab $30 pro m², mindestens $2 500. Das Planungspaket gibt es ab $6 pro m², das Komplettpaket mit Begleitung durch den Designer ab $40 pro m²."],
    "reno_cost": ["Was kostet eine Renovierung {in}?", "Ab $550 pro m² für Arbeiten und Rohbaumaterialien; Ausbaumaterialien, Möbel und Geräte separat nach Kostenvoranschlag."],
    "build": ["Bauen Sie Häuser {in} und Umgebung?", "Ja: Architekturplanung ab $12 pro m², Rohbau ab $600 pro m², schlüsselfertig mit Ausbau ab $1 100 pro m²."],
    "remote": ["Lässt sich das Design aus der Ferne erstellen?", "Ja: Online-Termine, 3D und Pläne in digitaler Form; Aufmaß und Begleitung durch den Designer mit Besuchen nach dem Zeitplan im Vertrag."],
@@ -48,7 +48,7 @@
    "lead": "Innenarchitektur in Winnyzja für Wohnungen in Neubauprojekten und älteren Wohnvierteln sowie für Häuser am Stadtrand über dem Südlichen Bug. Das Projekt entsteht aus der Ferne oder mit Besuchen vor Ort; Renovierung und Bau übernimmt unser eigenes Team zu individuellen Bedingungen.",
    "h": "Winnyzja: eine kompakte Stadt, in der viel gebaut wird",
    "p": ["Winnyzja ist eine kompakte Stadt am Südlichen Bug, an deren Rand viele neue Wohnanlagen und Einfamilienhaussiedlungen entstehen. Daneben liegen sowjetische Wohnviertel wie Wyschenka mit typischen Plattenbauwohnungen, die ihre Besitzer umbauen und modernisieren.",
-    "Vielen Kunden in Winnyzja geht es um Ausgewogenheit: ein gutes Projekt und eine Umsetzung ohne Mehrkosten. Deshalb bieten wir mehrere Pakete an — vom Planungspaket (ab $6 pro m²) bis zum Komplettpaket mit Begleitung durch den Designer (ab $45 pro m²)."],
+    "Vielen Kunden in Winnyzja geht es um Ausgewogenheit: ein gutes Projekt und eine Umsetzung ohne Mehrkosten. Deshalb bieten wir mehrere Pakete an — vom Planungspaket (ab $6 pro m²) bis zum Komplettpaket mit Begleitung durch den Designer (ab $40 pro m²)."],
    "des": "Neubauwohnungen in Winnyzja haben offene Grundrisse, die man ohne Projekt leicht verschenkt: Der Designer ordnet Zimmer, Küche und Stauraum so an, dass kein Quadratmeter verloren geht. In Häusern geht es um Treppe, Licht und den Bezug zum Grundstück.",
    "bld": "Wir renovieren Rohbauwohnungen und Bestandswohnungen mit kompletter Erneuerung der Leitungen sowie Häuser. Am Stadtrand bauen wir ein- und zweigeschossige Häuser aus Porenbeton, Ziegel oder in Holzrahmenbauweise; Projekt, Rohbau und Ausbau lassen sich zusammen oder in Etappen beauftragen.",
    "fk": ["design_cost", "pay", "build"]

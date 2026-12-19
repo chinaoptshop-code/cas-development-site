@@ -1,5 +1,5 @@
 // ЗГЕНЕРОВАНО tools/site/rates.py — ставки CLAUDE.md [Україна, Європа], null — за кошторисом; руками не правити
-export const RATES = {"reno":[550,850],"office":[350,null],"box":[600,900],"key":[1100,1700],"arch":[12,18],"land":[50,null],"furn":[250,400],"plan":[6,null],"dz":[30,45],"full":[45,null]};
+export const RATES = {"reno":[550,850],"office":[350,null],"box":[600,900],"key":[1100,1700],"arch":[12,18],"land":[50,null],"furn":[250,400],"plan":[6,null],"dz":[30,45],"full":[40,null]};
 export const DMIN = [2500, 4000];
 export const DESIGN = ["plan", "dz", "full"];
 // типи будинку: свої ставки коробки / під ключ [Україна, Європа] (Михайло 21.11.2026; Європа — ×1,5 за його правилом); null — за кошторисом

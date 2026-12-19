@@ -51,7 +51,7 @@
   "fq": {
    "design_cost": [
     "Ile kosztuje projekt wnętrza {in}?",
-    "Od $30 za m², minimum $2 500. Pakiet funkcjonalny — od $6 za m², pełny z nadzorem autorskim — od $45 za m²."
+    "Od $30 za m², minimum $2 500. Pakiet funkcjonalny — od $6 za m², pełny z nadzorem autorskim — od $40 za m²."
    ],
    "reno_cost": [
     "Ile kosztuje remont {in}?",
@@ -110,7 +110,7 @@
    "h": "Winnica: zwarte miasto, które wciąż się buduje",
    "p": [
     "Winnica to zwarte miasto nad Bohem, gdzie na obrzeżach intensywnie powstają nowe osiedla i domy jednorodzinne. Obok są radzieckie osiedla, takie jak Wyszeńka, z typowymi mieszkaniami w blokach z wielkiej płyty, które właściciele przebudowują i odnawiają.",
-    "Dla wielu klientów z Winnicy liczy się równowaga: dobry projekt i realizacja bez przepłacania. Dlatego mamy kilka pakietów — od funkcjonalnego (od $6 za m²) po pełny z nadzorem autorskim (od $45 za m²)."
+    "Dla wielu klientów z Winnicy liczy się równowaga: dobry projekt i realizacja bez przepłacania. Dlatego mamy kilka pakietów — od funkcjonalnego (od $6 za m²) po pełny z nadzorem autorskim (od $40 za m²)."
    ],
    "des": "Nowe winnickie osiedla mają otwarty układ, który łatwo zepsuć bez projektu: projektant rozmieszcza pokoje, kuchnię i schowki tak, by nie stracić ani metra. W domach najważniejsze są schody, światło i połączenie z działką.",
    "bld": "Remontujemy mieszkania w stanie deweloperskim i z rynku wtórnego z pełną wymianą instalacji, a także domy. Pod miastem budujemy domy parterowe i piętrowe z betonu komórkowego, cegły lub w konstrukcji szkieletowej; projekt, stan surowy i wykończenie można zamówić razem albo etapami.",

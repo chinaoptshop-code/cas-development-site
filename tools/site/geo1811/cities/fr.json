@@ -51,7 +51,7 @@
   "fq": {
    "design_cost": [
     "Combien coûte un projet de design {in} ?",
-    "À partir de $30 le m², minimum $2 500. La formule plan d’aménagement démarre à $6 le m², la formule complète avec suivi de chantier par le designer à $45 le m²."
+    "À partir de $30 le m², minimum $2 500. La formule plan d’aménagement démarre à $6 le m², la formule complète avec suivi de chantier par le designer à $40 le m²."
    ],
    "reno_cost": [
     "Combien coûte une rénovation {in} ?",
@@ -109,7 +109,7 @@
    "h": "Vinnytsia : une ville compacte qui ne cesse de construire",
    "p": [
     "Vinnytsia est une ville compacte sur le Boug méridional, où de nombreuses résidences neuves et lotissements de maisons sortent de terre en périphérie. À côté se trouvent des quartiers soviétiques comme Vychenka, avec des appartements typiques en panneaux préfabriqués que leurs propriétaires redistribuent et modernisent.",
-    "Pour beaucoup de clients de Vinnytsia, l’essentiel est l’équilibre : un bon projet et une réalisation sans surcoût. C’est pourquoi nous proposons plusieurs formules, du plan d’aménagement (à partir de $6 le m²) à la formule complète avec suivi de chantier (à partir de $45 le m²)."
+    "Pour beaucoup de clients de Vinnytsia, l’essentiel est l’équilibre : un bon projet et une réalisation sans surcoût. C’est pourquoi nous proposons plusieurs formules, du plan d’aménagement (à partir de $6 le m²) à la formule complète avec suivi de chantier (à partir de $40 le m²)."
    ],
    "des": "Les résidences neuves de Vinnytsia offrent des plateaux libres qu’il est facile de gâcher sans projet : le designer place les pièces, la cuisine et les rangements sans perdre un seul mètre. Dans les maisons, l’enjeu est l’escalier, la lumière et le lien avec le terrain.",
    "bld": "Nous rénovons des appartements livrés bruts et des logements anciens avec réfection complète des réseaux, ainsi que des maisons. En périphérie, nous construisons des maisons de plain-pied ou à étage en béton cellulaire, en brique ou à ossature bois ; projet, gros œuvre et finitions se commandent ensemble ou par étapes.",
