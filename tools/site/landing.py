@@ -501,7 +501,7 @@ def scope_html(lang):
     pk = ''
     for lvl, (name, price) in enumerate(PACKAGES[lang]['pk']):
         n = sum(1 for x in d['items'] if x[1] <= lvl)
-        names = ', '.join(x[2][0].lower() + x[2][1:] for x in d['items'] if x[1] == lvl)
+        names = ', '.join(x[2] if lang == 'de' else x[2][0].lower() + x[2][1:] for x in d['items'] if x[1] == lvl)  # у німецькій іменники з великої
         pk += (f'<li><b>{e(name)}</b><span class="pk-p">{e(price)}</span><span>{e(d["part"].format(f"1–{n}"))}'
                + (f': {e(names)}' if not lvl else f': + {e(names)}') + '</span></li>')
     return ('<!--cas:scope--><section id="sklad"><div class="w">\n' f'  <h2>{e(d["h"])}</h2>\n'
