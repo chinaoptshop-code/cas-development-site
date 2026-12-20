@@ -705,3 +705,4 @@ html body main>section[id^="t-"]{padding-block:28px!important;border:0}
 @media(min-width:768px){html body main>section[id^="t-"] .cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}}
 .js .w[data-c=x][data-ql]:not(.c-o) .xh{padding-inline-end:36px!important;margin-inline-end:0}
 .js .w[data-c=x][data-ql][data-xs]:not(.c-o) .xh{padding-inline-end:0!important}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.btn{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,background-color .2s,color .2s,border-color .2s}}

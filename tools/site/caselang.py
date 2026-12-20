@@ -106,6 +106,8 @@ def local(href, lang):
         return href
     m = i18n.cluster_of(p) or {}
     if lang in m:
+        if frag == 'build-anim':  # сцена етапів є не на всіх лендингах мови (20.12.2026): інакше — сторінка мови з тією ж сценою
+            return _scene_page(m[lang], lang, p) + '#build-anim'
         return m[lang] + ('#' + frag if frag else '')
     if lang not in ('en', 'ru') and 'en' in m:  # сторінки без версії мови (тури, «Повний проєкт», частина лендингів) → англійська, а не uk
         return m['en'] + ('#' + frag if frag else '')
@@ -115,6 +117,20 @@ def local(href, lang):
     if p == '/':
         return '/' + i18n.meta(lang)['prefix'] + ('#' + frag if frag else '')
     return None
+
+
+def _scene_page(target, lang, uk_path):
+    """Цільова сторінка мови, якщо на ній є сцена етапів (buildanim.PAGES); інакше — перша сторінка мови з тим самим типом сцени."""
+    import buildanim
+    rel = i18n.path_to_file(target)
+    if rel in buildanim.PAGES:
+        return target
+    kind = buildanim.PAGES.get(i18n.path_to_file(uk_path), ('flat', 0))[0]
+    pref = i18n.meta(lang)['prefix']
+    for r, (k, _) in buildanim.PAGES.items():
+        if k == kind and r.startswith(pref) and 'kalk' not in r and 'calc' not in r and 'rechner' not in r and 'koncha' not in r and 'konts' not in r:
+            return '/' + r[:-5]
+    return target
 
 
 def fix_links(s, lang):

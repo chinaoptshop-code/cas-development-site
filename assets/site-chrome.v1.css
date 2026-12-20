@@ -1290,3 +1290,19 @@ html body main>section[id^="t-"] .cards>a>p{display:none}
 html body main>section[id^="t-"]{padding-block:28px!important;border:0}
 @media(min-width:768px){html body main>section[id^="t-"] .cards{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}}
 .js .w[data-c=x][data-ql]:not(.c-o) .xh{padding-inline-end:36px!important;margin-inline-end:0}.js .w[data-c=x][data-ql][data-xs]:not(.c-o) .xh{padding-inline-end:0!important}
+/* Мікроанімації 20.12.2026 (Михайло: «анімації додати класні»): лише transform/opacity, без появи блоків при прокрутці (правило 06.11.2026 — контент видно одразу),
+   на сенсорних екранах — лише пульс «Заявка»; prefers-reduced-motion — нічого. Картки послуг і пакетів піднімаються під курсором, фото картки повільно наближається. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.xs-sv>.xs-c,.xs-si>.xs-c,.xs-cards>*,.pk-c{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .2s}
+.xs-sv>.xs-c:hover,.xs-si>.xs-c:hover,.xs-cards>*:hover,.pk-c:hover{transform:translateY(-4px);box-shadow:0 16px 32px -20px rgba(0,0,0,.5)}
+.xs-sv>.xs-c{overflow:hidden}
+.xs-sv>.xs-c>img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.xs-sv>.xs-c:hover>img{transform:scale(1.05)}
+.btn{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,background-color .2s,color .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:no-preference){
+.mbar .mb-lead{animation:cas-pulse 2.4s cubic-bezier(.2,.7,.2,1) 4s 2}
+@keyframes cas-pulse{0%{box-shadow:0 0 0 0 rgba(191,145,72,.55)}70%{box-shadow:0 0 0 12px rgba(191,145,72,0)}100%{box-shadow:0 0 0 0 rgba(191,145,72,0)}}
+}

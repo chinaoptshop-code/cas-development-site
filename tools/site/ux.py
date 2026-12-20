@@ -517,6 +517,7 @@ TP_PROJ = {  # slug: (назва, тип обʼєкта, реалізовано?
     'a-frame-house': ('A-Frame House', 'house', 0), 'house-150': ('House 150', 'house', 0), 'monpark': ('Monpark', 'rest', 1),
     'yacht-restaurant': ('Yacht Restaurant', 'rest', 0), 'yablu-rest': ('Yablu Rest', 'lounge', 0), 'dolls-salon': ('Dolls Salon', 'salon', 1),
     'kitana-beach': ('Kitana Beach', 'beach', 0), 'petrivtsi-house': ('Petrivtsi House', 'house', 0),
+    'usa-house': ('USA House', 'house', 0), 'edelweiss': ('Edelweiss', 'flat', 0),  # кадри hero hx-int3 / hx-reno3 (20.12.2026)
 }
 TP_WORD = {  # тип обʼєкта мовою сторінки
     'house': dict(uk='будинок', ru='дом', en='house', es='casa', zh='住宅', pl='dom', de='Haus', fr='maison', pt='moradia', ar='منزل'),
@@ -728,7 +729,11 @@ def _teasers(m, lang):
 CROPS = json.load(open(os.path.join(ROOT, 'tools/img/crops.json'), encoding='utf-8'))
 HERO = {'int': 'pidgirland', 'house': 'petrivtsi-house', 'reno': 'tetris-hall', 'rest': 'monpark', 'office': 'office-chicago',
         'resort': 'yablu-rest', 'land': 'monpark', 'bath': 'hoda-estate', 'kitchen': 'pidgirland',
-        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None, 'lstk': None, 'modul': None, 'house2': None, 'land2': None}
+        'office2': 'office-chicago', 'rest2': 'monpark', 'hotel': 'kitana-beach', 'reno2': 'tetris-hall', 'banya': None, 'glamp': None, 'lstk': None, 'modul': None, 'house2': None, 'land2': None,
+        # 20.12.2026 (Михайло: «Використай всі фото що ми вже на генерували для сайту, вибери найкращі»): ще рендери проєктів CAS для довгого хвоста
+        # (міста, ЖК — по черзі, HERO_ROT) і 8 кадрів Higgsfield 18.12 (тека «CAS сайт — нові кадри для Dot»; AI-візуалізації — alt з HERO_VIS)
+        'int2': 'hodos-villa', 'int3': 'usa-house', 'int4': 'hodos-villa', 'reno3': 'edelweiss',
+        'arch': None, 'build': None, 'reno4': None, 'land3': None, 'design': None, 'kompl': None, 'resort2': None, 'hotel2': None}
 # лазня й глемпінг (29.11.2026, зауваги координатора сайту: на першому екрані була вітальня, не за темою) — кадри банку зображень
 # (AI-візуалізації, не проєкти CAS: src "bank/…" у crops.json), тож alt — «Візуалізація: …» мовою сторінки, без назви проєкту
 HERO_VIS = {
@@ -738,6 +743,15 @@ HERO_VIS = {
                    zh='效果图：带橡木外立面和露台的两层住宅', pl='Wizualizacja: piętrowy dom z dębową elewacją i tarasem',
                    de='Visualisierung: zweigeschossiges Haus mit Eichenfassade und Terrasse', fr='Visualisation : maison à étage avec façade en chêne et terrasse',
                    pt='Visualização: casa de dois pisos com fachada de carvalho e terraço', ar='تصور: منزل من طابقين بواجهة من خشب البلوط وشرفة'),
+    # 8 кадрів Higgsfield 18.12 (20.12.2026, Михайло: «вибери найкращі» з уже згенерованих): src bank/site1812-<NN> у crops.json
+    'arch': dict(uk='Візуалізація: фасад одноповерхового будинку з навісом для авто на заході сонця', ru='Визуализация: фасад одноэтажного дома с навесом для авто на закате', en='Visualization: single-storey house façade with a carport at sunset', es='Visualización: fachada de casa de una planta con cochera al atardecer', zh='效果图：日落时带车棚的单层住宅立面', pl='Wizualizacja: elewacja parterowego domu z wiatą garażową o zachodzie słońca', de='Visualisierung: Fassade eines eingeschossigen Hauses mit Carport bei Sonnenuntergang', fr='Visualisation : façade de maison de plain-pied avec carport au coucher du soleil', pt='Visualização: fachada de moradia térrea com telheiro para carro ao pôr do sol', ar='تصور: واجهة منزل من طابق واحد مع مظلة سيارات عند الغروب'),
+    'build': dict(uk='Візуалізація: коробка будинку з газоблоку на етапі перекриття', ru='Визуализация: коробка дома из газоблока на этапе перекрытия', en='Visualization: aerated-concrete house shell at the slab stage', es='Visualización: estructura de casa de bloque de hormigón celular en la fase del forjado', zh='效果图：加气混凝土砌块住宅主体结构，楼板施工阶段', pl='Wizualizacja: stan surowy domu z betonu komórkowego na etapie stropu', de='Visualisierung: Rohbau aus Porenbeton in der Deckenphase', fr='Visualisation : gros œuvre en béton cellulaire au stade de la dalle', pt='Visualização: estrutura de moradia em betão celular na fase da laje', ar='تصور: هيكل منزل من الخرسانة الخلوية في مرحلة السقف'),
+    'reno4': dict(uk='Візуалізація: вітальня після ремонту з дубовою підлогою й рейковою стіною', ru='Визуализация: гостиная после ремонта с дубовым полом и реечной стеной', en='Visualization: living room after renovation with oak floors and a slatted wall', es='Visualización: salón reformado con suelo de roble y pared de listones', zh='效果图：装修后的客厅，橡木地板与木格栅墙', pl='Wizualizacja: salon po remoncie z dębową podłogą i ścianą z lameli', de='Visualisierung: Wohnzimmer nach der Renovierung mit Eichenboden und Lamellenwand', fr='Visualisation : séjour rénové avec parquet en chêne et mur à tasseaux', pt='Visualização: sala renovada com soalho de carvalho e parede ripada', ar='تصور: غرفة معيشة بعد التجديد بأرضية من خشب البلوط وجدار بشرائح خشبية'),
+    'land3': dict(uk='Візуалізація: двір з газоном, туями й літньою кухнею', ru='Визуализация: двор с газоном, туями и летней кухней', en='Visualization: backyard with a lawn, thujas and an outdoor kitchen', es='Visualización: patio con césped, tuyas y cocina exterior', zh='效果图：带草坪、侧柏和户外厨房的庭院', pl='Wizualizacja: podwórze z trawnikiem, tujami i kuchnią letnią', de='Visualisierung: Garten mit Rasen, Thujen und Außenküche', fr='Visualisation : cour avec pelouse, thuyas et cuisine d’été', pt='Visualização: quintal com relvado, tuias e cozinha exterior', ar='تصور: فناء بعشب وأشجار الثويا ومطبخ خارجي'),
+    'design': dict(uk='Візуалізація: планування, 3D-візуалізації й зразки матеріалів дизайн-проєкту', ru='Визуализация: планировка, 3D-визуализации и образцы материалов дизайн-проекта', en='Visualization: layout, 3D renders and material samples of a design project', es='Visualización: plano, renders 3D y muestras de materiales de un proyecto de diseño', zh='效果图：设计方案的平面图、3D 效果图与材料样板', pl='Wizualizacja: układ, wizualizacje 3D i próbki materiałów projektu', de='Visualisierung: Grundriss, 3D-Renderings und Materialmuster eines Designprojekts', fr='Visualisation : plan, rendus 3D et échantillons de matériaux d’un projet de design', pt='Visualização: planta, renders 3D e amostras de materiais de um projeto de design', ar='تصور: مخطط وصور ثلاثية الأبعاد وعينات مواد لمشروع تصميم'),
+    'kompl': dict(uk='Візуалізація: укомплектований простір з меблями, світлом і декором', ru='Визуализация: укомплектованное пространство с мебелью, светом и декором', en='Visualization: a furnished space with furniture, lighting and decor', es='Visualización: espacio equipado con muebles, iluminación y decoración', zh='效果图：配齐家具、灯具与软装的空间', pl='Wizualizacja: wyposażona przestrzeń z meblami, oświetleniem i dekoracjami', de='Visualisierung: eingerichteter Raum mit Möbeln, Leuchten und Dekor', fr='Visualisation : espace aménagé avec mobilier, éclairage et déco', pt='Visualização: espaço equipado com móveis, iluminação e decoração', ar='تصور: مساحة مجهزة بالأثاث والإضاءة والديكور'),
+    'resort2': dict(uk='Візуалізація: база відпочинку з будиночками й головним корпусом у Карпатах', ru='Визуализация: база отдыха с домиками и главным корпусом в Карпатах', en='Visualization: a Carpathian resort with cabins and a main lodge', es='Visualización: complejo con cabañas y edificio principal en los Cárpatos', zh='效果图：喀尔巴阡山中带小木屋和主楼的度假村', pl='Wizualizacja: ośrodek wypoczynkowy z domkami i budynkiem głównym w Karpatach', de='Visualisierung: Ferienanlage mit Hütten und Haupthaus in den Karpaten', fr='Visualisation : base de loisirs avec chalets et bâtiment principal dans les Carpates', pt='Visualização: estância com cabanas e edifício principal nos Cárpatos', ar='تصور: منتجع بأكواخ ومبنى رئيسي في جبال الكاربات'),
+    'hotel2': dict(uk='Візуалізація: номер готелю з дерев’яною стіною й видом на гори', ru='Визуализация: номер отеля с деревянной стеной и видом на горы', en='Visualization: hotel room with a timber wall and a mountain view', es='Visualización: habitación de hotel con pared de madera y vistas a la montaña', zh='效果图：带木饰面墙和山景的酒店客房', pl='Wizualizacja: pokój hotelowy z drewnianą ścianą i widokiem na góry', de='Visualisierung: Hotelzimmer mit Holzwand und Bergblick', fr='Visualisation : chambre d’hôtel avec mur en bois et vue sur la montagne', pt='Visualização: quarto de hotel com parede de madeira e vista para a montanha', ar='تصور: غرفة فندقية بجدار خشبي وإطلالة على الجبال'),
     'land2': dict(uk='Візуалізація: сад із газоном, травами й басейном біля будинку', ru='Визуализация: сад с газоном, травами и бассейном у дома',
                   en='Visualization: garden with a lawn, grasses and a pool by the house', es='Visualización: jardín con césped, gramíneas y piscina junto a la casa',
                   zh='效果图：带草坪、观赏草和泳池的住宅花园', pl='Wizualizacja: ogród z trawnikiem, trawami i basenem przy domu',
@@ -767,13 +781,31 @@ HERO_VIS = {
 }
 # ванні й кухні (18.11.2026: на лендингах ремонту ванної був кадр спальні Tetris Hall) — власні кадри hx-/hxm-bath, hx-/hxm-kitchen
 # (tools/img/crops.json); alt — назва проєкту + кімната, а не тип обʼєкта
-HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby'}
+HERO_ROOM = {'bath': 'bathroom', 'kitchen': 'kitchen', 'hotel': 'lobby', 'int4': 'kitchen'}
 # другий кадр тієї ж теми (18.11.2026: офіси, ресторани й готелі показували вітальню Pidgirland — основний кадр теми вже в галереї
 # сторінки, а запасна тема була чужою): офіс — робочі місця Office Chicago (hx-office2), ресторан — зала Monpark (hx-rest2),
 # готель — лобі Kitana Beach (hx-hotel). Запасний кадр — лише з цього ланцюжка (жодної вітальні на офісі чи ресторані).
 # Ремонт (reno) — вітальня-їдальня Tetris Hall замість спальні; якщо вона вже на сторінці — стіна з ТВ-нішею Tetris Hall (hx-reno2).
-HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house2'], 'glamp': ['resort'], 'lstk': ['house2'], 'modul': ['house2'], 'house2': ['house'], 'land2': ['land']}
+HERO_ALT = {'office': ['office2'], 'rest': ['rest2'], 'hotel': ['rest2', 'rest'], 'reno': ['reno2'], 'banya': ['house2'], 'glamp': ['resort'], 'lstk': ['house2'], 'modul': ['house2'], 'house2': ['house'], 'land2': ['land'],
+            'int2': ['int'], 'int3': ['int'], 'int4': ['int'], 'reno3': ['reno2'], 'reno4': ['reno2'], 'arch': ['house2'], 'build': ['house2'],
+            'land3': ['land2'], 'design': ['int'], 'kompl': ['int'], 'resort2': ['resort'], 'hotel2': ['hotel', 'rest2']}
 HERO_NEW = {'house': 'house2', 'land': 'land2'}  # тема → новий кадр (нова назва файлу: /img кешується на рік)
+# Тема першого кадру за сторінкою (uk-шлях; решта мов — через кластер i18n), 20.12.2026: кадри Higgsfield 18.12 «куди ставити»
+# (презентація для Dot) — архітектура, будівництво, дизайн-проєкт, комплектація, база відпочинку, готель, ландшафт
+HERO_PAGE = {'/proektuvannia-budynku-kyiv': 'arch', '/budivnytstvo-budynkiv-kyiv': 'build',
+             '/dyzain-interieru-kyiv': 'design', '/vartist-dyzainu-interieru-kyiv': 'design', '/dyzainer-interieru-kyiv': 'design',
+             '/komplektatsiia-pid-kliuch-kyiv': 'kompl', '/mebliuvannia-kvartyry-kyiv': 'kompl',
+             '/baza-vidpochynku-pid-klyuch': 'resort2', '/dyzain-hotelu-kyiv': 'hotel2', '/landshaftnyi-dyzain-kyiv': 'land3'}
+# Довгий хвіст (міста, ЖК, FAQ…): замість одного кадру на 40–47 сторінках — кілька, по черзі за сторінкою (той самий кадр у всіх мовах)
+HERO_ROT = {'int': ('int', 'int2', 'int3', 'int4'), 'reno': ('reno', 'reno3', 'reno4')}
+
+
+def _uk_path(rel):
+    p = '/' + rel[:-5]
+    m = i18n.cluster_of(p) or {}
+    return m.get('uk', p)
+
+
 HXL_RX = re.compile(r'<div class="hxl"><picture class="hx-bg">.*?</picture>\n?', re.S)
 
 
@@ -803,6 +835,13 @@ def _cat_guess(rel):
 def _hero_photo(m, rel, lang):
     cat = TP_PAGES.get(rel) or (None if rel in LIGHT or HERO_SKIP.match(rel) or re.match(r'(?:[a-z]{2}/)?index\.html$', rel) else _cat_guess(rel))
     cat = HERO_NEW.get(cat, cat)
+    if cat:
+        up = _uk_path(rel)
+        if up in HERO_PAGE:
+            cat = HERO_PAGE[up]
+        elif cat in HERO_ROT and rel not in LIGHT:
+            import zlib
+            cat = HERO_ROT[cat][zlib.crc32(up.encode()) % len(HERO_ROT[cat])]
     i = m.find('<div class="w hero">')
     if cat not in HERO or i < 0 or 'class="hx' in m[:i] or 'fetchpriority="high"' in m:
         return m

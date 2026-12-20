@@ -66,7 +66,8 @@ def img(x, alt=None, sizes='(max-width:767px) 90vw, 400px', cls='', eager=False)
 # далі кожні ~10 с плавна зміна (1.2 с) на рендери проєктів CAS — вітальні, їдальні, кухні, спальні, ресторан, тераса
 # (без санвузлів, гардеробних, коридорів). Файли img/hs-<назва>-<w>.webp (ПК, 2:1) і -m-<w>.webp (телефон, 0.6) —
 # кадри tools/img/crops.json (tools/img/originals.py). Вантажить ui-polish.v1.js (heroSlides) лише після load/idle.
-HERO_SLIDES = ('living', 'dining', 'monpark', 'kitchen', 'bedroom', 'terrace', 'yacht')
+# 'evening' — кадр Higgsfield 18.12 «запасний перший кадр головної» (вечірня вітальня, 20.12.2026: «вибери найкращі» з уже згенерованих)
+HERO_SLIDES = ('living', 'evening', 'dining', 'monpark', 'kitchen', 'bedroom', 'terrace', 'yacht')
 
 
 def _slides():
