@@ -150,6 +150,8 @@ const callTask = (env, x, o, title) => env.DB.prepare("SELECT * FROM tasks WHERE
   .bind(o.id, x.staffId, title).first();
 
 // ===== кнопки =====
+// callback_data бота сайту; усе інше — кнопки локального помічника, вебхук віддає їх у реле (functions/_tgrelay.js)
+export const OWN_CB = /^(take|l|k|s|c|n):/;
 export async function onCallback(env, request, cq) {
   const data = String(cq.data || ''), msg = cq.message || null;
   const answer = (text = '', alert = false) => tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: cut(text, 190), show_alert: alert });
@@ -164,6 +166,14 @@ export async function onCallback(env, request, cq) {
     if ((m = /^k:(p?)(\d{1,12}):(d|u|m)$/.exec(data))) return await taskAct(env, request, x, m[1] === 'p', +m[2], m[3], msg, answer);
     if ((m = /^s:(m|l|c|r|d|t)(?::([a-z]{2,4}|[01]))?$/.exec(data))) return await onSettings(env, request, x, cq, m[1], m[2] ?? null, msg, chat, answer); // functions/_botx.js
     if ((m = /^c:(\d{1,12}):(b|x|l|v)$/.exec(data))) return await chatAct(env, request, x, +m[1], m[2], msg, chat, answer);
+    if (data === 'n:t') { // «➕ Зробити задачею» під «Нічого не знайшов»: текст — з повідомлення, на яке бот відповів
+      const src = msg && msg.reply_to_message ? String(msg.reply_to_message.text || '').trim() : '';
+      if (!src) return answer('Не бачу тексту — напишіть: /task що зробити', true);
+      const out = await newTask(env, request, x, src, new Date());
+      await say(env, chat, ...out);
+      if (out[1] && msg) await tg(env, 'editMessageReplyMarkup', { chat_id: String(chat), message_id: msg.message_id, reply_markup: { inline_keyboard: [] } });
+      return answer(out[1] ? 'Задачу створено' : '');
+    }
   } catch (e) {
     if (e instanceof Bad) return answer(e.message, true);
     if (noTable(e)) return answer('Розділ оновлюється — спробуйте за кілька хвилин', true);
@@ -437,7 +447,8 @@ export async function onCommand(env, request, msg) {
   const cmd = m ? m[1].toLowerCase() : ALIAS[text.toLowerCase()];
   if (!cmd) return false;
   const x = await staffCtxTg(env, msg.from && msg.from.id);
-  if (!x.role) return cmd !== 'start'; // чужим — нічого (клієнтам бот лише допомагає увійти на сайт)
+  // чужим бот сайту не відповідає (клієнтам він лише допомагає увійти на сайт); 'guest' — вебхук віддасть команду в реле помічника
+  if (!x.role) return cmd === 'start' ? false : 'guest';
   const arg = m ? (m[2] || '').trim() : '';
   const now = new Date();
   switch (cmd) {
@@ -455,9 +466,11 @@ export async function onCommand(env, request, msg) {
     case 'chats': await say(env, chat, ...await chatsList(env, x)); return true;
     case 'week': await say(env, chat, ...await week(env, x, now)); return true;
     case 'settings': await say(env, chat, ...await settingsCmd(env, x, msg.from && msg.from.id)); return true;
-    default: await say(env, chat, 'Не знаю такої команди. Усі команди — /help', MENU); return true;
+    default: return 'unknown'; // вебхук: у реле помічника (functions/_tgrelay.js), а коли його немає — unknownCmd()
   }
 }
+
+export const unknownCmd = (env, chat) => say(env, chat, 'Не знаю такої команди. Усі команди — /help', MENU);
 
 // нові заявки без відповіді (видимі працівнику), нові зверху
 async function waiting(env, x, limit) {

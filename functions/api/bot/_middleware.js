@@ -12,6 +12,7 @@ import { ipKey, limited, memLimited } from '../../_rate.js';
 export const BAD_PER_HOUR = 20;
 export const OK_PER_HOUR = 1200;
 export const CHAT_PER_HOUR = 4000;
+export const TG_PER_HOUR = 3000; // реле Telegram (/api/bot/tg/*): помічник опитує кожні 2–5 с
 const CLEAN = new Map(); // адреса → коли востаннє перевірили, що серії невірних ключів немає
 export const cleanReset = () => CLEAN.clear();
 const digest = async s => hexOf(await sha256('leadbot|' + s));
@@ -33,6 +34,7 @@ export async function onRequest({ request, env, next }) {
     CLEAN.set(ip, t);
   }
   const chat = /^\/api\/bot\/chat(\/|$)/.test(new URL(request.url).pathname);
-  if (memLimited(request, chat ? 'bot-chat' : 'bot', chat ? CHAT_PER_HOUR : OK_PER_HOUR)) return bad('Забагато запитів, спробуйте пізніше', 429);
+  const relay = /^\/api\/bot\/tg(\/|$)/.test(new URL(request.url).pathname);
+  if (memLimited(request, chat ? 'bot-chat' : relay ? 'bot-tg' : 'bot', chat ? CHAT_PER_HOUR : relay ? TG_PER_HOUR : OK_PER_HOUR)) return bad('Забагато запитів, спробуйте пізніше', 429);
   return next();
 }

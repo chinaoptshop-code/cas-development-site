@@ -197,7 +197,8 @@ export async function tgDownload(env, f, max) {
 const DONE_RE = /^\s*(?:✅|виконано|готово|зроблено|done)(?=$|[\s,.:;!—–-])[\s,.:;!—–-]*/i;
 
 // true — повідомлення оброблено (або це працівник і ми відповіли підказкою); false — не працівник / не наше
-export async function onStaffText(env, request, msg) {
+// relay — необовʼязкова функція вебхука: покласти апдейт у реле помічника (true — поклали, бот сайту мовчить)
+export async function onStaffText(env, request, msg, relay = null) {
   const chat = msg.chat && msg.chat.id;
   const rt = msg.reply_to_message;
   const fromBot = !!(rt && rt.from && String(rt.from.id) === botId(env)); // відповідь саме на повідомлення цього бота
@@ -209,6 +210,7 @@ export async function onStaffText(env, request, msg) {
   try {
     if (rt && fromBot) {
       const t = targetOf(rt);
+      if (!t && relay && await relay()) return true; // reply на повідомлення помічника («План на день» тощо)
       if (!t) { await say(env, chat, 'Не зрозумів, до чого відповідь. Відповідайте (reply) на повідомлення однієї заявки, задачі або розмови чату.'); return true; }
       if (t.chat) return await chatReply(env, request, x, t.chat, msg, text, file, chat);
       if (file) { await say(env, chat, 'Файли до заявок і задач додаються в CRM. Сюди — текстом: нотатка або коментар.'); return true; }
@@ -217,8 +219,9 @@ export async function onStaffText(env, request, msg) {
       if (t.task) return await taskReply(env, request, x, t.task, text, chat);
       if (t.lead) return await leadReply(env, request, x, t.lead, text, chat);
     }
+    if (file && relay && await relay()) return true; // голосове, фото, документ без адресата — помічнику
     if (file) { await say(env, chat, 'Щоб надіслати файл клієнту, відповідайте (reply) ним на сповіщення чату. Файли до заявок — у CRM.'); return true; }
-    return await search(env, x, text, chat);
+    return await search(env, x, text, chat, relay, msg);
   } catch (e) {
     if (e instanceof Bad || e instanceof ChatError) { await say(env, chat, '⚠️ ' + esc(e.message)); return true; }
     if (noTable(e)) { await say(env, chat, 'Розділ оновлюється — спробуйте за кілька хвилин.'); return true; }
@@ -301,9 +304,10 @@ async function chatReply(env, request, x, sid, msg, text, file, chat) {
 
 // пошук заявки: номер (LD-2611-0001 або цифри), імʼя, частина телефону (лише з правом бачити контакти). Без доступу до заявок — підказка
 const HINT = 'Напишіть номер заявки (LD-2611-0001), імʼя клієнта або частину телефону — знайду. Відповісти на сповіщення — reply на нього. Усі команди — /help';
-async function search(env, x, text, chat) {
+async function search(env, x, text, chat, relay = null, msg = null) {
   const q = text.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
-  if (!canLeads(x) || q.length < 2 || q.length > 60 || q.startsWith('/')) { await say(env, chat, HINT, MENU); return true; }
+  const miss = async () => !!(relay && await relay()); // заявки за текстом немає — це не пошук, а звернення до помічника
+  if (!canLeads(x) || q.length < 2 || q.length > 60 || q.startsWith('/')) { if (!await miss()) await say(env, chat, HINT, MENU); return true; }
   const a = [], w = orderScope(x, a), cond = [], args = [];
   const like = v => '%' + v.replace(/[%_\\]/g, '') + '%';
   const up = q.toUpperCase().replace(/\s+/g, '');
@@ -311,9 +315,15 @@ async function search(env, x, text, chat) {
   const digits = q.replace(/\D/g, '');
   if (digits.length >= 4 && x.can('clients.contacts') && /^[\d\s()+-]+$/.test(q)) { cond.push("REPLACE(o.phone, '+', '') LIKE ?"); args.push(like(digits)); }
   if (/\p{L}{2,}/u.test(q)) { cond.push('o.name LIKE ?'); args.push(like(q)); }
-  if (!cond.length) { await say(env, chat, HINT, MENU); return true; }
+  if (!cond.length) { if (!await miss()) await say(env, chat, HINT, MENU); return true; }
   const rows = (await env.DB.prepare(`SELECT o.* FROM orders o WHERE ${w} AND (${cond.join(' OR ')}) ORDER BY o.id DESC LIMIT 8`).bind(...a, ...args).all()).results;
-  if (!rows.length) { await say(env, chat, `Нічого не знайшов за «${esc(cut(q, 60))}».\n\n${HINT}`, MENU); return true; }
+  if (!rows.length) {
+    if (await miss()) return true;
+    // помічника немає: принаймні одна дія з цього тексту — задача собі (власник і менеджер); бот відповідає reply, щоб кнопка знала текст
+    const kb = x.can('tasks.manage') && msg && msg.message_id ? { inline_keyboard: [[{ text: '➕ Зробити задачею', callback_data: 'n:t' }]] } : MENU;
+    await say(env, chat, `Нічого не знайшов за «${esc(cut(q, 60))}».\n\n${HINT}`, kb, kb === MENU ? {} : { reply_parameters: { message_id: msg.message_id, allow_sending_without_reply: true } });
+    return true;
+  }
   if (rows.length === 1) { await say(env, chat, cardText(rows[0], x), cardKb(rows[0], x)); return true; }
   const st = o => (o.status === 'new' && !o.taken_at ? '🆕' : CLOSED.includes(o.status) ? '✔︎' : '•');
   await say(env, chat, [`🔎 <b>Знайдено: ${rows.length}${rows.length === 8 ? '+' : ''}</b>`,

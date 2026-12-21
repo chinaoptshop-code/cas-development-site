@@ -8,11 +8,15 @@
 //    у групах — лише /help (без даних); чужим — нічого;
 //  • повідомлення — вхід на сайт за номером (протокол tools/shop/PHONE_LOGIN.md): /start login_<token> → кнопка
 //    «📱 Поділитися номером» → contact → та сама перевірка, що й POST /api/auth/phone/confirm (викликаємо її напряму).
+//  • усе, чого бот сайту не обробляє сам, — у реле локального помічника на Mac mini (functions/_tgrelay.js, README розділ 29): чужі кнопки,
+//    невідомі команди (і кирилицею — «/зробив»), reply на повідомлення помічника, файли без адресата, текст, за яким немає заявки,
+//    повідомлення людей, що не є працівниками; у групах — команди й reply на бота. Помічника немає — відповідаємо, як раніше.
 // Відповідаємо Telegram завжди 200 (інакше він повторює апдейт), помилки — лише в лог.
 import { bad, botSignature, json, readJSON, same } from '../../_lib.js';
 import { tg, webhookSecret } from '../../_alerts.js';
-import { GROUP_HELP, onCallback, onCommand } from '../../_bot.js';
+import { GROUP_HELP, OWN_CB, onCallback, onCommand, unknownCmd } from '../../_bot.js';
 import { onStaffText } from '../../_botx.js';
+import { relayPush, relaySeen } from '../../_tgrelay.js';
 import { onRequestPost as confirmPhone } from '../auth/phone/confirm.js';
 
 const LOGIN_TTL = 600;
@@ -23,21 +27,37 @@ export async function onRequestPost({ request, env }) {
   let u;
   try { u = await readJSON(request, 64 * 1024); } catch { return json({ ok: true }); }
   try {
-    if (u.callback_query) await onCallback(env, request, u.callback_query);
-    else if (u.message) await onMessage(request, env, u.message);
+    // реле: один апдейт — один запис; 1 — помічник на звʼязку, 2 — у черзі (помічник щойно був), 0 — не поклали
+    let pushed = null;
+    const relay = async () => { if (pushed === null) pushed = await relayPush(env, u); return pushed; };
+    if (u.callback_query) {
+      const cq = u.callback_query;
+      if (OWN_CB.test(String(cq.data || ''))) await onCallback(env, request, cq);
+      else if (!await relay()) {
+        // реле ніколи не працювало — як раніше: чужі й підроблені кнопки бот сайту мовчки гасить; помічник був, але зник — кажемо про це
+        if (await relaySeen(env)) await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Помічник зараз не на звʼязку — спробуйте трохи пізніше', show_alert: true });
+        else await onCallback(env, request, cq);
+      }
+      // поклали — на кнопку відповість помічник (answerCallbackQuery тим самим токеном)
+    } else if (u.message) await onMessage(request, env, u.message, relay);
   } catch (e) {
     console.log('tg webhook', e && e.message);
   }
   return json({ ok: true });
 }
 
-async function onMessage(request, env, msg) {
+const LATER = 'Повідомлення отримав. Помічник зараз не на звʼязку — відповість, щойно підключиться.';
+
+async function onMessage(request, env, msg, relay) {
   const chat = String(msg.chat && msg.chat.id), from = msg.from || {};
   const say = (text, extra = {}) => tg(env, 'sendMessage', { chat_id: chat, text, ...extra });
   const now = Math.floor(Date.now() / 1000);
   const text = String(msg.text || '').trim();
   if (msg.chat && msg.chat.type && msg.chat.type !== 'private') { // групи: лише /help, без жодних даних
-    if (/^\/help(@\w+)?$/i.test(text)) await say(GROUP_HELP);
+    if (/^\/help(@\w+)?$/i.test(text)) { await say(GROUP_HELP); return; }
+    // у групі помічнику — лише звернене до бота: команда або reply на його повідомлення (решту група пише не нам)
+    const rt = msg.reply_to_message;
+    if (text.startsWith('/') || (rt && rt.from && String(rt.from.id) === String(env.TELEGRAM_BOT_TOKEN).split(':')[0])) await relay();
     return;
   }
 
@@ -74,6 +94,14 @@ async function onMessage(request, env, msg) {
 
   // працівнику — команди; відповідь (reply) на повідомлення бота, файл або просто текст — functions/_botx.js (нотатка, коментар, відповідь у чат
   // сайту, пошук заявки); чужим — нічого
-  if (text && (!msg.reply_to_message || text.startsWith('/')) && await onCommand(env, request, msg)) return;
-  await onStaffText(env, request, msg);
+  // у реле з особистого чату: помічник щойно був, але мовчить — кажемо, що повідомлення дочекається
+  const toRelay = async () => { const r = await relay(); if (r === 2) await say(LATER); return !!r; };
+  if (text && (!msg.reply_to_message || text.startsWith('/'))) {
+    const r = await onCommand(env, request, msg);
+    if (r === true) return;
+    if (r === 'unknown') { if (!await toRelay()) await unknownCmd(env, chat); return; } // працівник, невідома команда
+    if (r === 'guest') { await toRelay(); return; } // не працівник: команди — клієнтському помічнику; без нього — тиша, як раніше
+  }
+  if (await onStaffText(env, request, msg, toRelay)) return;
+  await toRelay(); // не працівник (клієнт пише боту) або те, чого бот сайту не розбирає (стикер, локація…)
 }

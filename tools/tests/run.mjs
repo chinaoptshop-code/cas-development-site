@@ -974,5 +974,7 @@ await import('./tgbot2.mjs');
 await import('./wa.mjs');
 // Тік розкладу з Mac mini (30.11.2026): POST /api/bot/tick — той самий раннер, що й lead-sla; не частіше 4 хв, без дублів, лише лічильники
 await import('./tick.mjs');
+// Реле бота в Telegram (01.12.2026, migrations/0028): що бот сайту не обробляє сам — у чергу локального помічника (/api/bot/tg/updates) — спільний звіт
+await import('./tgrelay.mjs');
 
 process.exit(report() ? 1 : 0);
