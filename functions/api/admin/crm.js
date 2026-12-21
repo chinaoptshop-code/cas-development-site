@@ -41,6 +41,7 @@ import { refHostLabel, refHostWhere } from '../../_refhost.js';
 import { LOST_REASONS, LOST_STATUS, leadAction, lostLine, lostOf } from '../../_leads.js';
 import { DEL_REASONS, TRASH_DAYS, delOf, deleteLead, restoreLead } from '../../_del.js';
 import { delReady } from '../../_lib.js';
+import { filesOf } from '../../_leadfiles.js';
 
 // Пропозиція з заявки: тип послуги → ставка «від». Порядок — пріоритетні напрями студії (Михайло 18.11.2026): дизайн-проєкт,
 // ремонт під ключ, будівництво будинку, комерція; далі — решта. service — тип проєкту при конверсії (functions/api/admin/projects.js).
@@ -147,7 +148,7 @@ async function stats(env, days) {
 function csv(rows) {
   const cols = [['number', 'Номер'], ['kind', 'Тип'], ['created_at', 'Створено'], ['status', 'Статус'], ['name', 'Клієнт'], ['phone', 'Телефон'],
     ['contact_tg', 'Telegram'], ['email', 'Email'], ['service', 'Послуга / товари'], ['amount', 'Сума'], ['currency', 'Валюта'], ['assignee', 'Відповідальний'],
-    ['next_contact', 'Наступний контакт'], ['reaction_min', 'Реакція, хв'], ['city', 'Місто / область'], ['source', 'Джерело'], ['place', 'Місце форми'], ['ref_path', 'Сторінка-джерело'], ['ref_src', 'Зовнішнє джерело'], ['form', 'Форма'], ['lang', 'Мова'], ['utm', 'UTM'], ['taken_at', 'Взято в роботу'], ['crm_note', 'Нотатки'], ['comment', 'Коментар клієнта'], ['payment', 'Оплата'], ['delivery', 'Доставка']];
+    ['next_contact', 'Наступний контакт'], ['reaction_min', 'Реакція, хв'], ['city', 'Місто / область'], ['source', 'Джерело'], ['place', 'Місце форми'], ['ref_path', 'Сторінка-джерело'], ['ref_src', 'Зовнішнє джерело'], ['form', 'Форма'], ['lang', 'Мова'], ['utm', 'UTM'], ['taken_at', 'Взято в роботу'], ['crm_note', 'Нотатки'], ['comment', 'Коментар клієнта'], ['files', 'Файли'], ['payment', 'Оплата'], ['delivery', 'Доставка']];
   // CSV-інʼєкція: текст з публічної форми, що починається з = + - @ (або табуляції), Excel/Таблиці виконали б як формулу —
   // додаємо апостроф (числа на кшталт суми лишаються числами)
   const cell = v => {
@@ -158,7 +159,7 @@ function csv(rows) {
   const lines = [cols.map(c => c[1]).join(';')];
   for (const r of rows) lines.push(cols.map(([k]) => cell(
     k === 'status' ? statusLabel(r.status, r.kind) : k === 'kind' ? (r.kind === 'lead' ? 'Заявка' : 'Замовлення')
-      : k === 'amount' ? (r.amount ?? r.total) : k === 'service' ? (r.service || (r.items || []).map(i => `${i.name} × ${i.qty}`).join(', ')) : r[k])).join(';'));
+      : k === 'amount' ? (r.amount ?? r.total) : k === 'service' ? (r.service || (r.items || []).map(i => `${i.name} × ${i.qty}`).join(', ')) : k === 'files' ? (r.files || []).map(f => f.name).join(', ') : r[k])).join(';'));
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
 
@@ -244,6 +245,9 @@ export async function onRequestGet({ request, env }) {
   const S = await staffMap(env);
   const rows = [];
   for (const o of results) rows.push(await shapeRow(o, x, S));
+  // файли з вікна заявки (migrations/0027, прототип 01.12.2026): лише метадані; байти — /api/admin/lead-file?id= (та сама видимість)
+  const FL = await filesOf(env, rows.filter(r => r.kind === 'lead').map(r => r.id));
+  for (const r of rows) if (FL[r.id]) r.files = FL[r.id];
   if (csvOut) {
     await audit(env, request, x, 'crm.export', 'orders', null, null, { rows: rows.length, query: u.search.slice(0, 400) });
     return new Response(csv(rows), { headers: {

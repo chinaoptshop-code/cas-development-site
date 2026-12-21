@@ -977,4 +977,7 @@ await import('./tick.mjs');
 // Реле бота в Telegram (01.12.2026, migrations/0028): що бот сайту не обробляє сам — у чергу локального помічника (/api/bot/tg/updates) — спільний звіт
 await import('./tgrelay.mjs');
 
+// Вікно заявки (прототип 01.12.2026, migrations/0027): як відповісти, зручний час, файли до заявки — спільний звіт
+await import('./leadfiles.mjs');
+
 process.exit(report() ? 1 : 0);

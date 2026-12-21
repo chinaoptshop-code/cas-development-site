@@ -27,7 +27,8 @@ const server = http.createServer(async (req, res) => {
     const ch = []; for await (const c of req) ch.push(c);
     if (req.method === 'POST') posts.push({ path: u.pathname, body: Buffer.concat(ch).toString() });
     res.writeHead(apiStatus, { 'content-type': 'application/json' });
-    return res.end(u.pathname === '/api/orders' && apiStatus === 200 ? '{"ok":true,"number":"OZD-TEST-1"}' : '{}');
+    return res.end(u.pathname === '/api/orders' && apiStatus === 200 ? '{"ok":true,"number":"OZD-TEST-1"}'
+      : u.pathname === '/api/leads' && apiStatus === 200 ? '{"ok":true,"number":"LT-TEST-1","ft":"1.9999999999.' + 'a'.repeat(40) + '"}' : apiStatus === 200 ? '{"ok":true}' : '{}');
   }
   const f = staticFile(u.pathname);
   if (!f) { res.writeHead(404); return res.end(); }
@@ -586,6 +587,33 @@ await test('форма: порожній телефон не надсилаєт�
   must(af.h === 'https://t.me/+380978667755' && af.hh >= 44, 'кнопка Telegram після успіху: ' + JSON.stringify(af));
   const b = JSON.parse(posts.at(-1).body); must(/380671234567|0671234567/.test(b.phone), 'телефон не в заявці');
   must(b.service, 'немає service');
+});
+// Вікно заявки, необовʼязкові поля (ПРОТОТИП 01.12.2026, feat/lead-window-0112): «як відповісти» (типово — дзвінок, один вибір), «зручний час» (можна зняти),
+// до 3 файлів (лише фото / PDF); у заявку — reply, ctime, files; файли — після 2xx окремими запитами з токеном; кнопка відправки на 402×874 — у першому екрані шторки
+for (const [path, w] of [['/remont-kvartyr-kyiv', 402], ['/remont-kvartyr-kyiv', 1440], ['/ar/', 402]]) await test('вікно заявки: як відповісти, зручний час, файли — компактно, у заявку, файли після 2xx', path, w, async p => {
+  posts = []; apiStatus = 200;
+  await openFd(p);
+  const st = () => p.evaluate(() => ({ rp: [...document.querySelectorAll('#lfL-rp + .lf-cs .lf-c')].map(b => [b.dataset.v, b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]),
+    tm: [...document.querySelectorAll('#lfL-tm + .lf-cs .lf-c')].map(b => b.getAttribute('aria-pressed')), btn: Math.round(document.getElementById('oBtn').getBoundingClientRect().bottom), vh: innerHeight,
+    sw: document.querySelector('dialog.fdl').scrollWidth - document.querySelector('dialog.fdl').clientWidth }));
+  let a = await st();
+  must(a.rp.length === 4 && a.rp.filter(x => x[1] === 'true').map(x => x[0]).join() === 'call' && a.rp.every(x => x[2] >= 44), 'як відповісти: ' + JSON.stringify(a.rp));
+  must(a.tm.length === 4 && a.tm.every(x => x === 'false'), 'час: типово не вибрано');
+  must(a.btn <= a.vh && a.sw <= 1, `кнопка відправки поза першим екраном шторки (${a.btn} > ${a.vh}) або прокрутка вбік`);
+  await p.click('.lf-c[data-v="whatsapp"]'); await p.click('.lf-c[data-v="whatsapp"]'); // повторний тап не знімає вибір
+  await p.click('.lf-c[data-v="m"]'); await p.click('.lf-c[data-v="m"]'); await p.click('.lf-c[data-v="e"]');
+  a = await st();
+  must(a.rp.filter(x => x[1] === 'true').map(x => x[0]).join() === 'whatsapp' && a.tm.filter(x => x === 'true').length === 1, 'вибір: ' + JSON.stringify(a));
+  const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400)]);
+  await p.setInputFiles('#oFiles', [{ name: 'plan.jpg', mimeType: 'image/jpeg', buffer: JPG }, { name: 'x.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') }]);
+  await p.waitForTimeout(400);
+  const fl = await p.$$eval('.lf-fl li .lf-fn', x => x.map(e => e.textContent));
+  must(fl.length === 1 && /^plan/.test(fl[0]) && (await p.textContent('.lf-fe')).length > 3, 'файли: ' + JSON.stringify(fl));
+  await p.fill('#oPhone', '0671234567'); await p.waitForTimeout(1600);
+  await p.click('#oBtn'); await p.waitForTimeout(1800);
+  const ld = posts.filter(x => x.path === '/api/leads').map(x => JSON.parse(x.body)).at(-1);
+  must(ld && ld.reply === 'whatsapp' && ld.ctime === 'e' && ld.files === 1, 'у заявці: ' + JSON.stringify(ld && { r: ld.reply, c: ld.ctime, f: ld.files }));
+  must(posts.filter(x => x.path === '/api/lead-file').length === 1, 'файл не надіслано після 2xx');
 });
 // Перехід на …#zayavka з ІНШОЇ сторінки: сторінка стає на місце одразу (без плавної прокрутки ~10 000 px), шапка видима й не перекриває ціль;
 // у межах сторінки прокрутка до якоря лишається плавною (html.sb), reduced-motion — миттєво завжди.
