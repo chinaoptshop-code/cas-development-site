@@ -1862,5 +1862,77 @@
   "status": "published",
   "note": "23.11.2026: опубліковано 23.11.2026 (ОК Михайла 23.11.2026 «Блог публікуй»); ru-пара й переклади en, es, pl, de, fr, pt, zh, ar; гілка content/blog-2011",
   "date": "2026-11-23"
+ },
+ {
+  "lang": "ru",
+  "slug": "kak-otkryt-kafe-pod-klyuch",
+  "title": "Как открыть кафе под ключ: дизайн, ремонт и комплектация",
+  "keyword": "открыть кафе под ключ киев",
+  "service": [
+   "/ru/biznes-pod-klyuch-kiev",
+   "Бизнес под ключ"
+  ],
+  "pair": "yak-vidkryty-kafe-pid-kliuch",
+  "status": "published"
+ },
+ {
+  "lang": "ru",
+  "slug": "mebel-iz-kitaya-dlya-restorana-i-otelya",
+  "title": "Мебель из Китая для ресторана или отеля: как заказать партией",
+  "keyword": "мебель из китая для ресторана",
+  "service": [
+   "/ru/komplektatsiya-pod-klyuch-kiev",
+   "Комплектация под ключ"
+  ],
+  "pair": "mebli-z-kytaiu-dlia-restoranu-hotelu",
+  "status": "published"
+ },
+ {
+  "lang": "ru",
+  "slug": "remont-ofisa-bez-ostanovki-raboty",
+  "title": "Ремонт офиса без остановки работы: как организовать поэтапно",
+  "keyword": "ремонт офиса без остановки работы",
+  "service": [
+   "/ru/remont-ofisa-kiev",
+   "Ремонт офиса"
+  ],
+  "pair": "remont-ofisu-bez-zupynky-roboty",
+  "status": "published"
+ },
+ {
+  "lang": "ru",
+  "slug": "osveshchenie-ofisa-rabochie-zony",
+  "title": "Освещение офиса: трековые системы, рассеянный свет и рабочие зоны",
+  "keyword": "освещение офиса",
+  "service": [
+   "/ru/dizayn-ofisa-kiev",
+   "Дизайн офиса"
+  ],
+  "pair": "osvitlennia-ofisu-robochi-zony",
+  "status": "published"
+ },
+ {
+  "lang": "ru",
+  "slug": "ofis-pod-klyuch-v-biznes-tsentre",
+  "title": "Офис под ключ в бизнес-центре: согласования, инженерия и мебель из Китая",
+  "keyword": "офис под ключ бизнес-центр киев",
+  "service": [
+   "/ru/biznes-pod-klyuch-kiev",
+   "Бизнес под ключ"
+  ],
+  "pair": "ofis-pid-kliuch-u-biznes-tsentri",
+  "status": "published"
+ },
+ {
+  "lang": "uk",
+  "slug": "budivnytstvo-budynku-koncha-zaspa",
+  "title": "Будівництво будинку в Конча-Заспі: ділянка, проєкт, етапи",
+  "keyword": "будівництво будинку конча-заспа",
+  "service": [
+   "/budynok-pid-kliuch-koncha-zaspa",
+   "Будинок під ключ у Конча-Заспі"
+  ],
+  "pair": "stroitelstvo-doma-koncha-zaspa",
+  "status": "published"
  }
 ]
