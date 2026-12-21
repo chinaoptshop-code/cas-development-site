@@ -588,22 +588,22 @@ await test('форма: порожній телефон не надсилаєт�
   const b = JSON.parse(posts.at(-1).body); must(/380671234567|0671234567/.test(b.phone), 'телефон не в заявці');
   must(b.service, 'немає service');
 });
-// Вікно заявки, необовʼязкові поля (ПРОТОТИП 01.12.2026, feat/lead-window-0112): «як відповісти» (типово — дзвінок, один вибір), «зручний час» (можна зняти),
+// Вікно заявки, необовʼязкові поля (feat/lead-window-2112): спосіб звʼязку — наявний ряд «Як зручніше звʼязатися?» (.o-via, без другого ряду-дубля), «зручний час» (можна зняти),
 // до 3 файлів (лише фото / PDF); у заявку — reply, ctime, files; файли — після 2xx окремими запитами з токеном; кнопка відправки на 402×874 — у першому екрані шторки
 for (const [path, w] of [['/remont-kvartyr-kyiv', 402], ['/remont-kvartyr-kyiv', 1440], ['/ar/', 402]]) await test('вікно заявки: як відповісти, зручний час, файли — компактно, у заявку, файли після 2xx', path, w, async p => {
   posts = []; apiStatus = 200;
   await openFd(p);
-  const st = () => p.evaluate(() => ({ rp: [...document.querySelectorAll('#lfL-rp + .lf-cs .lf-c')].map(b => [b.dataset.v, b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]),
+  const st = () => p.evaluate(() => ({ rp: [...document.querySelectorAll('form#of .o-via input[name=via]')].map(b => [b.value, String(b.checked), Math.round((b.closest('label') || b).getBoundingClientRect().height)]), dup: document.querySelectorAll('#lfL-rp').length,
     tm: [...document.querySelectorAll('#lfL-tm + .lf-cs .lf-c')].map(b => b.getAttribute('aria-pressed')), btn: Math.round(document.getElementById('oBtn').getBoundingClientRect().bottom), vh: innerHeight,
     sw: document.querySelector('dialog.fdl').scrollWidth - document.querySelector('dialog.fdl').clientWidth }));
   let a = await st();
-  must(a.rp.length === 4 && a.rp.filter(x => x[1] === 'true').map(x => x[0]).join() === 'call' && a.rp.every(x => x[2] >= 44), 'як відповісти: ' + JSON.stringify(a.rp));
+  must(a.rp.length === 3 && a.dup === 0 && a.rp.every(x => x[2] >= 44), 'спосіб звʼязку — один ряд .o-via, без дубля: ' + JSON.stringify(a));
   must(a.tm.length === 4 && a.tm.every(x => x === 'false'), 'час: типово не вибрано');
   must(a.btn <= a.vh && a.sw <= 1, `кнопка відправки поза першим екраном шторки (${a.btn} > ${a.vh}) або прокрутка вбік`);
-  await p.click('.lf-c[data-v="whatsapp"]'); await p.click('.lf-c[data-v="whatsapp"]'); // повторний тап не знімає вибір
+  await p.click('form#of .o-via input[value="wa"]', { force: true });
   await p.click('.lf-c[data-v="m"]'); await p.click('.lf-c[data-v="m"]'); await p.click('.lf-c[data-v="e"]');
   a = await st();
-  must(a.rp.filter(x => x[1] === 'true').map(x => x[0]).join() === 'whatsapp' && a.tm.filter(x => x === 'true').length === 1, 'вибір: ' + JSON.stringify(a));
+  must(a.rp.filter(x => x[1] === 'true').map(x => x[0]).join() === 'wa' && a.tm.filter(x => x === 'true').length === 1, 'вибір: ' + JSON.stringify(a));
   const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400)]);
   await p.setInputFiles('#oFiles', [{ name: 'plan.jpg', mimeType: 'image/jpeg', buffer: JPG }, { name: 'x.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') }]);
   await p.waitForTimeout(400);

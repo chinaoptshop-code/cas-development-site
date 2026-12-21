@@ -491,9 +491,11 @@
     var LX = null;
     if (lw && form.getAttribute('data-lf') !== 'keep' && !form.querySelector('.lf-x')) {
       LX = el('div', 'lf-x');
-      LX.rp = lfChips('rp', lw.rp, lw.ro, ['call', 'telegram', 'whatsapp', 'viber'], 'call');
+      // у формі вже є «Як зручніше звʼязатися?» (fieldset.o-via, 19.12.2026) — свого ряду «Як відповісти» не додаємо (без дубля, 21.12.2026)
+      LX.rp = form.querySelector('.o-via') ? null : lfChips('rp', lw.rp, lw.ro, ['call', 'telegram', 'whatsapp', 'viber'], 'call');
       LX.tm = lfChips('tm', lw.tm, lw.to, ['now', 'm', 'd', 'e'], '');
-      LX.appendChild(LX.rp); LX.appendChild(LX.tm); LX.appendChild(lfFiles());
+      if (LX.rp) LX.appendChild(LX.rp);
+      LX.appendChild(LX.tm); LX.appendChild(lfFiles());
       var anc = form.querySelector('.o-more') || (btn0 && btn0.closest('form') === form ? (function (b) { while (b.parentNode !== form) b = b.parentNode; return b; })(btn0) : null);
       form.insertBefore(LX, anc);
     }
@@ -509,9 +511,11 @@
       data.name = val('oName') || NONAME; data.phone = '+' + d; data.area = val('oArea'); data.message = val('oMsg');
       // «Як зручніше звʼязатися?» (fieldset.o-via, tools/site/leadform.py, 19.12.2026): бекенд не змінюємо — вибір іде на початок коментаря
       var via = form.querySelector('input[name="via"]:checked'), VIA = { tg: 'Telegram', wa: 'WhatsApp', call: 'дзвінок' };
-      if (via && VIA[via.value]) data.message = 'Зручний звʼязок: ' + VIA[via.value] + (data.message ? '. ' + data.message : '');
+      // з полями вікна (LX) вибір іде окремим полем reply — сервер сам пише рядок «Як відповісти: …»; без них — як було, у коментар
+      var VR = { tg: 'telegram', wa: 'whatsapp', call: 'call' };
+      if (via && VIA[via.value] && !LX) data.message = 'Зручний звʼязок: ' + VIA[via.value] + (data.message ? '. ' + data.message : '');
       data.form = form.dataset.form || 'landing';
-      if (LX) { data.reply = LX.rp.val(); data.ctime = LX.tm.val(); data.files = LFILES.length; }
+      if (LX) { data.reply = LX.rp ? LX.rp.val() : (via && VR[via.value]) || ''; data.ctime = LX.tm.val(); data.files = LFILES.length; }
       var apiP = post(data, function () {
         busy(btn, false);
         form.style.display = 'none';
