@@ -75,12 +75,52 @@
      "name": "Киевская область"
     },
     {
+     "@type": "City",
+     "name": "Львов"
+    },
+    {
+     "@type": "City",
+     "name": "Одесса"
+    },
+    {
+     "@type": "City",
+     "name": "Днепр"
+    },
+    {
+     "@type": "City",
+     "name": "Винница"
+    },
+    {
+     "@type": "City",
+     "name": "Ужгород"
+    },
+    {
      "@type": "Country",
      "name": "Украина"
     },
     {
      "@type": "Continent",
      "name": "Европа"
+    },
+    {
+     "@type": "Place",
+     "name": "Дубай"
+    },
+    {
+     "@type": "Place",
+     "name": "Бали"
+    },
+    {
+     "@type": "Place",
+     "name": "Гибралтар"
+    },
+    {
+     "@type": "Place",
+     "name": "Нью-Йорк"
+    },
+    {
+     "@type": "Place",
+     "name": "Калифорния"
     }
    ],
    "provider": {

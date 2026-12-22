@@ -793,7 +793,7 @@ HERO_NEW = {'house': 'house2', 'land': 'land2'}  # тема → новий ка�
 # Тема першого кадру за сторінкою (uk-шлях; решта мов — через кластер i18n), 20.12.2026: кадри Higgsfield 18.12 «куди ставити»
 # (презентація для Dot) — архітектура, будівництво, дизайн-проєкт, комплектація, база відпочинку, готель, ландшафт
 HERO_PAGE = {'/proektuvannia-budynku-kyiv': 'arch', '/budivnytstvo-budynkiv-kyiv': 'build',
-             '/dyzain-interieru-kyiv': 'design', '/vartist-dyzainu-interieru-kyiv': 'design', '/dyzainer-interieru-kyiv': 'design',
+             '/dyzain-interieru-kyiv': 'design',
              '/komplektatsiia-pid-kliuch-kyiv': 'kompl', '/mebliuvannia-kvartyry-kyiv': 'kompl',
              '/baza-vidpochynku-pid-klyuch': 'resort2', '/dyzain-hotelu-kyiv': 'hotel2', '/landshaftnyi-dyzain-kyiv': 'land3'}
 # Довгий хвіст (міста, ЖК, FAQ…): замість одного кадру на 40–47 сторінках — кілька, по черзі за сторінкою (той самий кадр у всіх мовах)

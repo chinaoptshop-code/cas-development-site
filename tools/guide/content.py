@@ -1,7 +1,7 @@
 """Тексти PDF-гіда «Гід з цінами на ремонт і дизайн 2026» (uk, ru) — джерело для tools/guide/build.py.
 
 Ціни й факти — лише з CLAUDE.md (розділ «Ціни й факти») і наявних сторінок вартості:
-  /vartist-remontu-kvartyry-kyiv, /vartist-dyzainu-interieru-kyiv, /vartist-budivnytstva-budynku-kyiv, /vartist-remontu-ofisu-kyiv,
+  /vartist-remontu-kvartyry-kyiv, /dyzain-interieru-kyiv, /vartist-budivnytstva-budynku-kyiv, /vartist-remontu-ofisu-kyiv,
   /dogovir-garantiya-oplata. Європа — київські ставки +~50%, округлено (Михайло 01.11.2026).
 Чекліст прийому ремонту — загальні поради замовнику (не обіцянки студії).
 Змінили текст → `python3 tools/guide/build.py pdf` (перегенерує PDF і ?v= на сторінках).

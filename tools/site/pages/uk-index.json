@@ -115,12 +115,52 @@
        "name": "Пуща-Водиця"
       },
       {
+       "@type": "City",
+       "name": "Львів"
+      },
+      {
+       "@type": "City",
+       "name": "Одеса"
+      },
+      {
+       "@type": "City",
+       "name": "Дніпро"
+      },
+      {
+       "@type": "City",
+       "name": "Вінниця"
+      },
+      {
+       "@type": "City",
+       "name": "Ужгород"
+      },
+      {
        "@type": "Country",
        "name": "Україна"
       },
       {
        "@type": "Continent",
        "name": "Європа"
+      },
+      {
+       "@type": "Place",
+       "name": "Дубай"
+      },
+      {
+       "@type": "Place",
+       "name": "Балі"
+      },
+      {
+       "@type": "Place",
+       "name": "Гібралтар"
+      },
+      {
+       "@type": "Place",
+       "name": "Нью-Йорк"
+      },
+      {
+       "@type": "Place",
+       "name": "Каліфорнія"
       }
      ],
      "geo": {

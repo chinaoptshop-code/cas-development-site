@@ -69,9 +69,12 @@ EN_SUMMARY = [
 # ключові сторінки кожної мови — кластери hreflang (tools/site/lang/clusters*.json): нова мова чи сторінка потрапляє сама
 KEY = ['home', 'services', 'about', 'portfolio', 'design', 'renovation', 'construction', 'house-design', 'office', 'business', 'furnishing',
        'landscape', 'restaurant', 'calculator', 'contract', 'faq', 'geo-europe', 'worldwide', 'tury', 'case-monpark', 'contact']
-KEY_UK_MORE = ['/dyzainer-interieru-kyiv', '/dyzain-interieru-kvartyry-kyiv', '/dyzain-interieru-premium-kyiv', '/dyzain-i-remont-penthausa-kyiv',
+KEY_UK_MORE = ['/dyzain-interieru-kvartyry-kyiv', '/dyzain-interieru-premium-kyiv', '/dyzain-i-remont-penthausa-kyiv',
                '/remont-kvartyr-kyiv', '/pereplanuvannia-kvartyry-kyiv', '/remont-novobudovy-kyiv', '/remont-budynku-pid-klyuch-kyiv',
-               '/budynok-z-hazobloku-pid-kliuch-kyiv', '/heneralnyi-pidriadnyk-kyiv', '/dyzain-i-remont-ukraina', '/blog']
+               '/budynok-z-hazobloku-pid-kliuch-kyiv', '/heneralnyi-pidriadnyk-kyiv', '/dyzain-i-remont-ukraina',
+               '/dyzain-ofisu-kyiv', '/remont-komertsiinykh-prymishchen-kyiv', '/dyzain-hotelu-kyiv',
+               '/dyzain-i-remont-lviv', '/dyzain-i-remont-odesa', '/dyzain-i-remont-dnipro', '/dyzain-i-remont-vinnytsia',
+               '/dyzain-i-remont-uzhhorod', '/blog']  # міста з обʼєктами й комерція — SEO 22.12.2026
 # профілі студії (Knowledge Graph) і засновника; Google Business Profile — cid
 SAME_AS = ['https://www.instagram.com/cas_development/', 'https://www.youtube.com/@cas_development', 'https://maps.google.com/?cid=15015666645432112566']
 FOUNDER_SAME_AS = ['https://www.linkedin.com/in/mykhailo-litovchuk-818846244', 'https://www.tiktok.com/@li_mi_tless',
