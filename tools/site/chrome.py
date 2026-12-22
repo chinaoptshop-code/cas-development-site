@@ -1021,6 +1021,8 @@ def local_cases(s, lang):
 
     def one(m):
         tag, p = m.group(0), m.group(1)
+        if re.search(r'\slang="uk"', tag):  # перемикач мов «UA» має вести на uk-сторінку (23.12.2026)
+            return tag
         if not i18n.exists('/' + pre + p):
             return tag
         tag = tag.replace(f'href="/{p}', f'href="/{pre}{p}', 1)

@@ -139,6 +139,8 @@ def fix_links(s, lang):
         h = re.search(r'\shref="([^"]*)"', tag)
         if not h:
             return tag
+        if re.search(r'\slang="uk"', tag):  # перемикач мов «UA» веде на uk-сторінку, не локалізуємо (23.12.2026)
+            return tag
         new = local(h.group(1), lang)
         if new is None:
             return tag if 'hreflang=' in tag else tag.replace(h.group(0), h.group(0) + ' hreflang="uk"', 1)
