@@ -275,7 +275,7 @@ T = {
                         ('/remont-ofisu-pid-klyuch-kyiv', 'Ремонт офісу'), ('/remont-komertsiinykh-prymishchen-kyiv', 'Комерційні приміщення'),
                         ('/biznes-pid-kliuch-kyiv', 'Бізнес під ключ'), ('/heneralnyi-pidriadnyk-kyiv', 'Генеральний підрядник'), ('/remont-premium-klasu-kyiv', 'Ремонт преміум-класу'), ('/remont-restoranu-kafe-kyiv', 'Ремонт ресторану й кафе'), ('/dyzain-remont-kvartyry-pechersk', 'Квартира на Печерську')]),
             ('Дизайн', [('/dyzain-interieru-kyiv', 'Дизайн інтерʼєру'), ('/dyzain-interieru-kvartyry-kyiv', 'Дизайн квартири'),
-                        ('/dyzainer-interieru-kyiv', 'Дизайнер інтерʼєру'), ('/realizatsiia-dyzain-proektu-kyiv', 'Реалізація дизайн-проєкту'),
+                        ('/realizatsiia-dyzain-proektu-kyiv', 'Реалізація дизайн-проєкту'),
                         ('/dyzain-restoranu-kafe-kyiv', 'Дизайн ресторану й кафе'), ('/landshaftnyi-dyzain-kyiv', 'Ландшафтний дизайн'), ('/dyzain-interieru-premium-kyiv', 'Преміум-дизайн'), ('/dyzain-interieru-budynku-kyiv', 'Дизайн будинку'), ('/dyzain-ofisu-kyiv', 'Дизайн офісу'), ('/dyzain-hotelu-kyiv', 'Дизайн готелю'), ('/avtorskyi-i-tekhnichnyi-nahliad-kyiv', 'Авторський і технагляд')]),
             ('Будинки', [('/budivnytstvo-budynkiv-kyiv', 'Будівництво будинків'), ('/proektuvannia-budynku-kyiv', 'Проєктування будинку'),
                          ('/remont-budynku-pid-klyuch-kyiv', 'Ремонт будинку'), ('/baza-vidpochynku-pid-klyuch', 'База відпочинку'), ('/rekonstruktsiia-budynku-kyiv', 'Реконструкція будинку'), ('/budynok-pid-kliuch-koncha-zaspa', 'Будинок у Конча-Заспі')]),
@@ -302,7 +302,7 @@ T = {
                         ('/ru/remont-ofisa-kiev', 'Ремонт офиса'), ('/ru/remont-kommercheskih-pomeshcheniy-kiev', 'Коммерческие помещения'),
                         ('/ru/biznes-pod-klyuch-kiev', 'Бизнес под ключ'), ('/ru/generalnyy-podryadchik-kiev', 'Генеральный подрядчик'), ('/ru/remont-premium-klassa-kiev', 'Ремонт премиум-класса'), ('/ru/remont-restorana-kafe-kiev', 'Ремонт ресторана и кафе'), ('/ru/dizayn-remont-kvartiry-pechersk', 'Квартира на Печерске')]),
             ('Дизайн', [('/ru/dizayn-interera-kiev', 'Дизайн интерьера'), ('/ru/dizayn-kvartiry-kiev', 'Дизайн квартиры'),
-                        ('/ru/dizayner-interera-kiev', 'Дизайнер интерьера'), ('/ru/realizatsiya-dizayn-proekta-kiev', 'Реализация дизайн-проекта'),
+                        ('/ru/realizatsiya-dizayn-proekta-kiev', 'Реализация дизайн-проекта'),
                         ('/ru/dizayn-restorana-kafe-kiev', 'Дизайн ресторана и кафе'), ('/ru/landshaftnyy-dizayn-kiev', 'Ландшафтный дизайн'), ('/ru/dizayn-interera-premium-kiev', 'Премиум-дизайн'), ('/ru/dizayn-interera-doma-kiev', 'Дизайн дома'), ('/ru/dizayn-ofisa-kiev', 'Дизайн офиса'), ('/ru/dizayn-gostinitsy-kiev', 'Дизайн гостиницы'), ('/ru/avtorskiy-i-tehnicheskiy-nadzor-kiev', 'Авторский и технадзор')]),
             ('Дома', [('/ru/stroitelstvo-domov-kiev', 'Строительство домов'), ('/ru/proektirovanie-doma-kiev', 'Проектирование дома'),
                       ('/ru/remont-doma-kiev', 'Ремонт дома'), ('/ru/baza-otdyha-pod-klyuch', 'База отдыха'), ('/ru/rekonstruktsiya-doma-kiev', 'Реконструкция дома'), ('/ru/dom-pod-klyuch-koncha-zaspa', 'Дом в Конча-Заспе')]),
@@ -1021,6 +1021,8 @@ def local_cases(s, lang):
 
     def one(m):
         tag, p = m.group(0), m.group(1)
+        if re.search(r'\slang="uk"', tag):  # перемикач мов «UA» має вести на uk-сторінку (23.12.2026)
+            return tag
         if not i18n.exists('/' + pre + p):
             return tag
         tag = tag.replace(f'href="/{p}', f'href="/{pre}{p}', 1)

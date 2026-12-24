@@ -260,18 +260,6 @@
   "ar": "/ar/apartment-renovation",
   "pt": "/pt/remodelacao-apartamentos"
  },
- "cost-design": {
-  "uk": "/vartist-dyzainu-interieru-kyiv",
-  "ru": "/ru/stoimost-dizayna-interera-kiev",
-  "en": "/en/interior-design-cost",
-  "es": "/es/precio-diseno-interiores",
-  "pl": "/pl/cena-projektu-wnetrza",
-  "de": "/de/innenarchitektur-kosten",
-  "fr": "/fr/prix-architecture-interieur",
-  "zh": "/zh/interior-design-cost",
-  "ar": "/ar/interior-design-cost",
-  "pt": "/pt/preco-design-de-interiores"
- },
  "cost-office": {
   "uk": "/vartist-remontu-ofisu-kyiv",
   "ru": "/ru/stoimost-remonta-ofisa-kiev",
